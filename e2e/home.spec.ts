@@ -50,7 +50,7 @@ test("the carousel's arrows step through it, the first one disabled at the start
 
 test("the timeline lists the last ten years, each role with its period", async ({ page }) => {
   await page.goto("/");
-  const section = page.getByRole("region", { name: "The last ten years" });
+  const section = page.getByRole("region", { name: "The last ~10 years" });
   const rows = section.locator(".timeline__row");
   await expect(rows).toHaveCount(timeline.length);
   for (const [i, entry] of timeline.entries()) {

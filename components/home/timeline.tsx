@@ -16,7 +16,7 @@ export function Timeline() {
     <section aria-labelledby="timeline-title" className="shell">
       <div className="section-head" data-reveal>
         <h2 id="timeline-title" className="section-title">
-          The last ten years
+          The last ~10 years
         </h2>
       </div>
 
