@@ -1,0 +1,8 @@
+# The site alone; listed so pnpm 9 accepts this file.
+packages:
+  - "."
+
+# Dependencies allowed to run their install scripts (pnpm approve-builds).
+allowBuilds:
+  sharp: true
+  unrs-resolver: true
