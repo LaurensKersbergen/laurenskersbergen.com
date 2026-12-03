@@ -22,6 +22,27 @@ const nextConfig: NextConfig = {
       })),
     ];
   },
+  async headers() {
+    return [
+      {
+        /* Every response: no guessing a file's type, no framing by other sites, a short referrer
+           to other sites, and none of the device features the site never asks for. */
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+      {
+        /* The pictures in public/ change rarely: a browser keeps one for a day, and for a week
+           shows the copy it has while it checks for a newer one. */
+        source: "/:dir(images|logos)/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {
