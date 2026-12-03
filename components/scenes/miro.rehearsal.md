@@ -55,7 +55,7 @@ Two different things show it:
 
 ## Agents on the board (`miro-agents`), 2026-12-03
 
-Not committed yet; a draft for Laurens to look at.
+On the Miro project page as its fourth scene; a draft for Laurens to look at.
 
 **The story.** The Q3 plan as a Kanban on the hero's board. Two cursors that are not the viewer's: Priya's and a Sidekick's (Miro's AI agent). Priya carries Invoice export from Not started to In progress; while she does, the Sidekick goes to 3DS2 migration and carries it from At risk to In progress the same way; then it adds a record, Dispute alerts, where Priya's card was. Plays once in view; the poster is the end: three cards in In progress, the new record in Not started, both cursors beside it. On a phone the At risk column is off the edge, so the Sidekick only adds the record.
 
