@@ -479,18 +479,27 @@ function Cover({ still }: SceneProps) {
               <Scrubber week={at.week} label={at.label} playing={s.playing} />
             </div>
             <div className="hr-cover__garden">
-              {SEASON.map((step, i) => (
-                <Image
-                  key={step.week}
-                  className="hr-frame"
-                  data-on={i <= s.frame || undefined}
-                  src={`${SRC}/season-${String(step.week).padStart(2, "0")}.webp`}
-                  alt=""
-                  width={600}
-                  height={484}
-                  unoptimized
-                />
-              ))}
+              {/* At rest August lies over the weeks before it and hides them. So a still, which
+                  never plays, draws August alone; a card that plays fetches August with the page
+                  and the weeks under it after everything else, ready before a pointer gets there. */}
+              {SEASON.map((step, i) => {
+                const top = i === SEASON.length - 1;
+                if (still && !top) return null;
+                return (
+                  <Image
+                    key={step.week}
+                    className="hr-frame"
+                    data-on={i <= s.frame || undefined}
+                    src={`${SRC}/season-${String(step.week).padStart(2, "0")}.webp`}
+                    alt=""
+                    width={600}
+                    height={484}
+                    unoptimized
+                    loading={top ? "eager" : "lazy"}
+                    fetchPriority={top ? "auto" : "low"}
+                  />
+                );
+              })}
             </div>
           </div>
         );

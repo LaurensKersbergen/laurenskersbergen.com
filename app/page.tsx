@@ -6,7 +6,7 @@ import { Timeline } from "@/components/home/timeline";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
 import { getProjects, toCard } from "@/lib/projects";
-import { pageMetadata, person, website } from "@/lib/seo";
+import { homeGraph, pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({ path: "/" });
 
@@ -15,7 +15,7 @@ export default function Home() {
 
   return (
     <div className="page-top">
-      <JsonLd data={{ "@graph": [person, website] }} />
+      <JsonLd data={homeGraph()} />
       <Intro />
       {/* One rhythm, measured on what you see (a line's baseline or a card's or button's edge, to
           the capitals of what comes next): 144px between sections, 96px on phones, the footer

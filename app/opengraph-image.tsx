@@ -8,6 +8,6 @@ export const contentType = ogContentType;
 export default function Image() {
   return ogImage({
     title: "Laurens Kersbergen",
-    subtitle: "Lead product manager in Amsterdam. AI and core product at Miro, after years in growth from my own shop to KPN.",
+    subtitle: "Product manager in Amsterdam. AI and core product at Miro, after years in growth from my own shop to KPN.",
   });
 }
