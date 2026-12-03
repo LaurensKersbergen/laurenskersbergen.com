@@ -90,7 +90,7 @@ describe("content/projects files", () => {
 
   it("reads tags, a vivid colour, a period and the body", () => {
     const result = getProject("miro", "production");
-    expect(result?.meta.tags).toContain("Databases");
+    expect(result?.meta.tags).toContain("AI");
     expect(result?.meta.color).toBe("yellow");
     expect(result?.meta.period).toBe("Since 2022");
     expect(result?.content).toContain("<Scene");

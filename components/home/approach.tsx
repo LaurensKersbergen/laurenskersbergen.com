@@ -3,15 +3,17 @@ import type { CSSProperties } from "react";
 /* Draft principles, from the work on the about page (a company of his own, KPN, Miro): Laurens to
    rewrite in his own words. No dashes in the copy. */
 const principles = [
-  { title: "Start with the problem", text: "Time with the people who have it comes before anything gets built." },
-  { title: "Ship small, learn early", text: "A rough version in real hands teaches more than a polished plan." },
-  { title: "Numbers and conversations", text: "Data shows what is happening; talking to people shows why." },
-  { title: "In the work, not above it", text: "Close to design and engineering, from the first sketch to the launch." },
+  { title: "The number I answer for", text: "I moved my team's target from signups to customers who come back." },
+  { title: "The first session", text: "I showed where new users gave up, and several teams changed plans." },
+  { title: "How I check", text: "I pull the data myself, then watch a customer use what we built." },
+  { title: "For people and agents", text: "I define an agent's tools and write the cases its edits must pass." },
+  { title: "I build it myself", text: "Ideas reach my team as prototypes from Claude Code and Cursor." },
+  { title: "Quality on Wednesdays", text: "Each week my teams fix the rough edges no roadmap would list." },
 ];
 
 /**
- * How Laurens works: four short principles side by side, each a title and a quieter sentence, in
- * the timeline's name and role styles. Four across on wide screens, two on tablets, one on phones.
+ * How Laurens works: six short principles side by side, each a title and a quieter sentence, in
+ * the timeline's name and role styles. Three across on wide screens, two on tablets, one on phones.
  */
 export function Approach() {
   return (

@@ -1603,13 +1603,13 @@
 }
 
 /* ------------------------------------------------------------------------------------------ */
-/* How I work: four short principles side by side                                              */
+/* How I work: six short principles, three across                                              */
 /* ------------------------------------------------------------------------------------------ */
 
 @layer components {
   .approach {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 2.5rem 2rem;
   }
 

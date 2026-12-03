@@ -11,7 +11,7 @@ export function Contact() {
     <section aria-labelledby="contact-title" className="shell">
       <div className="contact" data-reveal>
         <h2 id="contact-title" className="contact__title">
-          Working on something in data, AI or growth? <span className="contact__muted">I&apos;d love to hear about it.</span>
+          Working on something in AI, core product or growth? <span className="contact__muted">I&apos;d love to hear about it.</span>
         </h2>
         <div className="contact__actions">
           <BookCall className="pill pill--strong" shortcut="w" />
