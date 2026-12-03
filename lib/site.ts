@@ -26,6 +26,6 @@ export const siteName = "Laurens Kersbergen";
 export const siteTitle = "Laurens Kersbergen, product manager in Amsterdam";
 
 export const siteDescription =
-  "Laurens Kersbergen is a product manager in Amsterdam, working on databases and AI at Miro. Before that, growth at KPN and a company of his own.";
+  "Laurens Kersbergen is a lead product manager in Amsterdam, working on AI and core product at Miro, after years in growth from his own web agency to KPN and Growth Tribe.";
 
 export const xHandle = "@lvkersbergen";

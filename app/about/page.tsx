@@ -12,7 +12,7 @@ import { timeline } from "@/lib/timeline";
 export const metadata: Metadata = pageMetadata({
   title: "About",
   description:
-    "About Laurens Kersbergen, a product manager in Amsterdam: databases and AI at Miro, growth at KPN before that, and a B2B SaaS company of his own.",
+    "About Laurens Kersbergen, a lead product manager in Amsterdam: AI and core product at Miro, after years in growth from his own web agency to KPN and Growth Tribe.",
   path: "/about",
 });
 

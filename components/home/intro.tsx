@@ -46,11 +46,11 @@ export function Intro() {
       <h1 className="intro">
         <span className="intro__line">Laurens Kersbergen, product manager in Amsterdam.</span>{" "}
         <span className="intro__line intro__muted">
-          <Words text="Databases and AI at" />
+          <Words text="AI and core product at" />
           <Company href="https://miro.com/" logo="/logos/miro.png" name="Miro" index={0} />
-          <Words text=". Before that, growth at" />
+          <Words text=", after years in growth from my own shop to" />
           <Company href="https://www.kpn.com/" logo="/logos/kpn.png" name="KPN" index={1} />
-          <Words text=" and a company of my own." />
+          <Words text="." />
         </span>
       </h1>
       <script dangerouslySetInnerHTML={{ __html: keepLinesStill }} />
