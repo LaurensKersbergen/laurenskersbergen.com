@@ -38,16 +38,22 @@ test("the toggle reads Menu on every page, and the current section's link is mar
   await expectClosed(page);
   await expect(currentLink(page)).toHaveText("projects");
 
+  await open(page, "/about");
+  await expectClosed(page);
+  await expect(currentLink(page)).toHaveText("about");
+
+  // The listening page is still there, but it's not in the menu, so no link is current on it.
   await open(page, "/listening");
   await expectClosed(page);
-  await expect(currentLink(page)).toHaveText("listening");
+  await expect(currentLink(page)).toHaveCount(0);
 });
 
 test("pressing the toggle opens it, showing every link, and pressing it again closes it", async ({ page }, testInfo) => {
   await open(page, "/");
   await press(page, testInfo);
   await expectOpen(page);
-  for (const name of ["home", "projects", "about", "listening"]) await expect(menuLink(page, name)).toBeVisible();
+  for (const name of ["home", "projects", "about"]) await expect(menuLink(page, name)).toBeVisible();
+  await expect(menuLink(page, "listening")).toHaveCount(0);
 
   await press(page, testInfo);
   await expectClosed(page);
@@ -104,7 +110,7 @@ test.describe("keyboard", () => {
 
     await page.keyboard.press("Enter");
     await expectOpen(page);
-    for (const name of ["home", "projects", "about", "listening"]) {
+    for (const name of ["home", "projects", "about"]) {
       await page.keyboard.press("Tab");
       await expect(menuLink(page, name)).toBeFocused();
     }
@@ -232,7 +238,8 @@ test("it sits at the top, ending on the page's right content edge, and opens dow
   await page.waitForTimeout(900);
   const opened = (await island(page).boundingBox())!;
   expect(opened.y).toBeLessThanOrEqual(closed.y);
-  expect(opened.y + opened.height).toBeGreaterThan(closed.y + closed.height + 100);
+  // Three links under the toggle on desktop (about 95px); phones add the "work with me" row.
+  expect(opened.y + opened.height).toBeGreaterThan(closed.y + closed.height + 80);
   expect(Math.abs(opened.x + opened.width - (closed.x + closed.width))).toBeLessThanOrEqual(5);
 });
 

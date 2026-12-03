@@ -10,7 +10,6 @@ const sections = [
   { href: "/", label: "home" },
   { href: "/projects", label: "projects" },
   { href: "/about", label: "about" },
-  { href: "/listening", label: "listening" },
 ];
 
 export function SiteIsland() {
