@@ -1,0 +1,1910 @@
+/* Miro, in its own measurements (its client's design tokens, data table and journey map widget):
+   a light grey canvas with a dot grid, white floating panels on a soft drop, #3859FF for what is
+   selected, 8px corners on widgets, the miro2024 colours for stickies, statuses, bars and phases. */
+.mr .ss-stage {
+  --mr-ink: light-dark(#222428, #ececee);
+  --mr-ink-2: light-dark(#646b81, #a3a6b4);
+  --mr-line: light-dark(#e0e2e8, rgba(255, 255, 255, 0.1));
+  --mr-line-soft: light-dark(#e9eaef, rgba(255, 255, 255, 0.07));
+  --mr-blue: #3859ff;
+  --mr-blue-soft: light-dark(#e8ecfc, rgba(56, 89, 255, 0.22));
+  --mr-canvas: light-dark(#f2f2f2, #19191b);
+  --mr-dot: light-dark(#c9d3d7, #34343a);
+  --mr-panel: 0 0 0 1px light-dark(rgba(5, 0, 56, 0.04), rgba(255, 255, 255, 0.08)), 0 4px 16px light-dark(rgba(5, 0, 56, 0.1), rgba(0, 0, 0, 0.4));
+  --mr-widget: 0 0 0 1px light-dark(rgba(34, 36, 40, 0.06), rgba(255, 255, 255, 0.08)), 0 4px 16px light-dark(rgba(34, 36, 40, 0.1), rgba(0, 0, 0, 0.36));
+  --ss-accent: var(--mr-blue);
+}
+
+/* The miro2024 widget colours: a fill, its border and its ink. They stay light in dark mode, as
+   colours on a Miro board do. The journey map's phases also take a wash (the fill 45% over white),
+   a header (the border 25% over the fill, as the widget mixes it), a step header and a dash. */
+.mr [data-tone] {
+  color-scheme: light;
+}
+.mr [data-tone="yellow"] {
+  --tone-bg: #fff6b6;
+  --tone-line: #ba8a12;
+  --tone-ink: #503a03;
+  --tone-wash: #fffbde;
+  --tone-head: #eedb8d;
+  --tone-step: #f5e79f;
+  --tone-dash: rgba(186, 138, 18, 0.45);
+}
+.mr [data-tone="orange"] {
+  --tone-bg: #f8d3af;
+  --tone-line: #da792b;
+  --tone-ink: #5c2000;
+  --tone-wash: #fcebdb;
+  --tone-head: #f1bd8e;
+  --tone-step: #f4c69d;
+  --tone-dash: rgba(218, 121, 43, 0.45);
+}
+.mr [data-tone="red"] {
+  --tone-bg: #ffc6c6;
+  --tone-line: #fd9090;
+  --tone-ink: #600000;
+}
+.mr [data-tone="green"] {
+  --tone-bg: #adf0c7;
+  --tone-line: #0fa83c;
+  --tone-ink: #02400f;
+  --tone-wash: #daf8e6;
+  --tone-head: #86dea4;
+  --tone-step: #97e6b4;
+  --tone-dash: rgba(15, 168, 60, 0.45);
+}
+.mr [data-tone="cyan"] {
+  --tone-bg: #c6dcff;
+  --tone-line: #6da4f6;
+  --tone-ink: #001d66;
+  --tone-wash: #e5efff;
+  --tone-head: #b0cefd;
+  --tone-step: #bad4fe;
+  --tone-dash: rgba(109, 164, 246, 0.45);
+}
+.mr [data-tone="violet"] {
+  --tone-bg: #dedaff;
+  --tone-line: #9288ef;
+  --tone-ink: #20084f;
+}
+.mr [data-tone="gray"] {
+  --tone-bg: #e7e7e7;
+  --tone-line: #908e8e;
+  --tone-ink: #333333;
+}
+
+/* ---- the board ---- */
+
+.mr .mr-window {
+  position: absolute;
+  left: 68px;
+  top: 48px;
+  width: 984px;
+  height: 640px;
+  box-shadow: var(--ss-shadow-hero);
+  will-change: transform;
+}
+
+.mr .mr-board,
+.mr .mr-ground,
+.mr .mr-cover {
+  background-color: var(--mr-canvas);
+  background-image: radial-gradient(circle, var(--mr-dot) 1.1px, transparent 1.5px);
+  background-size: 20px 20px;
+  background-position: 10px 10px;
+}
+
+.mr .mr-board {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  color: var(--mr-ink);
+  font-size: 14px;
+}
+
+.mr .mr-ground {
+  position: absolute;
+  inset: 0;
+  color: var(--mr-ink);
+}
+
+.mr .mr-place {
+  position: absolute;
+  z-index: 3;
+}
+
+.mr .mr-panel {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  background: var(--ss-surface);
+  box-shadow: var(--mr-panel);
+}
+
+.mr .mr-head {
+  left: 12px;
+  top: 12px;
+  height: 44px;
+  gap: 4px;
+  padding: 0 6px 0 4px;
+}
+
+.mr .mr-head__logo {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  padding: 0 10px 0 8px;
+  border-right: 1px solid var(--mr-line);
+  color: var(--mr-ink);
+}
+
+.mr .mr-head__title {
+  padding: 0 8px 0 6px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.mr .mr-iconbtn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  color: var(--mr-ink);
+}
+
+/* Sidekick's button over the creation bar, in Miro's own gradient. */
+.mr .mr-sidekick {
+  position: absolute;
+  z-index: 4;
+  left: 12px;
+  top: 68px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: linear-gradient(43deg, #314cd9 13%, #6355e3 28%, #975eed 57%, #c966f6 87%);
+  box-shadow: 0 4px 12px rgba(24, 39, 75, 0.15);
+  color: #fff;
+}
+
+.mr .mr-tools {
+  left: 12px;
+  top: 120px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+}
+
+.mr .mr-tool {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  color: var(--mr-ink);
+}
+
+.mr .mr-tool[data-on] {
+  background: var(--mr-blue-soft);
+  color: var(--mr-blue);
+}
+
+.mr .mr-right {
+  right: 12px;
+  top: 12px;
+  height: 44px;
+  gap: 12px;
+  padding: 0 6px 0 10px;
+}
+
+.mr .mr-right .ss-avatar {
+  box-shadow: 0 0 0 0 transparent;
+}
+
+.mr .mr-share {
+  --ss-accent: var(--mr-blue);
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+/* ---- stickies ---- */
+
+.mr .mr-stickies {
+  position: absolute;
+  z-index: 2;
+  left: 80px;
+  top: 140px;
+  display: grid;
+  grid-template-columns: repeat(2, 100px);
+  gap: 10px;
+}
+
+/* Paper stays paper: in dark mode the notes keep their colour and their dark ink. */
+.mr .mr-sticky {
+  color-scheme: light;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100px;
+  height: 100px;
+  padding: 12px;
+  color: #1a1a1a;
+  font-size: 14px;
+  line-height: 1.36;
+  text-align: center;
+  text-wrap: balance;
+  box-shadow: 1px 3px 4px -1px rgba(0, 0, 0, 0.14);
+  transition:
+    translate 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.2s ease,
+    rotate 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.22s ease;
+  will-change: transform;
+  transform-origin: 56% 74%;
+}
+
+.mr .mr-sticky[data-dragging] {
+  z-index: 5;
+  transition:
+    scale 0.2s ease,
+    rotate 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.22s ease;
+}
+
+.mr .mr-sticky[data-lifted] {
+  scale: 1.03;
+  rotate: 1.5deg;
+  box-shadow: var(--ss-shadow-lift);
+}
+
+.mr .mr-sticky[data-gone] {
+  opacity: 0;
+  scale: 0.86;
+}
+
+.mr .mr-sticky--quote {
+  width: 96px;
+  height: 96px;
+  padding: 10px;
+  font-size: 13px;
+}
+
+/* Caught by the marquee, or selected: each sticky takes a thin blue outline. */
+.mr .mr-sticky[data-hot],
+.mr .mr-stickies[data-selected] .mr-sticky {
+  outline: 1px solid var(--mr-blue);
+}
+
+/* The marquee: a pale blue field with a blue edge, drawn while it's dragged. */
+.mr .mr-marquee {
+  position: absolute;
+  z-index: 30;
+  border: 1px solid var(--mr-blue);
+  background: rgba(56, 89, 255, 0.08);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  pointer-events: none;
+}
+
+.mr .mr-marquee[data-show] {
+  opacity: 1;
+}
+
+/* The selection: a blue box round the group, a white square handle at each corner. */
+.mr .mr-selection {
+  position: absolute;
+  z-index: 3;
+  left: 72px;
+  top: 132px;
+  width: 226px;
+  height: 336px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--mr-blue);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+.mr .mr-selection[data-show] {
+  opacity: 1;
+}
+
+.mr .mr-selection i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--mr-blue);
+  border-radius: 2px;
+  background: #fff;
+}
+
+.mr .mr-selection i:nth-child(1) {
+  left: -5px;
+  top: -5px;
+}
+
+.mr .mr-selection i:nth-child(2) {
+  right: -5px;
+  top: -5px;
+}
+
+.mr .mr-selection i:nth-child(3) {
+  left: -5px;
+  bottom: -5px;
+}
+
+.mr .mr-selection i:nth-child(4) {
+  right: -5px;
+  bottom: -5px;
+}
+
+/* The selection's context toolbar, over the selection's top edge. */
+.mr .mr-place--ctx {
+  z-index: 5;
+  left: 72px;
+  top: 84px;
+}
+
+.mr .mr-ctx {
+  position: relative;
+  will-change: transform;
+  gap: 2px;
+  height: 40px;
+  padding: 0 4px;
+  opacity: 0;
+  translate: 0 4px;
+  transition:
+    opacity 0.18s ease,
+    translate 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mr .mr-ctx[data-show] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.mr .mr-ctx[data-hold] {
+  transition:
+    opacity 0.24s ease,
+    translate 0s;
+}
+
+.mr .mr-ctx__btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  color: var(--mr-ink);
+}
+
+.mr .mr-ctx__swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff79e;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.mr .mr-ctx__text {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mr .mr-ctx__sep {
+  width: 1px;
+  height: 24px;
+  margin: 0 4px;
+  background: var(--mr-line);
+}
+
+/* The Miro AI button: its blue square and white sparks, which turn while it works. */
+.mr .mr-ai {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background: #4961f6;
+  color: #fff;
+  transition: background-color 0.15s ease;
+}
+
+.mr .mr-ai[data-hover],
+.mr .mr-ai[data-open] {
+  background: #314cd9;
+}
+
+.mr .mr-ai[data-busy] path {
+  animation: mr-spark 1.3s linear infinite;
+}
+
+.mr .mr-ai[data-busy] path:nth-child(1) {
+  animation-delay: 0.5s;
+}
+
+.mr .mr-ai[data-busy] path:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.mr .mr-ai[data-busy] path:nth-child(4) {
+  animation-delay: 0.75s;
+}
+
+/* The Miro AI menu, hung under its button. */
+.mr .mr-aimenu {
+  position: absolute;
+  left: 76px;
+  top: 48px;
+  width: 236px;
+  padding: 6px;
+  color: var(--mr-ink);
+  font-size: 14px;
+}
+
+.mr .mr-aimenu {
+  min-width: 220px;
+  width: 220px;
+  box-sizing: border-box;
+}
+
+.mr .mr-aimenu__title {
+  padding: 8px 10px 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mr .mr-aimenu__cat {
+  padding: 10px 10px 4px;
+  color: var(--mr-ink-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.mr .mr-aimenu__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 4px;
+  box-sizing: border-box;
+  transition: background-color 0.12s ease;
+}
+
+.mr .mr-aimenu__item[data-on] {
+  background: light-dark(#f1f2f5, rgba(255, 255, 255, 0.08));
+}
+
+.mr .mr-aimenu__icon {
+  display: grid;
+  place-items: center;
+  color: var(--mr-ink-2);
+}
+
+.mr .mr-aimenu__icon[data-green] {
+  color: #0fa83c;
+}
+
+/* The table Miro AI made, arriving where it was put. */
+/* A record the table was given: its row is laid out, its words come in. */
+.mr .mr-arrive {
+  opacity: 0;
+  translate: 0 4px;
+  transition:
+    opacity 0.28s ease,
+    translate 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.mr .mr-arrive[data-in] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.mr .mr-appear {
+  opacity: 0;
+  translate: 0 8px;
+  transform-origin: 0 0;
+  /* It rises in; undone, it fades where it is. */
+  transition:
+    opacity 0.3s ease,
+    translate 0s 0.3s;
+  will-change: transform, opacity;
+}
+
+.mr .mr-appear[data-show] {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.3s ease,
+    translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---- the data table widget: a format chip over a radius-16 panel (toolbar, then the layout) ---- */
+
+.mr .mr-dtw {
+  position: relative;
+  width: 624px;
+  color: var(--mr-ink);
+  font-size: 13px;
+  --body: 340px;
+  --row: 40px;
+}
+
+.mr .mr-dtw--road {
+  width: 664px;
+  --body: 384px;
+}
+
+.mr .mr-dtw[data-size="compact"] {
+  width: 330px;
+  --body: 300px;
+  --row: 36px;
+}
+
+.mr .mr-dtw--road[data-size="compact"] {
+  --body: 240px;
+  --row: 40px;
+}
+
+.mr .mr-dtw[data-size="cover"] {
+  width: 272px;
+  /* The header's 36 and as many whole 38 rows (two to six) as fit on the board with 24 under
+     the widget: its body starts 112 down the stage, so 172 of the room is spoken for. */
+  --body: calc(36px + clamp(76px, round(down, var(--cover-room, 368px) - 172px, 38px), 228px));
+  --row: 36px;
+}
+
+/* Without round(): five rows, as the cover was drawn. */
+@supports not (height: round(down, 1px, 1px)) {
+  .mr .mr-dtw[data-size="cover"] {
+    --body: 226px;
+  }
+}
+
+.mr .mr-clip {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mr .mr-dt-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: 100%;
+  height: 36px;
+  padding: 0 8px 0 6px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: var(--ss-surface);
+  box-shadow: var(--mr-widget);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mr .mr-dt-chip__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: light-dark(#e8f5ec, rgba(143, 203, 32, 0.12));
+  color: light-dark(#0f7b3a, #8bcb20);
+}
+
+.mr .mr-dt-chip__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mr .mr-dt-chip__more {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-left: 4px;
+  color: var(--mr-ink-2);
+}
+
+.mr .mr-dt-panel {
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--ss-surface);
+  box-shadow: var(--mr-widget);
+}
+
+.mr .mr-dt__toolbar {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--mr-line);
+}
+
+.mr .mr-dt__tool,
+.mr .mr-viewbtn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--mr-ink);
+}
+
+.mr .mr-viewbtn {
+  transition:
+    background-color 0.12s ease,
+    opacity 0.16s ease;
+}
+
+.mr .mr-viewbtn[data-open] {
+  background: light-dark(#e9eaef, rgba(255, 255, 255, 0.12));
+}
+
+/* The sync state: "Synced", and while it syncs a wider "Syncing data" laid over it and over the
+   view button beside it, so the toolbar holds still. */
+.mr .mr-dt__sync {
+  position: relative;
+  flex: none;
+  /* On the text edge of the rows below. */
+  margin: 0 2px 0 4px;
+}
+
+.mr .mr-synced {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px 0 8px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  background: light-dark(#e6e0ff, rgba(146, 136, 239, 0.22));
+  color: light-dark(#20084f, #dedaff);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: opacity 0.16s ease;
+}
+
+.mr .mr-synced--busy {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 116px;
+  background: light-dark(#f1f2f5, #2f3035);
+  color: var(--mr-ink);
+  opacity: 0;
+}
+
+.mr .mr-dt__sync[data-busy] .mr-synced {
+  opacity: 0;
+}
+
+.mr .mr-dt__sync[data-busy] .mr-synced--busy {
+  opacity: 1;
+}
+
+.mr .mr-dt__sync[data-busy] + .mr-viewbtn {
+  opacity: 0;
+}
+
+/* The layout menu, hung under the view button: an icon, a name, a radio at the right. */
+.mr .mr-viewmenu {
+  position: absolute;
+  left: 8px;
+  top: calc(100% - 2px);
+  width: 208px;
+  padding: 6px;
+  box-sizing: border-box;
+  color: var(--mr-ink);
+  font-size: 14px;
+}
+
+.mr .mr-viewmenu[data-sync] {
+  left: 92px;
+}
+
+.mr .mr-viewmenu__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 6px;
+  transition: background-color 0.12s ease;
+}
+
+.mr .mr-viewmenu__item[data-on] {
+  background: light-dark(#f1f2f5, rgba(255, 255, 255, 0.08));
+}
+
+.mr .mr-viewmenu__beta {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: light-dark(#e7e7e7, rgba(255, 255, 255, 0.12));
+  color: var(--mr-ink-2);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.mr .mr-viewmenu__radio {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  box-sizing: border-box;
+  border: 1.5px solid light-dark(#9a9eac, #7c8090);
+  border-radius: 50%;
+}
+
+.mr .mr-viewmenu__radio[data-on] {
+  border-color: var(--mr-blue);
+  background: radial-gradient(circle, var(--mr-blue) 0 3.5px, transparent 4px);
+}
+
+.mr .mr-viewmenu__item[data-on] .mr-viewmenu__radio {
+  border-color: var(--mr-blue);
+}
+
+/* The body holds one height for every layout: the layouts sit in one cell and crossfade, and the
+   widget around them holds still. */
+.mr .mr-dt-panel__body {
+  position: relative;
+  display: grid;
+  height: var(--body);
+  overflow: hidden;
+}
+
+.mr .mr-dtw[data-syncing] .mr-dt-panel__body::after,
+.mr .mr-dt-panel__body::after {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  background: var(--ss-surface);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.mr .mr-dtw[data-syncing] .mr-dt-panel__body::after {
+  opacity: 0.55;
+}
+
+.mr .mr-view {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  will-change: opacity;
+}
+
+.mr .mr-view[data-on] {
+  opacity: 1;
+}
+
+/* ---- Table: one grid template for the header and every row; no cell wraps ---- */
+
+.mr .mr-grid {
+  --cols: 38px minmax(0, 1fr) 100px 112px 108px 72px;
+  --tr: 44px;
+}
+
+.mr .mr-grid[data-size="compact"] {
+  --cols: 38px minmax(0, 1fr) 104px;
+}
+
+.mr .mr-grid[data-size="cover"] {
+  --cols: 24px minmax(0, 1fr) 96px;
+  --tr: 38px;
+}
+
+.mr .mr-tr {
+  display: grid;
+  grid-template-columns: var(--cols);
+  height: var(--tr);
+  padding: 0 12px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--mr-line);
+}
+
+.mr .mr-tr--head {
+  height: 36px;
+  color: var(--mr-ink-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.mr .mr-td {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 12px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.mr .mr-td + .mr-td {
+  border-left: 1px solid var(--mr-line-soft);
+}
+
+.mr .mr-td:last-child {
+  padding-right: 0;
+}
+
+.mr .mr-td--num {
+  justify-content: center;
+  padding: 0;
+  color: var(--mr-ink-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mr .mr-td--name {
+  font-weight: 500;
+}
+
+.mr .mr-td--date {
+  font-variant-numeric: tabular-nums;
+}
+
+.mr .mr-td .ss-avatar {
+  flex: none;
+}
+
+.mr .mr-chip,
+.mr .mr-schip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.mr .mr-chip {
+  background: var(--tone-bg);
+  color: var(--tone-ink);
+}
+
+.mr .mr-schip {
+  color-scheme: light;
+}
+
+.mr .mr-schip[data-tone="sunshine"] {
+  background: #fff6b6;
+  color: #503a03;
+}
+.mr .mr-schip[data-tone="cyan"] {
+  background: #c6dcff;
+  color: #001d66;
+}
+.mr .mr-schip[data-tone="coal"] {
+  background: #e7e7e7;
+  color: #333333;
+}
+.mr .mr-schip[data-tone="lilac"] {
+  background: #dedaff;
+  color: #20084f;
+}
+
+.mr .mr-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  color: var(--mr-ink-2);
+}
+
+/* ---- Kanban: a column per status ---- */
+
+.mr .mr-kanban {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: start;
+  gap: 6px;
+  height: 100%;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+/* Narrow: the first two columns whole, the next fading off the edge, as a board scrolled sideways. */
+.mr .mr-kanban[data-size="compact"] {
+  grid-template-columns: repeat(5, 136px);
+  align-items: stretch;
+  gap: 8px;
+  padding: 8px 8px 0;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent);
+}
+
+.mr .mr-kanban[data-size="compact"] .mr-kcol {
+  border-radius: 8px 8px 0 0;
+}
+
+.mr .mr-kanban[data-size="cover"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px;
+}
+
+.mr .mr-kcol {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 4px 4px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: light-dark(#f5f6f8, rgba(255, 255, 255, 0.04));
+}
+
+.mr .mr-kcol__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 34px;
+  /* The status chip starts on the cards' text edge. */
+  padding: 0 2px 0 10px;
+}
+
+.mr .mr-kcol__count {
+  padding-right: 2px;
+  color: var(--mr-ink-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Miro's card: a white face in a coloured frame, 2px at the sides and top, a 6px chin. */
+.mr .mr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 8px;
+  border: 2px solid var(--tone-line);
+  border-bottom-width: 6px;
+  border-radius: 8px;
+  background: #fff;
+  color: #222428;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.mr .mr-card__title {
+  font-weight: 500;
+}
+
+/* ---- Timeline: every row is a title and its lane, so the two cannot drift ---- */
+
+.mr .mr-tl {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.mr .mr-tl__row {
+  display: flex;
+  flex: none;
+  height: var(--row);
+}
+
+.mr .mr-tl__row--scale {
+  height: 48px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--mr-line);
+}
+
+.mr .mr-tl__row--mile {
+  height: 28px;
+}
+
+.mr .mr-tl__row--group {
+  height: 32px;
+}
+
+.mr .mr-tl__row--rest {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+.mr .mr-tl__title {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  width: var(--side);
+  min-width: 0;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border-right: 1px solid var(--mr-line);
+  white-space: nowrap;
+}
+
+.mr .mr-tl__title--scale {
+  justify-content: flex-start;
+  font-weight: 500;
+}
+
+.mr .mr-tl__title--scale svg,
+.mr .mr-tl__row--group svg {
+  flex: none;
+  color: var(--mr-ink-2);
+}
+
+.mr .mr-tl__title--count {
+  color: var(--mr-ink-2);
+  font-size: 12px;
+}
+
+.mr .mr-tl__row--group .mr-tl__title,
+.mr .mr-tl__glabel {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mr .mr-tl__row--group .mr-tl__title,
+.mr .mr-tl__row--group .mr-tl__lane {
+  background-image: none;
+  background-color: light-dark(#f5f6f8, #2a2b2f);
+}
+
+.mr .mr-tl__gcount {
+  color: var(--mr-ink-2);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.mr .mr-tl__glabel {
+  position: absolute;
+  left: 12px;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+}
+
+/* A lane: every other week (or month) is shaded, as on the client. */
+.mr .mr-tl__lane {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0 var(--grid),
+    light-dark(rgba(34, 36, 40, 0.035), rgba(255, 255, 255, 0.035)) var(--grid) calc(var(--grid) * 2)
+  );
+}
+
+.mr .mr-tl__row--scale .mr-tl__lane {
+  background-image: none;
+}
+
+.mr .mr-tl__major,
+.mr .mr-tl__minor {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  height: 24px;
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
+/* With no sidebar the scale starts on the widget's text edge. */
+.mr .mr-tl:not([data-side]) .mr-tl__major,
+.mr .mr-tl:not([data-side]) .mr-tl__minor {
+  margin-left: 12px;
+}
+
+.mr .mr-tl__major {
+  top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mr .mr-tl__minor {
+  top: 22px;
+  color: var(--mr-ink-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Today: a dot and its label in the row under the scale, a dashed line down through the lanes. */
+.mr .mr-tl__today {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  margin-left: -4px;
+  color: var(--mr-ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mr .mr-tl__today i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mr-ink);
+}
+
+.mr .mr-tl__now {
+  position: absolute;
+  z-index: 1;
+  top: 66px;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dashed var(--mr-ink);
+  pointer-events: none;
+}
+
+.mr .mr-bar {
+  position: absolute;
+  z-index: 2;
+  top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: calc(var(--row) - 8px);
+  padding: 0 10px 0 8px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--tone-line);
+  border-radius: 8px;
+  background: var(--tone-bg);
+  color: var(--tone-ink);
+  font-size: 13px;
+  white-space: nowrap;
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mr .mr-bar .mr-jira {
+  flex: none;
+  color: #1868db;
+}
+
+.mr .mr-bar__key {
+  flex: none;
+  font-weight: 600;
+}
+
+.mr .mr-bar__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+/* The Jira card on the board: Miro's card shell, its issue fields inside. */
+.mr .mr-jcard {
+  color-scheme: light;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 196px;
+  padding: 12px 12px 14px;
+  border: 2px solid #1868db;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: var(--mr-widget);
+  color: #222428;
+  font-size: 13px;
+}
+
+.mr .mr-jcard__top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mr .mr-jcard__top .mr-jira {
+  color: #1868db;
+}
+
+.mr .mr-jcard__key {
+  flex: 1;
+  color: #646b81;
+  font-weight: 600;
+}
+
+.mr .mr-jcard__title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.mr .mr-jcard__meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mr .mr-jcard__due {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #646b81;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- the research beside the journey ---- */
+
+.mr .mr-doc {
+  display: flex;
+  flex-direction: column;
+  width: 196px;
+  height: 160px;
+  padding: 18px 18px 0;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--ss-surface);
+  box-shadow: var(--mr-widget);
+}
+
+.mr .mr-doc__title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.mr .mr-doc__meta {
+  margin-top: 4px;
+  color: var(--mr-ink-2);
+  font-size: 12px;
+}
+
+.mr .mr-doc__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.mr .mr-doc__lines span {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--ss-ink-3);
+}
+
+.mr .mr-doc__lines i {
+  height: 4px;
+}
+
+.mr .mr-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 4px;
+}
+
+.mr .mr-stat__num {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.mr .mr-stat__label {
+  color: var(--mr-ink-2);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+/* A teammate's cursor, its name on a flag in their colour. */
+.mr .mr-peer {
+  position: absolute;
+  z-index: 3;
+  color: #6bccc4;
+}
+
+.mr .mr-peer svg {
+  display: block;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.12));
+}
+
+.mr .mr-peer__flag {
+  position: absolute;
+  left: 12px;
+  top: 16px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #6bccc4;
+  color: #0b2f2c;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---- agents on the board: the Kanban with cards placed from its lists, and the cursors ---- */
+
+.mr .mr-ak {
+  position: relative;
+  --carry: 0.9s cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+/* A column is as tall as its cards, and follows them: with the hand for a carried card, ahead
+   of a new record so it lands on its column. */
+.mr .mr-ak__col {
+  transition: height var(--carry);
+}
+
+.mr .mr-ak[data-room] .mr-ak__col:first-child {
+  transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mr .mr-ak__card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  transform-origin: 72% 62%;
+  box-shadow: 0 0 0 rgba(34, 36, 40, 0);
+  transition:
+    transform var(--carry),
+    border-color 0.25s ease 0.55s,
+    box-shadow 0.2s ease,
+    opacity 0.3s ease,
+    translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* In a hand: lifted, a degree and a half of tilt, over the others. The lift is quick; the trip
+   to its new column takes as long as the hand does. */
+.mr .mr-ak__card[data-held] {
+  z-index: 2;
+  box-shadow: 0 10px 24px rgba(34, 36, 40, 0.18);
+}
+
+/* A new record arrives whole, from just above its place. */
+.mr .mr-ak__card:not([data-in]) {
+  opacity: 0;
+  translate: 0 -8px;
+}
+
+/* A cursor on the board, as Miro draws the others': the arrow, and the name on a 20px pill at
+   9, 14 from its tip. An AI's arrow and pill edge are the blue to pink gradient, its pill white. */
+.mr .mr-cur {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 12;
+  pointer-events: none;
+  --who: #f8d3af;
+  --who-line: #da792b;
+  --who-ink: #5c2000;
+  transition: transform 0.9s cubic-bezier(0.45, 0, 0.25, 1);
+  will-change: transform;
+}
+
+.mr .mr-cur__arrow {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1.5px rgba(34, 36, 40, 0.2));
+  transform-origin: 2px 2px;
+  transition: scale 0.14s ease;
+}
+
+.mr .mr-cur[data-press] .mr-cur__arrow {
+  scale: 0.88;
+}
+
+.mr .mr-cur__name {
+  position: absolute;
+  left: 9px;
+  top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: 1px solid var(--who-line);
+  border-radius: 10px;
+  background: var(--who);
+  color: var(--who-ink);
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.mr .mr-cur[data-ai] .mr-cur__name {
+  border-color: transparent;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(90deg, #322bfe, #6e3cfe 30%, #a34cff 50%, #d05dff 70%, #f66eff) border-box;
+  color: #000;
+}
+
+/* The sparks keep a 10px slot of their own before the name. */
+.mr .mr-cur__sparks {
+  flex: none;
+  width: 10px;
+  height: 10px;
+}
+
+.mr .mr-cur__sparks svg {
+  display: block;
+}
+
+/* ---- compositions ---- */
+
+/* The card: a piece of board hung from the top-right corner, the table on it. */
+.mr .mr-cover {
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 368px;
+  /* Down to where the card's copy starts (--cover-room, site.css: the room on the stage above
+     the copy), plus the 40 it hangs over the top. On its own, a stage of 368. */
+  height: calc(var(--cover-room, 368px) + 40px);
+  overflow: hidden;
+  padding: 64px 0 0 24px;
+  box-sizing: border-box;
+  border-radius: 18px;
+  box-shadow: var(--ss-shadow-card);
+  will-change: transform;
+}
+
+/* Phones: the widget alone on its board, one gutter all round. */
+.mr .mr-ground {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  box-sizing: border-box;
+  will-change: transform;
+}
+
+.mr .mr-ground .mr-jcard {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Where the pointer rests on a phone: beside the chip, clear of the widget. */
+.mr .mr-rest {
+  position: absolute;
+  right: 28px;
+  top: 30px;
+  width: 1px;
+  height: 1px;
+}
+
+@keyframes mr-spark {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* ---- the journey (mds): lanes coloured by lane in Fluoro hues ---- */
+
+/* Fluoro: a tag's fill, a lane's band, its ink and the border its cards and rules take. Light in
+   dark mode too, as colours on a board stay. */
+.mr [data-hue] {
+  color-scheme: light;
+}
+.mr [data-hue="yellow"] {
+  --hue-bg: #ffe86d;
+  --hue-subtle: #fff8d0;
+  --hue-text: #574900;
+  --hue-border: #feca00;
+}
+.mr [data-hue="blue"] {
+  --hue-bg: #9ce6ff;
+  --hue-subtle: #d7f4ff;
+  --hue-text: #1c4657;
+  --hue-border: #20c7ff;
+}
+.mr [data-hue="red"] {
+  --hue-bg: #ff8c8c;
+  --hue-subtle: #fee9e8;
+  --hue-text: #4b0008;
+  --hue-border: #ff8b8d;
+}
+.mr [data-hue="green"] {
+  --hue-bg: #b3e65f;
+  --hue-subtle: #e7f4d9;
+  --hue-text: #2f440b;
+  --hue-border: #8bcb20;
+}
+.mr [data-hue="gray"] {
+  --hue-bg: #ddddd8;
+  --hue-subtle: #efefea;
+  --hue-text: #434339;
+  --hue-border: #babab0;
+}
+
+/* The board, edge to edge: the scene is the canvas, Miro's own panels float over it. */
+.mr .mr-jx-board {
+  position: absolute;
+  inset: 0;
+}
+
+/* The board's content at its true size, zoomed out as one. */
+.mr .mr-jx-canvas {
+  position: absolute;
+  left: 72px;
+  top: 76px;
+  width: 1540px;
+  height: 1100px;
+  transform: scale(var(--z));
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.mr .mr-jx-place {
+  position: absolute;
+  left: 184px;
+  top: 0;
+}
+
+.mr .mr-jx {
+  color: var(--mr-ink);
+  font-size: 14px;
+}
+
+/* The format chip: the widget's name and controls, floating over its top-left corner. */
+.mr .mr-jx__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  margin-bottom: 12px;
+  padding: 0 12px 0 14px;
+  border-radius: 16px;
+  background: var(--ss-surface);
+  box-shadow: var(--mr-panel);
+  color: var(--mr-ink);
+}
+
+.mr .mr-jx__format {
+  display: grid;
+  color: #0fa83c;
+}
+
+.mr .mr-jx__chip-name {
+  margin-right: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.mr .mr-jx__panel {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--ss-surface);
+  box-shadow: var(--mr-panel);
+}
+
+/* The view controls: lanes, filter, sort, settings · fields, import · search. */
+.mr .mr-jx__controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  color: var(--mr-ink-2);
+}
+
+.mr .mr-jx__controls svg {
+  box-sizing: content-box;
+  padding: 4px;
+}
+
+.mr .mr-jx__controls i {
+  width: 4px;
+  height: 4px;
+  margin: 0 4px;
+  border-radius: 50%;
+  background: var(--mr-line);
+}
+
+.mr .mr-jx__grid {
+  display: grid;
+  grid-template-columns: var(--rail, 200px) repeat(var(--steps), 260px);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.mr .mr-jx__row,
+.mr .mr-jx__lane {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+}
+
+.mr .mr-jx__row {
+  align-items: center;
+  height: 32px;
+}
+
+.mr .mr-jx__row--step {
+  margin-bottom: 8px;
+}
+
+/* Phase and step headers are bare text: the lanes carry the colour. */
+.mr .mr-jx__rail-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  font-weight: 600;
+}
+
+.mr .mr-jx__rail-head svg {
+  color: var(--mr-ink-2);
+}
+
+.mr .mr-jx__rail-head--step {
+  padding-left: 32px;
+  font-weight: 400;
+}
+
+.mr .mr-jx__head {
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+.mr .mr-jx__head--phase {
+  font-weight: 600;
+}
+
+/* A lane: one band across the rail and every step, its tag in the rail. */
+.mr .mr-jx__lane {
+  padding: 12px 0;
+  border-radius: 12px;
+  background: var(--hue-subtle);
+  color: var(--hue-text);
+}
+
+.mr .mr-jx__rail {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 0 12px;
+}
+
+.mr .mr-jx__chevron {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 32px;
+}
+
+.mr .mr-jx__lane-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--hue-bg);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mr .mr-jx__cell {
+  min-width: 0;
+  padding: 0 12px;
+}
+
+/* The kanban card: white, a 2px border in the lane's hue, a soft shadow. */
+.mr .mr-jx__card {
+  overflow: hidden;
+  min-height: 84px;
+  border: 2px solid var(--hue-border);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(34, 36, 40, 0.08);
+  color: #222428;
+}
+
+/* A storyboard lane's cover frame, in the lane's hue until a picture goes in. */
+.mr .mr-jx__cover {
+  display: block;
+  height: 112px;
+  background: var(--hue-bg);
+}
+
+.mr .mr-jx__card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+}
+
+.mr .mr-jx__card-title {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* A field on the card: the Jira issue it's linked to, as a gray tag. */
+.mr .mr-jx__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: #ddddd8;
+  color: #434339;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.mr .mr-jx__tag .mr-jira {
+  color: #1868db;
+}
+
+/* Sentiment: one chart across every step, five dashed rows, a face per reading, the curve. */
+.mr .mr-jx__chart {
+  grid-column: 2 / -1;
+  position: relative;
+  height: 180px;
+}
+
+.mr .mr-jx__rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--hue-border);
+}
+
+.mr .mr-jx__curve {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+
+.mr .mr-jx__curve path {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.mr .mr-jx__face {
+  position: absolute;
+  translate: -50% -50%;
+  font-size: 28px;
+  line-height: 1;
+}
+
+/* Connection lines: gray, an open arrow, dashed with a word when they say why. */
+.mr .mr-jx__lines {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.mr .mr-jx__lines path {
+  fill: none;
+  stroke: #585753;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mr .mr-jx__lines text {
+  fill: #585753;
+  dominant-baseline: middle;
+}
+
+/* The research, at the board's zoom beside the map. */
+.mr .mr-jx-research {
+  position: absolute;
+  left: 0;
+  top: 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: 160px;
+}
+
+.mr .mr-jx-research .mr-doc {
+  width: 160px;
+  height: 210px;
+  padding: 18px 16px 0;
+}
+
+.mr .mr-jx-research .mr-doc__title {
+  font-size: 18px;
+}
+
+.mr .mr-jx-research .mr-doc__meta {
+  font-size: 15px;
+}
+
+.mr .mr-jx-quotes {
+  display: grid;
+  gap: 12px;
+}
+
+.mr .mr-jx-quotes .mr-sticky {
+  width: 132px;
+  height: 132px;
+  padding: 14px;
+  font-size: 16px;
+}
+
+.mr .mr-jx-quotes .mr-sticky:nth-child(2) {
+  margin-left: 28px;
+}
+
+.mr .mr-jx-research .mr-stat__num {
+  font-size: 48px;
+}
+
+.mr .mr-jx-research .mr-stat__label {
+  font-size: 16px;
+}
+
+/* Phones: Set up alone, the rail down to its tags, the panel's sides past the edges. */
+.mr .mr-jx-canvas--phone {
+  left: -30px;
+  top: 16px;
+  width: 524px;
+}
+
+.mr .mr-jx-canvas--phone .mr-jx {
+  --rail: 132px;
+}
+
+.mr .mr-jx-canvas--phone .mr-jx__chip {
+  margin-left: 60px;
+}
+
+.mr .mr-jx-canvas--phone .mr-jx__panel {
+  padding: 16px 60px;
+}
+
+.mr .mr-jx-canvas--phone .mr-jx__chevron {
+  display: none;
+}
