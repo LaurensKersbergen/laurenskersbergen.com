@@ -587,6 +587,8 @@ export function Stage<S extends object>({
         className="ss-stage"
         inert
         aria-hidden
+        // A picture of an interface, not the page's words: search engines keep it out of snippets.
+        data-nosnippet=""
         data-specimen={specimen || undefined}
         data-unframed={unframed || undefined}
         data-still={still || undefined}
