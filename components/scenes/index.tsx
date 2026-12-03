@@ -24,9 +24,9 @@ const scenes: Record<string, ComponentType<SceneProps>> = {
  * Covers are left out: on a card, the card's own title and line say what it is.
  */
 const labels: Record<string, string> = {
-  "miro-hero": "A table on a Miro board. Someone asks for themes from the Theme column's menu, and AI fills in a theme for each row.",
-  "miro-cell": "Close-up of the Theme column's menu, with Suggest themes highlighted.",
-  "miro-views": "The same rows as a board, grouped by the themes the AI suggested: Activation, Revenue and Retention.",
+  "miro-hero": "A Q3 planning board in Miro. Six stickies are selected and turned into a table with Miro AI: the Q3 plan table appears beside them with each task's type, status, owner and due date. From the table's layout menu the same six records are then shown as a Kanban by status and on a Timeline by week, and as a table again.",
+  "miro-roadmap": "An H2 portfolio roadmap synced with Jira on a Miro board: the Payments H2 roadmap is a timeline from July to December 2026 with three Platform and three Checkout issues, each bar carrying its Jira key. PLT-71, Ledger service split, slips two weeks in Jira; its Jira card on the board shows the new date, December 4, the table syncs, and its bar on the timeline grows to match.",
+  "miro-journey": "The Onboarding workshop board in Miro with its Merchant onboarding journey: a journey map with phases Discover, Sign up, Set up and Invite team, lanes for Actions, Touchpoints, Pain points and Opportunities, and a sentiment curve that dips at Set up. Signing up with a work email is causing double verification; the Long KYC form pain point is linked to Jira issue PAY-231 and leads to an opportunity to save the form and finish later. Beside the map: an interview synthesis doc, three quotes on stickies and a 62% drop-off figure.",
   "hori-hero": "Hori, a vegetable garden planned in 3D. A task opens its bed, Blok 6, is marked done, and is undone again.",
   "hori-rotation": "Blok 6's panel in Hori: its crop rotation over the years, then its notes and photos.",
   "hori-calendar": "Hori's sowing calendar: when each crop is sown, planted out and harvested through the year.",
