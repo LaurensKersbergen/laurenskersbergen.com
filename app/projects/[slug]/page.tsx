@@ -9,7 +9,8 @@ import { projectMdxComponents } from "@/components/project-mdx";
 import { ProjectScene } from "@/components/scenes";
 import { ground } from "@/lib/ground";
 import { getNeighbours, getProject, getProjects, type ProjectMeta } from "@/lib/projects";
-import { pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
+import { pageMetadata, projectGraph } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -47,6 +48,7 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <article className="page-top">
+      <JsonLd data={projectGraph(meta)} />
       <header className="shell">
         <div className="project-header">
           <div className="project-lead" data-reveal>

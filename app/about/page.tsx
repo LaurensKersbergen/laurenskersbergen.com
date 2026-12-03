@@ -5,16 +5,13 @@ import type { CSSProperties } from "react";
 import { BookCall } from "@/components/book-call";
 import { CopyEmail } from "@/components/copy-email";
 import { JsonLd } from "@/components/json-ld";
-import { pageMetadata, person, personId } from "@/lib/seo";
-import { siteUrl } from "@/lib/site";
+import { aboutGraph, pageMetadata } from "@/lib/seo";
 import { timeline } from "@/lib/timeline";
 
-export const metadata: Metadata = pageMetadata({
-  title: "About",
-  description:
-    "About Laurens Kersbergen, a product manager in Amsterdam: AI and core product at Miro, after years in growth from his own web agency to KPN and Growth Tribe.",
-  path: "/about",
-});
+const description =
+  "About Laurens Kersbergen, a product manager in Amsterdam: AI and core product at Miro, after years in growth from his own web agency to KPN and Growth Tribe.";
+
+export const metadata: Metadata = pageMetadata({ title: "About", description, path: "/about" });
 
 /* The jobs, newest first, from the homepage's timeline (lib/timeline.ts). The side projects have
    their own page. */
@@ -32,7 +29,7 @@ const delay = (ms: number) => ({ "--reveal-delay": `${ms}ms` }) as CSSProperties
 export default function AboutPage() {
   return (
     <article className="page-top">
-      <JsonLd data={{ "@graph": [{ "@type": "ProfilePage", url: `${siteUrl}/about`, name: "About Laurens Kersbergen", mainEntity: { "@id": personId } }, person] }} />
+      <JsonLd data={aboutGraph(description)} />
       <div className="shell about">
         <div className="about__aside" data-reveal>
           <h1 className="display-xl about__title">About me</h1>

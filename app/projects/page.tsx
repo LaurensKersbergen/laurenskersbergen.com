@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
+import { pageMetadata, projectsGraph } from "@/lib/seo";
 import type { CSSProperties } from "react";
 import { ProjectCard } from "@/components/project-card";
 import { getProjects, toCard } from "@/lib/projects";
 
 const description = "Work by Laurens Kersbergen at Miro, Growth Tribe and KPN, and the side projects along the way.";
 
-export const metadata: Metadata = pageMetadata({ title: "Projects", description, path: "/projects" });
+/* For search results and link previews: the page's line above, with what each project was. */
+const metaDescription =
+  "Projects by Laurens Kersbergen: growth, core product and AI at Miro, KPN's growth team, Growth Tribe's first learning platform, and Hori, a side project.";
+
+export const metadata: Metadata = pageMetadata({ title: "Projects", description: metaDescription, path: "/projects" });
 
 /** Every project as the homepage's cards, in a grid (site.css, .project-grid): three across, two on tablets, one on phones. */
 export default function ProjectsPage() {
@@ -14,6 +19,7 @@ export default function ProjectsPage() {
 
   return (
     <div className="page-top shell">
+      <JsonLd data={projectsGraph(projects, metaDescription)} />
       <div className="project-header" data-reveal>
         <h1 className="display-xl">Projects</h1>
         <p className="intro-text">{description}</p>
