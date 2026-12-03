@@ -40,7 +40,7 @@ export default function AboutPage() {
             width={1254}
             height={1254}
             priority
-            sizes="(max-width: 48rem) 70vw, 320px"
+            sizes="(min-width: 62rem) 384px, min(70vw, 320px)"
             className="about-portrait"
           />
         </div>
