@@ -1353,6 +1353,121 @@
   white-space: nowrap;
 }
 
+/* ---- agents on the board: the Kanban with cards placed from its lists, and the cursors ---- */
+
+.mr .mr-ak {
+  position: relative;
+  --carry: 0.9s cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+/* A column is as tall as its cards, and follows them: with the hand for a carried card, ahead
+   of a new record so it lands on its column. */
+.mr .mr-ak__col {
+  transition: height var(--carry);
+}
+
+.mr .mr-ak[data-room] .mr-ak__col:first-child {
+  transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mr .mr-ak__card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  transform-origin: 72% 62%;
+  box-shadow: 0 0 0 rgba(34, 36, 40, 0);
+  transition:
+    transform var(--carry),
+    border-color 0.25s ease 0.55s,
+    box-shadow 0.2s ease,
+    opacity 0.3s ease,
+    translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* In a hand: lifted, a degree and a half of tilt, over the others. The lift is quick; the trip
+   to its new column takes as long as the hand does. */
+.mr .mr-ak__card[data-held] {
+  z-index: 2;
+  box-shadow: 0 10px 24px rgba(34, 36, 40, 0.18);
+}
+
+/* A new record arrives whole, from just above its place. */
+.mr .mr-ak__card:not([data-in]) {
+  opacity: 0;
+  translate: 0 -8px;
+}
+
+/* A cursor on the board, as Miro draws the others': the arrow, and the name on a 20px pill at
+   9, 14 from its tip. An AI's arrow and pill edge are the blue to pink gradient, its pill white. */
+.mr .mr-cur {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 12;
+  pointer-events: none;
+  --who: #f8d3af;
+  --who-line: #da792b;
+  --who-ink: #5c2000;
+  transition: transform 0.9s cubic-bezier(0.45, 0, 0.25, 1);
+  will-change: transform;
+}
+
+.mr .mr-cur__arrow {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1.5px rgba(34, 36, 40, 0.2));
+  transform-origin: 2px 2px;
+  transition: scale 0.14s ease;
+}
+
+.mr .mr-cur[data-press] .mr-cur__arrow {
+  scale: 0.88;
+}
+
+.mr .mr-cur__name {
+  position: absolute;
+  left: 9px;
+  top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: 1px solid var(--who-line);
+  border-radius: 10px;
+  background: var(--who);
+  color: var(--who-ink);
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.mr .mr-cur[data-ai] .mr-cur__name {
+  border-color: transparent;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(90deg, #322bfe, #6e3cfe 30%, #a34cff 50%, #d05dff 70%, #f66eff) border-box;
+  color: #000;
+}
+
+/* The sparks keep a 10px slot of their own before the name. */
+.mr .mr-cur__sparks {
+  flex: none;
+  width: 10px;
+  height: 10px;
+}
+
+.mr .mr-cur__sparks svg {
+  display: block;
+}
+
 /* ---- compositions ---- */
 
 /* The card: a piece of board hung from the top-right corner, the table on it. */

@@ -52,3 +52,31 @@ Two different things show it:
 
 - **While filming**: the film harness sets `data-ss-verification-stage` on the stage in the browser only, which React reports as a hydration mismatch. Not there in a plain browser.
 - **In a plain browser, on the home page**: after a scene file is edited, the long-running Turbopack dev server keeps rendering `/` on the server from the module as it was, while the browser gets the new one, so the Miro card fails hydration (the server's markup is the old markup). `/projects/miro` picks the edit up. Restarting `pnpm dev` clears it; checked in headless Chrome with no harness on `/` and `/projects/miro` at 1440 and 390 after a restart: no console errors, no badge. Not checked against a production build.
+
+## Agents on the board (`miro-agents`), 2026-12-03
+
+Not committed yet; a draft for Laurens to look at.
+
+**The story.** The Q3 plan as a Kanban on the hero's board. Two cursors that are not the viewer's: Priya's and a Sidekick's (Miro's AI agent). Priya carries Invoice export from Not started to In progress; while she does, the Sidekick goes to 3DS2 migration and carries it from At risk to In progress the same way; then it adds a record, Dispute alerts, where Priya's card was. Plays once in view; the poster is the end: three cards in In progress, the new record in Not started, both cursors beside it. On a phone the At risk column is off the edge, so the Sidekick only adds the record.
+
+**Gold.** `presence` for the cursors (a name riding each tip, no own-cursor, hands that ease and are not in step) and `controls` for a held card (lifted, tilted, the others making room).
+
+**How it is built.** The existing `Widget`, `Chip`, `.mr-kanban`, `.mr-kcol` and `.mr-card`. Cards are placed from the columns' lists (`akLayout`), so a move is a change of list and every card is one element all the way; a card stays its first column's DOM child. A cursor's tip is computed from the same layout and moves on the same 0.9s curve as the card it holds.
+
+**The cursors, and where they come from.**
+
+- Miro's public Sidekicks, Flows and MCP pages (miro.com/ai/...) show the AI cursor in their hero: an arrow filled with a blue to pink gradient (#322BFE, #6E3CFE, #A34CFF, #D05DFF, #F66EFF), and a white pill with the same gradient round it, the sparks and a name ("Miro AI" there).
+- The geometry is the product's: a 12px arrow, a 20px pill with 10px corners and 12px type, 8px inside, placed 9, 14 from the tip; a person's arrow and pill in their colour with a 1px edge. An AI's pill is white with black type in light and dark.
+- The name is "Sidekick", the product's default agent name.
+
+**Approximated, not taken from the product.**
+
+- An agent's cursor carrying a card across the board. What is documented publicly is that agents add and update a table's records and build tables, kanbans and timelines; how the cursor travels while they do is drawn here the way a teammate's would.
+- Priya's colour (Miro's orange widget tone, close to her avatar).
+- The cursor's name font is the scene's, not Noto Sans.
+
+**Stills.** `/stage/miro-agents-start`, `-priya`, `-sidekick`, `-add`, and `/stage/miro-agents` for the poster.
+
+**Gate.** `--select 'figure:nth-of-type(4) .ss-stage' --every 150 --count 80`, at 1440 and 390, light and dark (4 runs): each ends `rehearsal failed: 6 never-intentional line(s)`, the six `.ss-phone__*` kit overrides. Also standing: `scale: 1.19` at 1440, and at 390 dark `uneven: span.mr-chip runs into the right padding of div.mr-ground` (the faded third column's chip; the hero's Kanban on a phone prints the same). Coverage was `inconclusive` on every run (frame gaps of 100 to 300ms on this machine), and single `jump:` lines appeared at those gaps in some runs and not in the next.
+
+**Not checked.** The scene in a production build; WebKit; reduced motion beyond the poster still.

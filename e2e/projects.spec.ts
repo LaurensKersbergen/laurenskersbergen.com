@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { expectAccessible } from "./helpers";
-import { getProjects } from "../lib/projects";
+import { getProject, getProjects } from "../lib/projects";
 
 const published = getProjects("production");
 
@@ -16,7 +16,10 @@ test.describe("a project page", () => {
       for (const tag of project.tags) await expect(tags).toContainText(tag);
       await expect(page.getByText(project.intro)).toBeVisible();
 
-      await expect(page.locator(".media-stack .ss-stage")).toHaveCount(3);
+      // One stage for every <Scene> in the project's file.
+      const scenes = getProject(project.slug, "production")?.content.match(/<Scene\b/g) ?? [];
+      expect(scenes.length).toBeGreaterThan(0);
+      await expect(page.locator(".media-stack .ss-stage")).toHaveCount(scenes.length);
 
       const nav = page.getByRole("navigation", { name: "More projects" });
       const previous = published[(i - 1 + published.length) % published.length];

@@ -228,7 +228,7 @@ function Widget({
 /** The table layout: one grid template for the header and every row. Records arrive one by one. */
 function TableLayout({ rows, size }: { rows: number; size: Size }) {
   const wide = size === "wide";
-  const recs = size === "cover" ? RECORDS.slice(0, 5) : RECORDS;
+  const recs = RECORDS;
   return (
     <div className="mr-grid" data-size={size}>
       <div className="mr-tr mr-tr--head">
@@ -1184,11 +1184,299 @@ function JourneyScene() {
   );
 }
 
+/* ------------------------------------------------------------------------------------------------
+ * 4. Agents on the board: the Q3 plan as a Kanban, with a teammate and a Sidekick working in it at
+ *    the same time. Each moves a card by hand; the Sidekick then adds a record. Nobody here is the
+ *    viewer: these are the others' cursors, so no menus open and nothing is pointed at by "you".
+ *
+ *    The cursors are Miro's: a 12px arrow and a 20px name
+ *    pill at 9, 14 from its tip. A person's are in their colour; an AI's arrow is the blue to pink
+ *    gradient, its pill white with the gradient as a 1px edge and the sparks before its name.
+ * --------------------------------------------------------------------------------------------- */
+
+type AKCard = { name: string; owner: string };
+const AK_NEW = RECORDS.length;
+const AK_CARDS: AKCard[] = [...RECORDS.map((r) => ({ name: r.name, owner: r.owner })), { name: "Dispute alerts", owner: "Marco" }];
+/* Titles that take two lines in the wide design's columns. */
+const AK_TALL = new Set(["Apple Pay in NL", "3DS2 migration", "Checkout copy"]);
+const AK_COLS0: number[][] = ORDER.map((status) => RECORDS.flatMap((r, i) => (r.status === status ? [i] : [])));
+const INVOICE = RECORDS.findIndex((r) => r.name === "Invoice export");
+const THREEDS = RECORDS.findIndex((r) => r.name === "3DS2 migration");
+
+type AKGeo = { pad: number; col: number; gap: number; card: number; short: number; tall: number };
+/* The wide Kanban's own columns: five in 624px less its padding and gaps. */
+const AK_WIDE: AKGeo = { pad: 8, col: 116.8, gap: 6, card: 108.8, short: 75, tall: 92 };
+const AK_COMPACT: AKGeo = { pad: 8, col: 136, gap: 8, card: 128, short: 75, tall: 75 };
+/* A column's own padding and header, above its first card; the gap between cards. */
+const AK_HEAD = 8 + 34 + 6;
+const AK_GAP = 6;
+
+type Box = { x: number; y: number; w: number; h: number; col: number };
+/** Where every card sits, from the columns' lists alone: a move is a change of list. */
+function akLayout(cols: number[][], g: AKGeo) {
+  const boxes = new Map<number, Box>();
+  const heights = cols.map((ids, c) => {
+    let y = g.pad + AK_HEAD;
+    for (const id of ids) {
+      const h = AK_TALL.has(AK_CARDS[id]!.name) ? g.tall : g.short;
+      boxes.set(id, { x: g.pad + c * (g.col + g.gap) + (g.col - g.card) / 2, y, w: g.card, h, col: c });
+      y += h + AK_GAP;
+    }
+    return ids.length ? y - AK_GAP + 4 - g.pad : AK_HEAD - 6 + 4;
+  });
+  return { boxes, heights };
+}
+
+type Pt = { x: number; y: number };
+type AS = {
+  /** Each card has left for In progress (on a phone only Priya's does: At risk is off the edge). */
+  movedP: boolean;
+  movedS: boolean;
+  /** The card in each hand. */
+  heldP: boolean;
+  heldS: boolean;
+  /** The Sidekick's new record: its column makes room, then it arrives. */
+  room: boolean;
+  added: boolean;
+  p: "rest" | "card" | "aside" | "look";
+  s: "rest" | "card" | "slot" | "done";
+};
+const A0: AS = { movedP: false, movedS: false, heldP: false, heldS: false, room: false, added: false, p: "rest", s: "rest" };
+/* The poster: both cards in In progress, the Sidekick beside the record it added. */
+const ADONE: AS = { movedP: true, movedS: true, heldP: false, heldS: false, room: true, added: true, p: "look", s: "done" };
+
+const moveCard = (cols: number[][], id: number, to: number) => cols.map((ids, c) => (c === to ? [...ids.filter((i) => i !== id), id] : ids.filter((i) => i !== id)));
+/** The columns' lists for a state. */
+function akCols(s: AS, compact: boolean) {
+  let cols = AK_COLS0;
+  if (s.movedP) cols = moveCard(cols, INVOICE, 1);
+  if (s.movedS && !compact) cols = moveCard(cols, THREEDS, 1);
+  if (s.room) cols = cols.map((ids, c) => (c === 0 ? [...ids, AK_NEW] : ids));
+  return cols;
+}
+
+/* Where a hand holds a card: clear of its title, beside its owner. */
+const GRIP = { x: 0.72, y: 0.62 };
+const grip = (b: Box): Pt => ({ x: b.x + b.w * GRIP.x, y: b.y + b.h * GRIP.y });
+const under = (b: Box, dx: number): Pt => ({ x: b.x + b.w * dx, y: b.y + b.h + 22 });
+
+/** The two cursors' tips, in the kanban's own coordinates. */
+function akPeers(s: AS, g: AKGeo, compact: boolean) {
+  const { boxes } = akLayout(akCols(s, compact), g);
+  const invoice = boxes.get(INVOICE)!;
+  const threeds = boxes.get(THREEDS)!;
+  const slot: Box = { x: g.pad + (g.col - g.card) / 2, y: g.pad + AK_HEAD, w: g.card, h: g.short, col: 0 };
+  /* Clear of the cards: in the first column's empty lower half, each name inside the column. */
+  const below = (dy: number): Pt => ({ x: slot.x + 10, y: slot.y + slot.h + dy });
+  const p: Pt = s.p === "card" ? grip(invoice) : s.p === "rest" ? (compact ? { x: 232, y: 190 } : { x: 64, y: 196 }) : compact ? under(invoice, 0.8) : below(62);
+  const side: Pt = s.s === "card" ? grip(threeds) : s.s === "slot" ? { x: slot.x + slot.w * 0.22, y: slot.y + 31 } : s.s === "done" ? below(16) : compact ? { x: 76, y: 236 } : { x: 318, y: 262 };
+  return { p, side };
+}
+
+/** A cursor on the board: a person's, or an AI's. Its tip is the point. */
+function BoardCursor({ name, at, ai, press }: { name: string; at: Pt; ai?: boolean; press?: boolean }) {
+  return (
+    <span className="mr-cur" data-ai={ai || undefined} data-press={press || undefined} style={{ transform: `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px)` }}>
+      {ai ? (
+        <svg className="mr-cur__arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden>
+          <defs>
+            <linearGradient id="mr-ai-cursor" x1="3.18" y1="15.07" x2="15.5" y2="1.25" gradientUnits="userSpaceOnUse">
+              <stop stopColor="#322BFE" />
+              <stop offset="0.25" stopColor="#6E3CFE" />
+              <stop offset="0.5" stopColor="#A34CFF" />
+              <stop offset="0.75" stopColor="#D05DFF" />
+              <stop offset="1" stopColor="#F66EFF" />
+            </linearGradient>
+          </defs>
+          <path fillRule="evenodd" clipRule="evenodd" d="M2 2.939 2.939 2 14 6.04v1.396A9 9 0 0 0 7.427 14H5.973L2 2.939Z" fill="url(#mr-ai-cursor)" />
+        </svg>
+      ) : (
+        <svg className="mr-cur__arrow" width="16" height="16" viewBox="-1.5 -1.5 16 16" aria-hidden>
+          <path d="M4.315 12.25.289 1.043l.753-.753L12.25 4.383v1.085A9.6 9.6 0 0 0 5.46 12.25H4.315Z" fill="var(--who)" stroke="var(--who-line)" strokeWidth="1" strokeLinejoin="round" />
+        </svg>
+      )}
+      <span className="mr-cur__name">
+        {ai ? (
+          <span className="mr-cur__sparks">
+            <svg width="10" height="10" viewBox="0 0 12 13" aria-hidden>
+              <defs>
+                <linearGradient id="mr-ai-sparks" x1="1.98" y1="12.39" x2="12.25" y2="0.875" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#322BFE" />
+                  <stop offset="0.25" stopColor="#6E3CFE" />
+                  <stop offset="0.5" stopColor="#A34CFF" />
+                  <stop offset="0.75" stopColor="#D05DFF" />
+                  <stop offset="1" stopColor="#F66EFF" />
+                </linearGradient>
+              </defs>
+              <g fill="url(#mr-ai-sparks)">
+                <path d="M2.75 8.5c0 .69.56 1.25 1.25 1.25v.5c-.69 0-1.25.56-1.25 1.25h-.5c0-.69-.56-1.25-1.25-1.25v-.5c.69 0 1.25-.56 1.25-1.25h.5Z" />
+                <path d="M5.339 3.104c.163-.684 1.16-.686 1.322 0l.013.07.021.128a3.13 3.13 0 0 0 2.63 2.523c.777.112.781 1.237 0 1.35a3.13 3.13 0 0 0-2.65 2.65c-.113.781-1.238.777-1.35 0a3.13 3.13 0 0 0-2.65-2.65c-.78-.113-.778-1.237 0-1.35l.128-.02a3.13 3.13 0 0 0 2.522-2.63l.014-.071Z" />
+                <path d="M9.75 1.5c0 .69.56 1.25 1.25 1.25v.5c-.69 0-1.25.56-1.25 1.25h-.5c0-.69-.56-1.25-1.25-1.25v-.5c.69 0 1.25-.56 1.25-1.25h.5Z" />
+              </g>
+            </svg>
+          </span>
+        ) : null}
+        {name}
+      </span>
+    </span>
+  );
+}
+
+/** The plan's Kanban with cards that can change column: every card is placed from the lists. */
+function AgentsKanban({ s, size }: { s: AS; size: Size }) {
+  const g = size === "wide" ? AK_WIDE : AK_COMPACT;
+  const cols = akCols(s, size !== "wide");
+  const { boxes, heights } = akLayout(cols, g);
+  const home = (id: number) => (id === AK_NEW ? 0 : AK_COLS0.findIndex((ids) => ids.includes(id)));
+  return (
+    <div className="mr-kanban mr-ak" data-size={size} data-target="ak" data-room={s.room || undefined}>
+      {ORDER.map((status, c) => (
+        <div key={status} className="mr-kcol mr-ak__col" style={{ height: size === "wide" ? heights[c] : undefined }}>
+          <div className="mr-kcol__head">
+            <Chip status={status} />
+            <span className="mr-kcol__count">
+              <Roll align="end">{`${cols[c]!.length}`}</Roll>
+            </span>
+          </div>
+          {/* A card stays its first column's child and is placed on the board from the lists, so
+              it is one element all the way to its new column. */}
+          {AK_CARDS.map((card, id) => {
+            if (home(id) !== c) return null;
+            const held = (id === INVOICE && s.heldP) || (id === THREEDS && s.heldS);
+            /* The new record has its place before it arrives. */
+            const at = boxes.get(id) ?? { x: g.pad + (g.col - g.card) / 2, y: g.pad + AK_HEAD, w: g.card, h: g.short, col: 0 };
+            return (
+              <div
+                key={card.name}
+                className="mr-card mr-ak__card"
+                data-tone={STATUS[ORDER[at.col]!].tone}
+                data-held={held || undefined}
+                data-in={id !== AK_NEW || s.added || undefined}
+                style={{ width: at.w, height: at.h, transform: `translate(${at.x}px, ${at.y}px) rotate(${held ? 1.5 : 0}deg) scale(${held ? 1.03 : 1})` }}
+              >
+                <span className="mr-card__title">{card.name}</span>
+                <Avatar name={card.owner} size={20} />
+              </div>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* How long a hand takes between two places, and a card with it (the CSS uses the same). */
+const CARRY = 900;
+
+async function agentsScript(a: Act<AS>) {
+  const compact = a.layout === "compact";
+  await a.wait(900);
+
+  // 1. Priya takes Invoice export and carries it to In progress.
+  a.mark("priya");
+  a.put({ p: "card" });
+  await a.wait(CARRY + 80);
+  a.put({ heldP: true });
+  await a.wait(260);
+  a.put({ movedP: true });
+  if (!compact) {
+    // The Sidekick is already on its way to 3DS2 migration.
+    await a.wait(350);
+    a.put({ s: "card" });
+    await a.wait(CARRY - 350 + 60);
+  } else await a.wait(CARRY + 60);
+  a.put({ heldP: false });
+  await a.wait(240);
+  a.put({ p: "aside" });
+
+  if (!compact) {
+    // 2. The Sidekick does the same with 3DS2 migration: out of At risk, into In progress.
+    a.mark("sidekick");
+    await a.wait(220);
+    a.put({ heldS: true });
+    await a.wait(260);
+    a.put({ movedS: true });
+    await a.wait(CARRY + 60);
+    a.put({ heldS: false });
+    await a.wait(300);
+  } else await a.wait(300);
+
+  // 3. Then it adds a record of its own where Priya's card was.
+  a.mark("add");
+  a.put({ s: "slot" });
+  await a.wait(CARRY + 140);
+  a.put({ room: true });
+  await a.wait(220);
+  a.put({ added: true });
+  await a.wait(700);
+  a.put({ s: "done", p: "look" });
+  await a.wait(2600);
+}
+
+function AgentsBoard({ poster, still }: { poster?: AS; still?: boolean }) {
+  return (
+    <Stage<AS>
+      width={1120}
+      height={640}
+      compact={{ below: 640, width: 358, height: 417 }}
+      initial={A0}
+      poster={poster ?? ADONE}
+      accent="#3859FF"
+      script={still ? undefined : agentsScript}
+      play="once"
+      fill
+      className="scene mr"
+    >
+      {(s, rect, layout) => {
+        const compact = layout === "compact";
+        const origin = rect("ak");
+        const { p, side } = akPeers(s, compact ? AK_COMPACT : AK_WIDE, compact);
+        const cursors = origin.width ? (
+          <>
+            <BoardCursor name="Priya" at={{ x: origin.x + p.x, y: origin.y + p.y }} press={s.heldP} />
+            <BoardCursor name="Sidekick" ai at={{ x: origin.x + side.x, y: origin.y + side.y }} press={s.heldS} />
+          </>
+        ) : null;
+        const widget = (
+          <Widget title="Q3 plan" view={1} size={compact ? "compact" : "wide"}>
+            <div className="mr-view" data-on data-crop={compact || undefined}>
+              <AgentsKanban s={s} size={compact ? "compact" : "wide"} />
+            </div>
+          </Widget>
+        );
+        return compact ? (
+          <>
+            <div className="mr-ground">{widget}</div>
+            {cursors}
+          </>
+        ) : (
+          <>
+            <Window url="miro.com/app/board/q3-planning" className="mr-window">
+              <Board title="Q3 planning" people={["Priya", "Tom", "Ana"]}>
+                <div className="mr-place" style={{ left: 326, top: 96 }}>
+                  {widget}
+                </div>
+                <Stickies s={H0} />
+              </Board>
+            </Window>
+            {cursors}
+          </>
+        );
+      }}
+    </Stage>
+  );
+}
+
+function AgentsScene({ still }: SceneProps) {
+  return <AgentsBoard still={still} />;
+}
+
 export const miroScenes = {
   "miro-cover": Cover,
   "miro-hero": Hero,
   "miro-roadmap": RoadmapScene,
   "miro-journey": JourneyScene,
+  "miro-agents": AgentsScene,
 };
 
 /** Other moments of the same scenes, as stills, for checking them at /stage/<name> in development.
@@ -1202,4 +1490,8 @@ export const miroStills: Record<string, () => ReactNode> = {
   "miro-roadmap-syncing": () => <RoadmapBoard poster={{ jira: true, syncing: true, synced: false }} still />,
   "miro-cover-kanban": () => <CoverCard poster={{ ...HDONE, view: 1 }} still />,
   "miro-cover-timeline": () => <CoverCard poster={{ ...HDONE, view: 2 }} still />,
+  "miro-agents-start": () => <AgentsBoard poster={A0} still />,
+  "miro-agents-priya": () => <AgentsBoard poster={{ ...A0, movedP: true, heldP: true, p: "card", s: "card" }} still />,
+  "miro-agents-sidekick": () => <AgentsBoard poster={{ ...A0, movedP: true, movedS: true, heldS: true, p: "aside", s: "card" }} still />,
+  "miro-agents-add": () => <AgentsBoard poster={{ ...A0, movedP: true, movedS: true, p: "aside", s: "slot" }} still />,
 };
