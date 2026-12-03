@@ -12,7 +12,7 @@ import { timeline } from "@/lib/timeline";
 export const metadata: Metadata = pageMetadata({
   title: "About",
   description:
-    "About Laurens Kersbergen, a lead product manager in Amsterdam: AI and core product at Miro, after years in growth from his own web agency to KPN and Growth Tribe.",
+    "About Laurens Kersbergen, a product manager in Amsterdam: AI and core product at Miro, after years in growth from his own web agency to KPN and Growth Tribe.",
   path: "/about",
 });
 
@@ -50,23 +50,26 @@ export default function AboutPage() {
 
         <div className="about__body">
           <p className="intro-text about__lead" data-reveal style={delay(120)}>
-            {"I'm Laurens Kersbergen, a product manager living in Amsterdam. "}
-            <span className="about__lead-muted">I currently work at Miro, where I focus on databases and AI for visual collaboration.</span>
+            {/* No-break spaces keep "a", "in" and "I" off the end of a line. */}
+            {"I'm Laurens Kersbergen, a\u00A0product manager in\u00A0Amsterdam. "}
+            <span className="about__lead-muted">{"I\u00A0work on core product and AI at Miro: the tables teams plan in, and how AI agents read and edit them."}</span>
           </p>
 
           <div className="about__prose" data-reveal style={delay(200)}>
             <p>
-              Before Miro, I founded a B2B SaaS company where I learned to build products with extreme constraints and no playbook. After that, I
-              scaled products to millions of users at KPN, learning how to ship at enterprise quality.
+              {/* No-break spaces keep "I" and "itself" from hanging. */}
+              I came to product through growth. I&nbsp;founded Vinla, a web agency that grew to 40 clients, then helped start
+              KPN&apos;s growth team. At Miro I began with experiments on the website, signup, onboarding and activation, before moving to the product&nbsp;itself.
             </p>
             <p>
-              As a product manager, I get energy from solving technically complex problems that create simple user experiences. I believe in the
-              importance of craft, sweating the details that make products feel right, while moving fast enough to learn.
+              Building a company on very little money taught me to stay close to customers, ship early and ship super fast. I like technically hard problems that
+              end up simple to use, and I care about the details that make a&nbsp;product feel right. When an idea needs testing I build the prototype
+              myself, these days with Claude Code and Codex.
             </p>
             <p>
-              I live in Amsterdam with my partner, our two-year-old daughter, and our cat Dries. In my free time, you can find me doing CrossFit,
-              competing in HYROX races, or cooking for friends. I&apos;m also down the barista rabbit hole, pulling god-shot double espressos every
-              morning.
+              I live in Amsterdam with my partner, our two-year-old daughter, and our cat Dries. In&nbsp;my free time, you can find me doing CrossFit,
+              competing in HYROX races, or cooking for friends. I&apos;m also down the barista rabbit hole, pulling god-shot double espressos
+              every&nbsp;morning.
             </p>
           </div>
 
@@ -89,7 +92,7 @@ export default function AboutPage() {
 
           {/* The address is the pill under it, so the sentence needs no link of its own. */}
           <section className="about__section" aria-label="Get in touch" data-reveal>
-            <p className="about__contact">Feel free to reach out if you want to chat about product, collaboration tools, or 0→1 development.</p>
+            <p className="about__contact">Feel free to reach out if you want to chat about AI, core&nbsp;product&nbsp;or&nbsp;growth.</p>
             <div className="contact__actions">
               <BookCall className="pill pill--strong" />
               <CopyEmail />

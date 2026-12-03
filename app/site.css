@@ -2204,9 +2204,11 @@
   /* The opening, in the projects' intro size: who, in ink, then what now, quieter. */
   /* A clear step over the 21px body: 28px here, where the project intro's 24px sits too close.
      Trimmed to its capitals and baseline, so its top is the portrait's top and the space under it
-     is the space we set. */
+     is the space we set. Balanced, as the homepage's intro is: its lines come out near the same
+     length, so it never ends on "collaboration." alone under a full line. */
   .about__lead {
     width: 100%;
+    text-wrap: balance;
     font-size: 1.75rem;
     line-height: 1.32;
     letter-spacing: -0.018em;
