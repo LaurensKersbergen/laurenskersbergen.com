@@ -397,9 +397,14 @@
     position: relative;
   }
 
+  /* One row of cards, as a grid: each card lays its art, title, line and tags on the track's four
+     rows (Project card, below), so those line up across the cards whatever each one says. */
   .carousel__track {
-    display: flex;
-    gap: 1rem;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    justify-content: start;
+    column-gap: 1rem;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
@@ -430,7 +435,7 @@
   }
 
   .carousel__item {
-    flex: none;
+    display: grid;
     width: clamp(17.5rem, 29vw, 27.5rem);
     scroll-snap-align: start;
   }
@@ -458,10 +463,44 @@
 /* ------------------------------------------------------------------------------------------ */
 
 @layer components {
+  /* The projects page's grid: three across, two on tablets, one on phones. Its rows are the cards'
+     rows (below), so the space between two rows of cards is each item's own, not a row gap. */
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 1rem;
+    margin-block: -10px -1rem;
+  }
+
+  .project-grid > li {
+    display: grid;
+    padding-bottom: 1rem;
+  }
+
+  @media (width < 62rem) {
+    .project-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (width < 48rem) {
+    .project-grid {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: -8px;
+    }
+  }
+
+  /* A portrait card, 4 by 5, in four rows: the art, the title, the line, the tags. The copy takes
+     the height it needs and the art takes the rest, so in a row of cards every part starts at
+     the same place and all the height the copy leaves goes to the scene. */
   .project-card {
+    /* The copy's inset from the card's edge, and the space between the scene and the title. */
+    --card-inset: 1.5rem;
+    /* Height over width. */
+    --card-shape: 5 / 4;
     position: relative;
-    display: block;
-    aspect-ratio: 4 / 5;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto auto auto;
     border-radius: 1.75rem;
     overflow: hidden;
     isolation: isolate;
@@ -473,6 +512,33 @@
     /* On a layer for good: the hover's scale settles without the scene inside it snapping a
        pixel as the card leaves its layer. */
     will-change: transform;
+  }
+
+  /* The shape: an empty item across all four rows, as tall as the card is to be (a percentage
+     padding is of the width). It is the only thing the art's row can grow for, so that row is
+     the card's height less the copy. An aspect-ratio would not do: a subgrid takes its rows'
+     heights from the grid above it, which never sees the ratio. */
+  .project-card::before {
+    content: "";
+    grid-area: 1 / 1 / -1 / 1;
+    padding-top: calc(var(--card-shape) * 100%);
+    pointer-events: none;
+  }
+
+  .project-card__art {
+    grid-area: 1 / 1;
+  }
+
+  .project-card__title {
+    grid-area: 2 / 1;
+  }
+
+  .project-card__tagline {
+    grid-area: 3 / 1;
+  }
+
+  .project-card__tags {
+    grid-area: 4 / 1;
   }
 
   /* A hairline inside the edge, so a pale ground keeps its shape on white. */
@@ -502,69 +568,99 @@
     outline-offset: 3px;
   }
 
+  /* Where the browser has subgrid, the four rows are the row of cards' own (the carousel's track,
+     the projects grid), handed down through each item to its card: a title or a line that wraps
+     in one card then makes room in all of them, and the parts still start together. */
+  @supports (grid-template-rows: subgrid) {
+    .carousel__track {
+      grid-template-rows: minmax(0, 1fr) repeat(3, auto);
+    }
+
+    /* Rows of cards, each to its own height: no fr here, which every row of the grid would
+       share. The copy's rows are their content and may not grow past it (a maximum of 0), so
+       the height the card's shape asks for beyond the copy can only go to the art's row. */
+    .project-grid {
+      grid-auto-rows: auto minmax(min-content, 0px) minmax(min-content, 0px) minmax(min-content, 0px);
+    }
+
+    .carousel__item,
+    .project-grid > li,
+    :is(.carousel__item, .project-grid > li) > .project-card {
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+    }
+  }
+
+  /* The art holds the first row, down to the card's inset above the title. It is a size
+     container, so a cover scene can measure it (--cover-room, below). The stage in it is the
+     full 440 by 550 and runs on under the copy, so the pointer is over the scene (and the scene
+     plays) anywhere on the card. */
   .project-card__art {
-    position: absolute;
-    inset: 0;
+    min-width: 0;
+    min-height: 0;
+    container-type: size;
   }
 
-  /* Phones: a taller card and no line under the title, so the copy stays clear of the art. */
-  @media (width < 48rem) {
-    .project-card {
-      aspect-ratio: 3 / 4;
-    }
-
-    .project-card__tagline {
-      display: none;
+  /* How far down its stage a cover scene can draw before the copy: the art's height in the
+     stage's own pixels (the stage is 440 across and scaled to the card's width, so that is the
+     art's height over its width, times 440; tan(atan2()) is how CSS divides two lengths). Every
+     cover ends its panel there (components/scenes), so each scene stops on its own rounded
+     edge, the card's inset above the title, whatever the card's size or its copy's length. */
+  @supports (height: calc(tan(atan2(1px, 1px)) * 1px)) and (height: round(down, 1px, 1px)) {
+    .project-card__art {
+      --cover-room: calc(tan(atan2(100cqh, 100cqw)) * 440px);
     }
   }
 
-  /* The copy takes the bottom-left corner, the art hangs from the top-right (Stageshow's opposite corners). */
-  .project-card__copy {
-    position: absolute;
-    left: 1.5rem;
-    right: 1.5rem;
-    bottom: 1.5rem;
+  /* The copy, on a 4px rhythm: the card's inset under the art, at the sides and under the tags,
+     4 from the title to its line, 16 from the line to the tags. It sits over the stage and lets
+     the pointer through to it. */
+  .project-card__title,
+  .project-card__tagline,
+  .project-card__tags {
+    position: relative;
     z-index: 1;
-    display: grid;
-    gap: 0.75rem;
+    margin-inline: var(--card-inset);
     pointer-events: none;
   }
 
   .project-card__title {
+    margin-top: var(--card-inset);
     font-size: 1.5rem;
     line-height: 1.875rem;
     font-weight: 500;
     letter-spacing: -0.02em;
+    text-wrap: balance;
   }
 
+  .project-card__tagline {
+    margin-top: 0.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+    color: color-mix(in oklch, var(--hue-ink) 72%, var(--ink));
+    text-wrap: balance;
+  }
+
+  /* Every tag shows, on one row where the card is wide enough. Where a card's tags need a second
+     row, the row they sit in is the whole row of cards' (the subgrid), so it grows on every
+     card, the tags still start on one line, and the art gives up the height. */
+  .project-card__tags {
+    align-content: flex-start;
+    margin-top: 1rem;
+    margin-bottom: var(--card-inset);
+  }
+
+  /* Phones: 3 by 4, a 20px inset (the page's gutter there) and a 20px title. */
   @media (width < 48rem) {
+    .project-card {
+      --card-inset: 1.25rem;
+      --card-shape: 4 / 3;
+    }
+
     .project-card__title {
       font-size: 1.25rem;
       line-height: 1.625rem;
     }
-  }
-
-  .project-card__tagline {
-    margin-top: 0.125rem;
-    font-size: 0.9375rem;
-    line-height: 1.375rem;
-    color: color-mix(in oklch, var(--hue-ink) 72%, var(--ink));
-  }
-
-  .project-card__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.375rem;
-  }
-
-  /* On a tinted ground the tags sit on white (a darker step in dark mode), so their tint never
-     vanishes into the card. */
-  .project-card__tags .card-tag {
-    height: 1.625rem;
-    padding-inline: 0.5rem;
-    border-radius: 0.4375rem;
-    background: light-dark(rgb(255 255 255 / 0.82), rgb(0 0 0 / 0.22));
-    font-size: 0.8125rem;
   }
 }
 

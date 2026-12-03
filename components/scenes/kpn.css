@@ -204,19 +204,42 @@
   top: -40px;
   right: 24px;
   width: 316px;
+  /* Down to where the card's copy starts (--cover-room, site.css: the room on the stage above
+     the copy), plus the 40 it hangs over the top. On its own, a stage of 368. */
+  height: calc(var(--cover-room, 368px) + 40px);
+  display: flex;
+  flex-direction: column;
   padding: 64px 22px 22px;
   border-radius: 18px;
+  overflow: hidden;
   background: var(--ss-surface);
   box-shadow: var(--ss-shadow-card);
 }
 
 .kp .kp-cover .kp-title {
+  flex: none;
   font-size: 20px;
   line-height: 26px;
   margin-bottom: 14px;
 }
 
+/* The speeds as one wrapping column that fills the panel: a speed that would not fit whole wraps
+   to a second column, which starts past the panel's edge, and the ones that stay share the
+   height (to 112 each), so the last always ends on the panel's padding. */
+.kp .kp-cover .kp-options {
+  display: flex;
+  flex: 1;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  gap: 12px 60px;
+  min-height: 0;
+}
+
 .kp .kp-cover .kp-option {
+  flex: 1 0 auto;
+  align-content: center;
+  width: 100%;
+  max-height: 112px;
   padding: 14px 16px;
 }
 

@@ -16,7 +16,8 @@ const sizes = {
 export function ProjectTags({ tags, size, className }: { tags: string[]; size: keyof typeof sizes; className?: string }) {
   return (
     <ul className={cn("flex flex-wrap gap-1.5", size === "lg" && "gap-2", className)} aria-label="Tags">
-      {tags.map((tag) => (
+      {/* A tag named twice in a project's frontmatter shows once (and the keys stay unique). */}
+      {[...new Set(tags)].map((tag) => (
         <li key={tag} className="flex">
           <Tag className={sizes[size]}>{tag}</Tag>
         </li>

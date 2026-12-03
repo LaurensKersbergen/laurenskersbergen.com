@@ -193,18 +193,52 @@
   top: -32px;
   right: -32px;
   width: 372px;
-  height: 372px;
+  /* Down to where the card's copy starts (--cover-room, site.css: the room on the stage above
+     the copy), plus the 32 it hangs over the top. On its own, a stage of 368. */
+  height: calc(var(--cover-room, 368px) + 32px);
   padding-top: 32px;
   border-radius: 18px;
   overflow: hidden;
   box-shadow: var(--ss-shadow-card);
 }
 
+/* The sidebar as one wrapping column: the course, its lessons, the next module. A row that would
+   not fit whole above the panel's 24 wraps to a second column, which starts past the panel's
+   edge, so the list always ends on a full row. */
 .gt .gt-cover .gt-lessons {
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  gap: 2px 120px;
   height: 100%;
   padding: 28px 56px 24px 24px;
   border: 0;
   background: var(--ss-surface);
+}
+
+.gt .gt-cover :is(.gt-list, .gt-module) {
+  display: contents;
+}
+
+.gt .gt-cover .gt-course {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.gt .gt-cover .gt-lesson {
+  flex: none;
+  width: calc(100% + 20px);
+}
+
+/* The next module's heading only shows with its first row under it: it asks for that row's room
+   too (10 under the bar, then the row's 40 and 2), and the row moves up into it. */
+.gt .gt-cover .gt-module > .ss-bar {
+  flex: none;
+  margin: 18px 0 52px;
+}
+
+.gt .gt-cover .gt-module > .ss-bar + .gt-lesson {
+  margin-top: -44px;
 }
 
 /* ---- progress ---- */

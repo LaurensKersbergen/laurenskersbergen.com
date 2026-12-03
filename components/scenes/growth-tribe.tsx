@@ -145,13 +145,16 @@ async function coverScript(a: Act<S>) {
   await a.wait(1800);
 }
 
-/** The card: the course's lesson list hung from the top-right, a lesson ticking off while hovered. */
+/**
+ * The card: the course's sidebar hung from the top-right, a lesson ticking off while hovered. The
+ * panel is as tall as the card's art (growth-tribe.css, the card), and shows the rows that fit.
+ */
 function Cover({ still }: SceneProps) {
   return (
     <Stage<S> width={440} height={550} initial={START} poster={START} script={still ? undefined : coverScript} play="hover" className="scene gt">
       {(s) => (
         <div className="gt-cover">
-          <Lessons s={s} compact />
+          <Lessons s={s} />
         </div>
       )}
     </Stage>

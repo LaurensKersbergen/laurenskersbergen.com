@@ -560,9 +560,17 @@
 
 .mr .mr-dtw[data-size="cover"] {
   width: 272px;
-  /* Past the card's lower edge, where it fades. */
-  --body: 226px;
+  /* The header's 36 and as many whole 38 rows (two to six) as fit on the board with 24 under
+     the widget: its body starts 112 down the stage, so 172 of the room is spoken for. */
+  --body: calc(36px + clamp(76px, round(down, var(--cover-room, 368px) - 172px, 38px), 228px));
   --row: 36px;
+}
+
+/* Without round(): five rows, as the cover was drawn. */
+@supports not (height: round(down, 1px, 1px)) {
+  .mr .mr-dtw[data-size="cover"] {
+    --body: 226px;
+  }
 }
 
 .mr .mr-clip {
@@ -1353,15 +1361,15 @@
   top: -40px;
   right: -40px;
   width: 368px;
-  height: 344px;
+  /* Down to where the card's copy starts (--cover-room, site.css: the room on the stage above
+     the copy), plus the 40 it hangs over the top. On its own, a stage of 368. */
+  height: calc(var(--cover-room, 368px) + 40px);
   overflow: hidden;
   padding: 64px 0 0 24px;
   box-sizing: border-box;
   border-radius: 18px;
   box-shadow: var(--ss-shadow-card);
   will-change: transform;
-  -webkit-mask-image: linear-gradient(#000 calc(100% - 72px), transparent);
-  mask-image: linear-gradient(#000 calc(100% - 72px), transparent);
 }
 
 /* Phones: the widget alone on its board, one gutter all round. */

@@ -794,7 +794,10 @@
   top: -32px;
   right: -32px;
   width: 392px;
-  height: 400px;
+  /* Down to where the card's copy starts (--cover-room, site.css: the room on the stage above
+     the copy), plus the 32 it hangs over the top; the garden fills what the bar leaves. On its
+     own, a stage of 368. */
+  height: calc(var(--cover-room, 368px) + 32px);
   overflow: hidden;
   border-radius: 18px;
   background: var(--hr-sky);

@@ -8,7 +8,7 @@ const description = "Work by Laurens Kersbergen at Miro, Growth Tribe and KPN, a
 
 export const metadata: Metadata = pageMetadata({ title: "Projects", description, path: "/projects" });
 
-/** Every project as the homepage's cards, in a grid: three across, two on tablets, one on phones. */
+/** Every project as the homepage's cards, in a grid (site.css, .project-grid): three across, two on tablets, one on phones. */
 export default function ProjectsPage() {
   const projects = getProjects().map(toCard);
 
@@ -18,7 +18,7 @@ export default function ProjectsPage() {
         <h1 className="display-xl">Projects</h1>
         <p className="intro-text">{description}</p>
       </div>
-      <ul className="-mt-[10px] grid grid-cols-3 gap-4 max-[62rem]:grid-cols-2 max-md:-mt-[8px] max-md:grid-cols-1">
+      <ul className="project-grid">
         {projects.map((project, i) => (
           <li key={project.slug} data-reveal style={{ "--reveal-delay": `${(i % 3) * 90}ms` } as CSSProperties}>
             <ProjectCard project={project} heading="h2" />
