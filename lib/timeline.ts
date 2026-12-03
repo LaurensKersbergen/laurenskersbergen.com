@@ -19,7 +19,7 @@ export interface TimelineEntry {
 }
 
 export const timeline: TimelineEntry[] = [
-  { name: "Side projects", role: "Lately Hori, a meal planner and this site", label: "Since before 2018", from: 2015, to: null, color: "orange", href: "/projects/meal-planner" },
+  { name: "Side projects", role: "Lately Hori, a meal planner and this site", label: "Since before 2018", from: 2015, to: null, color: "orange", href: "/projects/hori" },
   { name: "Miro", role: "Product manager, databases and AI", label: "Since 2022", from: 2022.5, to: null, color: "yellow", href: "/projects/miro" },
   { name: "Growth Tribe", role: "Product manager", label: "2021 to 2022", from: 2021.5, to: 2022.5, color: "purple", href: "/projects/growth-tribe" },
   { name: "KPN", role: "Marketing, then product for growth", label: "2018 to 2021", from: 2018, to: 2021.5, color: "green", href: "/projects/kpn" },

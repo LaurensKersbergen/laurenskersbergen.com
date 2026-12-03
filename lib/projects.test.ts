@@ -85,7 +85,7 @@ describe("pickNextProject", () => {
 
 describe("content/projects files", () => {
   it("lists every project in its order", () => {
-    expect(slugs(getProjects("production"))).toEqual(["miro", "meal-planner", "this-site", "growth-tribe", "kpn"]);
+    expect(slugs(getProjects("production"))).toEqual(["miro", "hori", "growth-tribe", "kpn"]);
   });
 
   it("reads tags, a vivid colour, a period and the body", () => {

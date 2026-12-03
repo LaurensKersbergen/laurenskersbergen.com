@@ -34,7 +34,7 @@ test("the toggle reads Menu on every page, and the current section's link is mar
   await expectClosed(page);
   await expect(currentLink(page)).toHaveText("home");
 
-  await open(page, "/projects/meal-planner");
+  await open(page, "/projects/hori");
   await expectClosed(page);
   await expect(currentLink(page)).toHaveText("projects");
 
@@ -202,7 +202,7 @@ test("on phones, scrolling down past 80px hides it and scrolling back up shows i
 });
 
 test("the collapsed toggle never covers a page title", async ({ page }) => {
-  for (const path of ["/", "/projects", "/projects/meal-planner", "/about"]) {
+  for (const path of ["/", "/projects", "/projects/hori", "/about"]) {
     await open(page, path);
     const title = (await page.locator("main h1").first().boundingBox())!;
     const bar = (await island(page).boundingBox())!;
@@ -253,7 +253,7 @@ test.describe("the name", () => {
   });
 
   test("never covers a page title", async ({ page }) => {
-    for (const path of ["/", "/projects", "/projects/meal-planner", "/about"]) {
+    for (const path of ["/", "/projects", "/projects/hori", "/about"]) {
       await page.goto(path);
       const title = (await page.locator("main h1").first().boundingBox())!;
       const pill = (await name(page).boundingBox())!;

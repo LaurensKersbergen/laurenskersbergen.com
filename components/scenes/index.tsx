@@ -6,17 +6,13 @@ import "./scenes.css";
 import { growthTribeScenes } from "./growth-tribe";
 import { horiScenes } from "./hori";
 import { kpnScenes } from "./kpn";
-import { mealPlannerScenes } from "./meal-planner";
 import { miroScenes } from "./miro";
-import { thisSiteScenes } from "./this-site";
 
 /** What a scene can be asked for: `still` draws its poster and never plays (thumbnails). */
 export type SceneProps = { still?: boolean };
 
 const scenes: Record<string, ComponentType<SceneProps>> = {
   ...miroScenes,
-  ...mealPlannerScenes,
-  ...thisSiteScenes,
   ...growthTribeScenes,
   ...kpnScenes,
   ...horiScenes,
@@ -31,9 +27,6 @@ const labels: Record<string, string> = {
   "miro-hero": "A table on a Miro board. Someone asks for themes from the Theme column's menu, and AI fills in a theme for each row.",
   "miro-cell": "Close-up of the Theme column's menu, with Suggest themes highlighted.",
   "miro-views": "The same rows as a board, grouped by the themes the AI suggested: Activation, Revenue and Retention.",
-  "meal-planner-hero": "A week of dinners on a phone. Swapping Wednesday's dinner rolls in a new one, and the shopping list beside it updates.",
-  "meal-planner-swap": "Close-up of the tastes the meal planner plans from.",
-  "meal-planner-list": "The week's shopping list the meal planner hands you.",
   "hori-hero": "Hori, a vegetable garden planned in 3D. A task opens its bed, Blok 6, is marked done, and is undone again.",
   "hori-rotation": "Blok 6's panel in Hori: its crop rotation over the years, then its notes and photos.",
   "hori-calendar": "Hori's sowing calendar: when each crop is sown, planted out and harvested through the year.",
@@ -43,9 +36,6 @@ const labels: Record<string, string> = {
   "growth-tribe-hero": "A Growth Tribe course. Marking a lesson complete ticks it off in the list and moves the course's progress on.",
   "growth-tribe-progress": "A Growth Tribe course's progress, with the cohort taking it together.",
   "growth-tribe-lesson": "Close-up of a Growth Tribe lesson: the video and its chapters.",
-  "this-site-hero": "This site's homepage in a browser, with the floating menu in the corner opening and closing.",
-  "this-site-tags": "The tags this site uses, each in its own colour, and the twelve colours they come from.",
-  "this-site-island": "Close-up of this site's menu, open.",
 };
 
 /**
