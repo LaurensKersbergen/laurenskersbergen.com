@@ -39,17 +39,30 @@ const keepLinesStill = `(function(){var h=document.currentScript&&document.curre
  * are there from the first frame and hold still; after 1.4s each company's slot opens from a word
  * space and its logo blooms into it (site.css). The slot is the space between "at" and the name,
  * so there is no space character around it.
+ *
+ * The line wraps on its own at every width, and three things keep the breaks where a typesetter
+ * would put them: each sentence is balanced by itself (site.css), "product manager" and "in
+ * Amsterdam." each stay whole, and a company stays with the word that leads to it ("at Miro",
+ * "to KPN"), so no logo starts a line and no word is left alone on the last one.
  */
 export function Intro() {
   return (
     <section aria-label="Introduction" className="shell">
       <h1 className="intro">
-        <span className="intro__line">Laurens Kersbergen, product manager in Amsterdam.</span>{" "}
+        <span className="intro__line">
+          Laurens Kersbergen, <span className="intro__keep">product manager</span> <span className="intro__keep">in Amsterdam.</span>
+        </span>{" "}
         <span className="intro__line intro__muted">
-          <Words text="AI and core product at" />
-          <Company href="https://miro.com/" logo="/logos/miro.png" name="Miro" index={0} />
-          <Words text=", after years in growth from my own shop to" />
-          <Company href="https://www.kpn.com/" logo="/logos/kpn.png" name="KPN" index={1} />
+          <Words text="AI and core product" />{" "}
+          <span className="intro__keep">
+            <Words text="at" />
+            <Company href="https://miro.com/" logo="/logos/miro.png" name="Miro" index={0} />
+          </span>
+          <Words text=", after years in growth from my own shop" />{" "}
+          <span className="intro__keep">
+            <Words text="to" />
+            <Company href="https://www.kpn.com/" logo="/logos/kpn.png" name="KPN" index={1} />
+          </span>
           <Words text="." />
         </span>
       </h1>

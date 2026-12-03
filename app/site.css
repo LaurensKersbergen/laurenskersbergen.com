@@ -94,19 +94,28 @@
 /* ------------------------------------------------------------------------------------------ */
 
 @layer components {
+  /* The measure is set in em, so it is the same number of characters at every size: 25em holds
+     the first sentence on one line (it is 23.6em long) wherever the page is wide enough. */
   .intro {
-    max-width: 66rem;
+    max-width: 25em;
     font-size: clamp(1.75rem, 1.2rem + 1.7vw, 2.75rem);
     line-height: 1.16;
     font-weight: 500;
     letter-spacing: -0.028em;
     color: var(--ink);
-    text-wrap: pretty;
   }
 
-  /* Each sentence on its own line, the second quieter. */
+  /* Each sentence on its own line, the second quieter. Each is balanced by itself: its lines come
+     out near the same length, so a sentence never ends on a word or two under a full line. */
   .intro__line {
     display: block;
+    text-wrap: balance;
+  }
+
+  /* Words that stay on one line together: "product manager", "in Amsterdam.", and a company with
+     the word that leads to it, so its logo never starts a line. */
+  .intro__keep {
+    white-space: nowrap;
   }
 
   .intro__muted {
