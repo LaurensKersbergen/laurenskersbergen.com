@@ -7,6 +7,9 @@ export const metadata: Metadata = pageMetadata({
   title: "Listening",
   description: "What Laurens Kersbergen has been listening to on Spotify lately.",
   path: "/listening",
+  /* Nothing links here any more, and the page is a feed of someone else's titles: it stays for
+     anyone with the address, out of search results and the sitemap (app/sitemap.ts). */
+  index: false,
 });
 
 export const revalidate = 60; // Revalidate every 60 seconds
