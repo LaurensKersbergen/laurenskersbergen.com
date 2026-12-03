@@ -1363,7 +1363,9 @@
     display: flex;
     position: fixed;
     top: calc(20px + env(safe-area-inset-top));
-    left: calc(20px + env(safe-area-inset-left));
+    /* The pill's outer edge sits on the page's left content edge (--header-edge, below), the line
+       the headline, section headings and cards start on. */
+    left: calc(var(--header-edge) + env(safe-area-inset-left));
     z-index: 30;
     transition:
       opacity 216ms ease,
@@ -1380,7 +1382,6 @@
   @media (width > 45rem) {
     .site-name {
       top: 32px;
-      left: 36px;
     }
   }
 
@@ -1399,13 +1400,14 @@
 /* ------------------------------------------------------------------------------------------ */
 
 @layer components {
-  /* Fixed like the menu, level with it (top 32px) and 8px left of its collapsed pill: the island
-     sits 32px from the edge nudged 4px left (kit/ui/theme.css), --menu-w wide (below). */
+  /* Fixed like the menu, level with it (top 32px) and 8px left of its collapsed pill: the island's
+     collapsed pill ends on the page's right content edge (--header-edge) and is --menu-w wide
+     (both below). */
   .header-book {
     display: flex;
     position: fixed;
     top: 32px;
-    right: calc(32px + 4px + var(--menu-w) + 8px);
+    right: calc(var(--header-edge) + env(safe-area-inset-right, 0px) + var(--menu-w) + 8px);
     z-index: 30;
     transform-origin: 100% 50%;
     /* Coming back, as the menu closes: it waits until the shrinking panel has passed it (its edge
@@ -1814,6 +1816,10 @@
     --island-collapsed-w: var(--menu-w);
     --island-collapsed-h: var(--pill-h);
     --island-open-w: 8.25rem;
+    /* The collapsed pill's right edge sits on the page's right content edge (--header-edge,
+       below). The kit holds the collapsed island 4px left of where it is placed and lets the open
+       panel grow those 4px outward (kit/ui/theme.css), so it is placed 4px past the edge. */
+    right: calc(var(--header-edge) - 4px + env(safe-area-inset-right, 0px));
   }
 
   /* The toggle's row (its words and 4px above and below) centred in the pill, less the 1px edge. */
@@ -1873,6 +1879,8 @@
     /* Phones: the "work with me" row is the longest (88px), so the panel opens to fit it. */
     nav.ui-island {
       --island-open-w: 8.75rem;
+      /* No sideways nudge on phones (kit/ui/theme.css), so it is placed on the edge itself. */
+      right: calc(var(--header-edge) + env(safe-area-inset-right, 0px));
     }
 
     nav.ui-island .ui-island-inner {
@@ -1917,6 +1925,11 @@
      10px inset (see the hints below). In rem, like the pills, so it grows with the words when
      someone asks their browser for larger text. */
   --menu-w: 5.125rem;
+  /* How far the header's pills sit in from the window's sides: the page's own content edge
+     (.shell: the gutter, and past 1440px the centred frame's side plus the gutter), so the name
+     starts and the menu ends on the lines the content does, at every width. The 50% is of the
+     window, since the pills are fixed; use it only in `left` and `right`. */
+  --header-edge: max(var(--page-gutter), calc(50% - var(--page-max) / 2 + var(--page-gutter)));
   /* The header pills: 36px tall, 14px words on a 20px line. */
   --pill-h: 2.25rem;
   --pill-text: 0.875rem;

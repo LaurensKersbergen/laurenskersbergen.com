@@ -88,8 +88,10 @@ function useLoupe(
     const avatar = pill?.querySelector<HTMLElement>(".site-avatar");
     if (!rootEl || !lensEl || !viewEl || !pill || !avatar) return;
 
+    // From 48rem up, where the page's gutter (and so the pill, which starts on it) is far enough in
+    // for the lens to open centred on the avatar without leaving the window.
     const allowed = window.matchMedia(
-      "(hover: hover) and (pointer: fine) and (width > 45rem) and (prefers-reduced-motion: no-preference)",
+      "(hover: hover) and (pointer: fine) and (width >= 48rem) and (prefers-reduced-motion: no-preference)",
     );
 
     let target = 0; // 1 while the lens is out

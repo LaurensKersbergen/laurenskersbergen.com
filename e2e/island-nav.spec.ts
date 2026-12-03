@@ -211,11 +211,19 @@ test("the collapsed toggle never covers a page title", async ({ page }) => {
   }
 });
 
-test("it sits in the top-right corner and opens downward", async ({ page }) => {
+// The page's content edges: the sides of the frame (.shell) inside its gutters, where the headline,
+// the section headings and the cards start and end.
+const contentEdges = (page: Page) =>
+  page.locator("main .shell").first().evaluate((shell) => {
+    const box = shell.getBoundingClientRect();
+    const style = getComputedStyle(shell);
+    return { left: box.left + parseFloat(style.paddingLeft), right: box.right - parseFloat(style.paddingRight) };
+  });
+
+test("it sits at the top, ending on the page's right content edge, and opens downward", async ({ page }) => {
   await page.goto("/");
-  const viewport = page.viewportSize()!;
   const closed = (await island(page).boundingBox())!;
-  expect(viewport.width - (closed.x + closed.width)).toBeLessThanOrEqual(40);
+  expect(Math.abs(closed.x + closed.width - (await contentEdges(page)).right)).toBeLessThanOrEqual(0.5);
   expect(closed.y).toBeLessThanOrEqual(40);
 
   await toggle(page).click();
@@ -240,15 +248,21 @@ test.describe("the name", () => {
     await expect(name(page)).toHaveAttribute("aria-current", "page");
   });
 
-  test("sits in the top-left corner, level with the collapsed menu and the same height", async ({ page }) => {
+  test("starts on the page's left content edge, level with the collapsed menu and the same height", async ({ page }) => {
     await open(page, "/");
-    const pill = (await name(page).boundingBox())!;
-    const menu = (await island(page).boundingBox())!;
     const viewport = page.viewportSize()!;
-    expect(pill.y).toBe(menu.y);
-    expect(pill.height).toBe(menu.height);
-    // As far in from the left edge as the menu is from the right.
-    expect(Math.abs(pill.x - (viewport.width - menu.x - menu.width))).toBeLessThanOrEqual(1);
+    // At the test's own width, and wider than the frame (1440px), where the content edge moves in.
+    for (const width of [viewport.width, 1728]) {
+      await page.setViewportSize({ width, height: viewport.height });
+      const pill = (await name(page).boundingBox())!;
+      const menu = (await island(page).boundingBox())!;
+      expect(pill.y).toBe(menu.y);
+      expect(pill.height).toBe(menu.height);
+      // On the line the headline and the cards start on, and as far in as the menu is from the right.
+      expect(Math.abs(pill.x - (await contentEdges(page)).left)).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(pill.x - (width - menu.x - menu.width))).toBeLessThanOrEqual(1);
+    }
+    await page.setViewportSize(viewport);
     await expect(name(page)).toHaveCSS("border-radius", await island(page).evaluate((nav) => getComputedStyle(nav).borderRadius));
   });
 
