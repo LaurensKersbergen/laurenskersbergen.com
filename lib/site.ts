@@ -25,7 +25,8 @@ export const siteName = "Laurens Kersbergen";
 /** The homepage's title, and the default for anything without one of its own. */
 export const siteTitle = "Laurens Kersbergen, product manager in Amsterdam";
 
+/** Under 160 characters, so search results and link previews show all of it (lib/seo.ts, clip). */
 export const siteDescription =
-  "Laurens Kersbergen is a lead product manager in Amsterdam, working on AI and core product at Miro, after years in growth from his own web agency to KPN and Growth Tribe.";
+  "Laurens Kersbergen, product manager in Amsterdam. AI and core product at Miro, after years in growth from his own web agency to KPN and Growth Tribe.";
 
 export const xHandle = "@lvkersbergen";
