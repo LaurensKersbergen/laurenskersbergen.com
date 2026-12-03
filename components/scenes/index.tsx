@@ -11,7 +11,7 @@ import { miroScenes } from "./miro";
 /** What a scene can be asked for: `still` draws its poster and never plays (thumbnails). */
 export type SceneProps = { still?: boolean };
 
-const scenes: Record<string, ComponentType<SceneProps>> = {
+export const scenes: Record<string, ComponentType<SceneProps>> = {
   ...miroScenes,
   ...growthTribeScenes,
   ...kpnScenes,
