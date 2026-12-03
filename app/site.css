@@ -53,17 +53,18 @@
  * arrive by moving, they don't fade through (Stageshow). No blur here: blur is the logos',
  * and on a block the size of a card it costs every frame. Only when scripts run (the layout marks
  * <html data-motion>) and the visitor hasn't asked for less motion, so the content is never
- * hidden from anyone else.
+ * hidden from anyone else. Inside a Stageshow scene data-reveal is the kit's own (Collapse), so
+ * these rules stay out of .ss-stage.
  */
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-motion] [data-reveal] {
+  :root[data-motion] [data-reveal]:not(:where(.ss-stage *)) {
     transition:
       opacity 500ms ease-out,
       transform 1000ms var(--ease-out);
     transition-delay: var(--reveal-delay, 0ms);
   }
 
-  :root[data-motion] [data-reveal]:not([data-in]) {
+  :root[data-motion] [data-reveal]:not([data-in]):not(:where(.ss-stage *)) {
     opacity: 0;
     transform: translateY(16px);
   }
@@ -76,7 +77,7 @@
   /* A safety net: if the script that reveals blocks hasn't run 1.5s in (a slow network, a failed
      load), everything comes in anyway, so content never waits on JavaScript. The observer marks
      <html data-reveal-ready> when it starts (components/reveal-observer.tsx). */
-  :root[data-motion]:not([data-reveal-ready]) [data-reveal]:not([data-in]) {
+  :root[data-motion]:not([data-reveal-ready]) [data-reveal]:not([data-in]):not(:where(.ss-stage *)) {
     animation: reveal-fallback 600ms var(--ease-out) 1.5s forwards;
   }
 

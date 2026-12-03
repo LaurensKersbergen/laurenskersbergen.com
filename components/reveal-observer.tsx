@@ -8,6 +8,9 @@ let firstRoute = true;
 /** When site.css shows every block anyway, in case this never runs. */
 const REVEAL_FALLBACK_MS = 1500;
 
+/** Blocks that reveal, leaving out the kit's own data-reveal inside Stageshow scenes. */
+const REVEALS = "[data-reveal]:not(.ss-stage [data-reveal])";
+
 /**
  * Marks every [data-reveal] element with data-in once a little of it is in view, so its entrance
  * in site.css plays as it scrolls in (the timeline's bars grow the same way). Mounted once in the
@@ -43,10 +46,10 @@ export function RevealObserver() {
       // Starting after site.css's 1.5s fallback has already shown everything: keep it shown
       // rather than hide it again to replay the entrance.
       if (!document.documentElement.hasAttribute("data-reveal-ready") && performance.now() > REVEAL_FALLBACK_MS) {
-        document.querySelectorAll("[data-reveal]").forEach((element) => element.setAttribute("data-in", ""));
+        document.querySelectorAll(REVEALS).forEach((element) => element.setAttribute("data-in", ""));
       }
       document.documentElement.setAttribute("data-reveal-ready", "");
-      document.querySelectorAll("[data-reveal]:not([data-in])").forEach((element) => observer.observe(element));
+      document.querySelectorAll(`${REVEALS}:not([data-in])`).forEach((element) => observer.observe(element));
     });
 
     return () => {
