@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import localFont from "next/font/local";
 import { RevealObserver } from "@/components/reveal-observer";
+import { RevealOnLoad } from "@/components/reveal-on-load";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteIsland } from "@/components/site-island";
 import { KeyboardShortcuts } from "@/components/keyboard-shortcuts";
@@ -79,6 +80,7 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
+        <RevealOnLoad />
         <RevealObserver />
         <KeyboardShortcuts />
         <UISounds />

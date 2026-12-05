@@ -12,6 +12,21 @@ const REVEAL_FALLBACK_MS = 1500;
 const REVEALS = "[data-reveal]:not(.ss-stage [data-reveal])";
 
 /**
+ * Marks a block as in. One that was in view when the page opened is already playing its entrance
+ * (components/reveal-on-load.tsx started it before React was ready): once that, and the
+ * transition this mark starts underneath it, have ended, the entrance is let go and the block
+ * rests on its own styles.
+ */
+function markIn(element: Element) {
+  element.setAttribute("data-in", "");
+  const playing = element.getAnimations().filter((animation) => animation.id === "reveal");
+  if (!playing.length) return;
+  Promise.all(element.getAnimations().map((animation) => animation.finished))
+    .catch(() => undefined)
+    .then(() => playing.forEach((animation) => animation.cancel()));
+}
+
+/**
  * Marks every [data-reveal] element with data-in once a little of it is in view, so its entrance
  * in site.css plays as it scrolls in (the timeline's bars grow the same way). Mounted once in the
  * layout; it looks again after every route change. Elements already in view on load come in at
@@ -35,7 +50,7 @@ export function RevealObserver() {
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          entry.target.setAttribute("data-in", "");
+          markIn(entry.target);
           observer.unobserve(entry.target);
         }
       },
@@ -46,7 +61,7 @@ export function RevealObserver() {
       // Starting after site.css's 1.5s fallback has already shown everything: keep it shown
       // rather than hide it again to replay the entrance.
       if (!document.documentElement.hasAttribute("data-reveal-ready") && performance.now() > REVEAL_FALLBACK_MS) {
-        document.querySelectorAll(REVEALS).forEach((element) => element.setAttribute("data-in", ""));
+        document.querySelectorAll(REVEALS).forEach(markIn);
       }
       document.documentElement.setAttribute("data-reveal-ready", "");
       document.querySelectorAll(`${REVEALS}:not([data-in])`).forEach((element) => observer.observe(element));
