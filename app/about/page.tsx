@@ -7,6 +7,7 @@ import { CopyEmail } from "@/components/copy-email";
 import { JsonLd } from "@/components/json-ld";
 import { aboutGraph, pageMetadata } from "@/lib/seo";
 import { timeline } from "@/lib/timeline";
+import portrait from "@/public/images/laurens-portrait.webp";
 
 const description =
   "About Laurens Kersbergen, a product manager in Amsterdam: AI and core product at Miro, after years in growth from his own web agency to KPN and Growth Tribe.";
@@ -35,10 +36,8 @@ export default function AboutPage() {
           <h1 className="display-xl about__title">About me</h1>
           {/* The engraved portrait on its own paper, a square tile with the site's media corners. */}
           <Image
-            src="/images/laurens-portrait.webp"
+            src={portrait}
             alt="An engraved portrait of Laurens Kersbergen, smiling"
-            width={1254}
-            height={1254}
             priority
             sizes="(min-width: 62rem) 384px, min(70vw, 320px)"
             className="about-portrait"
