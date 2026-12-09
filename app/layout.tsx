@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+import localFont from "next/font/local";
 import { RevealObserver } from "@/components/reveal-observer";
+import { RevealOnLoad } from "@/components/reveal-on-load";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteIsland } from "@/components/site-island";
 import { KeyboardShortcuts } from "@/components/keyboard-shortcuts";
@@ -39,6 +40,18 @@ export const viewport: Viewport = {
   ],
 };
 
+/* Geist Mono, as geist/font/mono declares it, but not preloaded: no page shows monospace text
+   when it opens (a scene may, further into its loop), so its 57 kB no longer downloads ahead of
+   the styles and the text font on every visit. It loads the moment something uses it. */
+const GeistMono = localFont({
+  src: "../node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2",
+  variable: "--font-geist-mono",
+  adjustFontFallback: false,
+  fallback: ["ui-monospace", "SFMono-Regular", "Roboto Mono", "Menlo", "Monaco", "Liberation Mono", "DejaVu Sans Mono", "Courier New", "monospace"],
+  weight: "100 900",
+  preload: false,
+});
+
 /* Set before the first paint: scripts run, so blocks may wait to reveal themselves (site.css). */
 const motionFlag = `document.documentElement.setAttribute('data-motion','');`;
 
@@ -67,6 +80,7 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
+        <RevealOnLoad />
         <RevealObserver />
         <KeyboardShortcuts />
         <UISounds />

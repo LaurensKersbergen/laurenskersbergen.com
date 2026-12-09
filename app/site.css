@@ -55,6 +55,9 @@
  * <html data-motion>) and the visitor hasn't asked for less motion, so the content is never
  * hidden from anyone else. Inside a Stageshow scene data-reveal is the kit's own (Collapse), so
  * these rules stay out of .ss-stage.
+ *
+ * A block of text already in view when the page opens doesn't wait for the observer: the same
+ * motion starts with the first paint (components/reveal-on-load.tsx).
  */
 @media (prefers-reduced-motion: no-preference) {
   :root[data-motion] [data-reveal]:not(:where(.ss-stage *)) {
