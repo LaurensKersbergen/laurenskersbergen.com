@@ -2,6 +2,7 @@
 
 import Image, { type StaticImageData } from "next/image";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { preload } from "react-dom";
 import {
   Bell,
   Calendar,
@@ -524,6 +525,13 @@ const THUMB_SIZES = "214px";
 
 function Cover({ still }: SceneProps) {
   const plays = !useReducedMotion() && !still;
+  /* On a wide screen the card is in the first screenful and August is the largest picture in it,
+     so there the browser is told to fetch it first. On a phone the card starts below or beside
+     what the page opens on, and August waits its turn. */
+  if (!still) {
+    const august = seasonFrames[SEASON[AUGUST].week];
+    preload(august.src, { as: "image", imageSrcSet: august.srcSet, imageSizes: CARD_SIZES, fetchPriority: "high", media: "(min-width: 768px)" });
+  }
   /* At rest August lies over the weeks before it and hides them, so the page opens with August
      alone. The weeks under it come when the card is about to play, or once the page has
      loaded and the browser is idle, so they are there before a pointer is; in order, January

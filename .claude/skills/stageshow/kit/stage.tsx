@@ -88,6 +88,13 @@ export interface StageProps<S> {
 
 const NONE = {}
 
+// Whether stage.css can size the stage by itself: a container query length, divided by the design
+// width with tan(atan2()), rounded with round(). Where it can, the server's HTML is already laid
+// out and no script sets a size; where it cannot, the stage sets the same sizes as inline styles.
+const FIT_IN_CSS = 'width: calc(tan(atan2(round(100cqw, 1px), 1px)) * 1px)'
+let fitInCss: boolean | undefined
+const cssFits = () => (fitInCss ??= typeof CSS !== 'undefined' && CSS.supports(FIT_IN_CSS))
+
 export function Stage<S extends object>({
   width,
   height,
@@ -124,9 +131,6 @@ export function Stage<S extends object>({
     const at = cursor!.at
     return typeof at === 'object' && 'wide' in at ? at[layoutRef.current] : at
   }
-  const [grows, setGrows] = useState(false)
-  const designW = layout === 'compact' && compact ? compact.width : width
-  const designH = layout === 'compact' && compact ? compact.height : height
 
   const fitRef = useRef<HTMLDivElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -162,7 +166,6 @@ export function Stage<S extends object>({
   // hand doesn't linger when the link it was over slides away. Not mid-drag:
   // the drag owns the kind until release.
   const autoRef = useRef<((p: Point) => void) | null>(null)
-  const [inset, setInset] = useState(0)
   const autoUsed = useRef(false)
   const dragging = useRef(false)
   const hovered = useRef<Element | null>(null)
@@ -182,13 +185,21 @@ export function Stage<S extends object>({
       setLayout(next)
       // fill (or a host wrapper marked data-ss-fill) lets the stage grow past its design size, within reason
       const grow = fillProp || !!fit.parentElement?.closest('[data-ss-fill]')
-      setGrows(grow)
       const dw = next === 'compact' ? compact!.width : width
       const s = Math.min(grow ? 2 : 1, w / dw)
+      // The scale stage.css gives it, for measuring; only a browser whose CSS
+      // cannot work it out takes its sizes from here
       setScale(s)
+      const root = rootRef.current
+      if (cssFits() || !root) return
+      const dh = next === 'compact' ? compact!.height : height
+      fit.style.height = `${dh * s}px`
+      root.style.width = `${dw}px`
+      root.style.height = `${dh}px`
+      root.style.transform = `scale(${s})`
       // A design narrower than its box (a compact layout, or a stage that has
       // stopped at its design size) sits in the middle of it, not at its left
-      setInset(Math.max(0, (w - dw * s) / 2))
+      root.style.marginLeft = `${Math.max(0, (w - dw * s) / 2)}px`
     }
     measure()
     const ro = new ResizeObserver(measure)
@@ -203,7 +214,7 @@ export function Stage<S extends object>({
       ro.disconnect()
       hosts.disconnect()
     }
-  }, [width, compact?.below, compact?.width, fillProp]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [width, height, compact?.below, compact?.width, compact?.height, fillProp]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Rects of every data-target, in stage pixels, refreshed after each commit.
   const [rects, setRects] = useState<Record<string, Rect>>({})
@@ -258,7 +269,9 @@ export function Stage<S extends object>({
       root.removeEventListener('animationend', remeasure)
     }
   }, [remeasure])
-  const rectFor = useCallback((name: string) => rects[name] ?? EMPTY, [rects])
+  // A scene that places things from rect() is only right once a script has measured it
+  const measured = useRef(false)
+  const rectFor = useCallback((name: string) => ((measured.current = true), rects[name] ?? EMPTY), [rects])
 
   // Placing: until the first measurements (after fonts load) have painted,
   // and again after a wide/compact switch, nothing transitions. Otherwise
@@ -566,9 +579,25 @@ export function Stage<S extends object>({
 
   const look = useMemo(() => ({ theme, palette, fidelity, layout }), [theme, palette, fidelity, layout])
   const showCursor = cursor && (!script || !still || cursor.still)
+  const scene = children(state, rectFor, layout)
+  // The sizes stage.css works from. With them the server's HTML is this stage as it will stand,
+  // unless something in it waits for a script: a cursor to be put at its rest, a part placed from
+  // rect(), or (data-compact-below, for the page to judge by the box's width) the compact design.
+  const sizes = {
+    '--ss-w': width,
+    '--ss-h': height,
+    ...(compact ? { '--ss-cw': compact.width, '--ss-ch': compact.height, '--ss-below': compact.below } : null),
+  } as CSSProperties
 
   return (
-    <div ref={fitRef} className={`ss-fit${className ? ` ${className}` : ''}`} style={{ maxWidth: grows ? undefined : width, height: designH * scale }}>
+    <div
+      ref={fitRef}
+      className={`ss-fit${className ? ` ${className}` : ''}`}
+      data-fill={fillProp || undefined}
+      data-compact-below={compact?.below}
+      data-late={showCursor || measured.current || undefined}
+      style={sizes}
+    >
       <div
         ref={rootRef}
         className="ss-stage"
@@ -582,10 +611,6 @@ export function Stage<S extends object>({
         data-fidelity={fidelity}
         data-layout={layout}
         style={{
-          width: designW,
-          height: designH,
-          marginLeft: inset || undefined,
-          transform: `scale(${scale})`,
           ...tokens,
           ...(accent ? { ['--ss-accent' as string]: accent, ['--ss-accent-2' as string]: accent, ['--ss-accent-soft' as string]: `color-mix(in srgb, ${accent} 14%, transparent)` } : null),
         }}
@@ -602,7 +627,7 @@ export function Stage<S extends object>({
           />
         )}
         <StillContext.Provider value={still}>
-          <LookContext.Provider value={look}>{children(state, rectFor, layout)}</LookContext.Provider>
+          <LookContext.Provider value={look}>{scene}</LookContext.Provider>
         </StillContext.Provider>
         {script && <Keycaps rows={[lastKeys, keys]} at={typeof keysAt === 'string' ? keysAt : keysAt[layout]} />}
         {showCursor && <Cursor cursorRef={cursorRef} style={cursor!.style} kind={kind} />}

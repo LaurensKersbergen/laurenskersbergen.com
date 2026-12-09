@@ -3,10 +3,6 @@
  * project's vivid ground (the card or media frame behind it) is the ground, and one figure
  * language across the page (Stageshow's craft.md, A page of demos).
  */
-.scene {
-  height: 100%;
-}
-
 .scene .ss-stage {
   overflow: hidden;
   --ss-font: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
