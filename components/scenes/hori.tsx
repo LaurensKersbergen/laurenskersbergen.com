@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   Bell,
   Calendar,
@@ -23,7 +23,7 @@ import {
   Undo2,
   X,
 } from "lucide-react";
-import { Button, Check, Collapse, Popover, Roll, Stage, States, Toast, Window, type Act } from "@/components/stageshow/kit";
+import { Button, Check, Collapse, Popover, Roll, Stage, States, Toast, Window, useReducedMotion, type Act } from "@/components/stageshow/kit";
 import type { SceneProps } from "./index";
 import "./hori.css";
 
@@ -453,24 +453,79 @@ function Hero({ still }: SceneProps) {
  * --------------------------------------------------------------------------------------------- */
 
 type C = { frame: number; playing: boolean };
-const SUMMER: C = { frame: SEASON.length - 1, playing: false };
+const AUGUST = SEASON.length - 1;
+const SUMMER: C = { frame: AUGUST, playing: false };
 
-async function coverScript(a: Act<C>) {
+/* The weeks under August, as the card's script finds them: `fetch` brings them into the page and
+   `drawn` says whether a week's picture has arrived and decoded, so it can be shown whole. */
+type Weeks = { fetch: () => void; drawn: (frame: number) => boolean };
+
+/** Once the page has loaded and the browser has a moment: after everything the page opens with. */
+function whenIdle(run: () => void) {
+  let idle = 0;
+  let timer = 0;
+  const go = () => {
+    if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(run, { timeout: 2000 });
+    else timer = window.setTimeout(run, 200);
+  };
+  if (document.readyState === "complete") go();
+  else window.addEventListener("load", go, { once: true });
+  return () => {
+    window.removeEventListener("load", go);
+    if (idle) window.cancelIdleCallback(idle);
+    window.clearTimeout(timer);
+  };
+}
+
+const coverScript = (weeks: Weeks) => async (a: Act<C>) => {
+  /* A week is shown once its picture is drawn, and held until then: on a slow connection the
+     season waits a moment, rather than a week fading in blank or half arrived. */
+  const drawn = async (frame: number) => {
+    while (!weeks.drawn(frame)) await a.wait(40);
+  };
+  /* Under a pointer the weeks are wanted now. Where the card plays by itself (no hover: a phone,
+     as soon as any of it is on screen) they wait for the page to have loaded first. */
+  if (window.matchMedia("(hover: none)").matches) whenIdle(weeks.fetch);
+  else weeks.fetch();
   await a.wait(250);
+  await drawn(0);
   // Play starts the season over, as it does in the app, and runs it to August.
   a.put({ playing: true, frame: 0 });
   await a.wait(700);
   for (let i = 1; i < SEASON.length; i++) {
+    await drawn(i);
     a.put({ frame: i });
     await a.wait(600);
   }
   a.put({ playing: false });
   await a.wait(1600);
-}
+};
 
 function Cover({ still }: SceneProps) {
+  const plays = !useReducedMotion() && !still;
+  /* At rest August lies over the weeks before it and hides them, so the page opens with August
+     alone. The weeks under it (570 kB) come when the card is about to play, or once the page has
+     loaded and the browser is idle, so they are there before a pointer is; in order, January
+     first and three at a time, so on a slow connection the season can start on the first of them
+     and the rest keep ahead of it. `weeks` is how many are in the page. A still, or a card under
+     reduced motion, never plays and never fetches them. */
+  const [weeks, setWeeks] = useState(0);
+  const drawn = useRef<boolean[]>([]);
+  const fetch = () => setWeeks((n) => n || 3);
+  const settle = (frame: number) => {
+    drawn.current[frame] = true;
+    setWeeks((n) => Math.min(AUGUST, n + 1));
+  };
+  const script = useMemo(() => coverScript({ fetch, drawn: (frame) => frame === AUGUST || !!drawn.current[frame] }), []);
+
+  useEffect(() => {
+    // Not for a visitor who asked their browser to save data: then they come only if the card plays.
+    if (!plays || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    return whenIdle(fetch);
+  }, [plays]);
+
   return (
-    <Stage<C> width={440} height={550} initial={SUMMER} poster={SUMMER} script={still ? undefined : coverScript} play="hover" className="scene hr">
+    <Stage<C> width={440} height={550} initial={SUMMER} poster={SUMMER} script={still ? undefined : script} play="hover" className="scene hr">
       {(s) => {
         const at = SEASON[s.frame];
         return (
@@ -479,12 +534,9 @@ function Cover({ still }: SceneProps) {
               <Scrubber week={at.week} label={at.label} playing={s.playing} />
             </div>
             <div className="hr-cover__garden">
-              {/* At rest August lies over the weeks before it and hides them. So a still, which
-                  never plays, draws August alone; a card that plays fetches August with the page
-                  and the weeks under it after everything else, ready before a pointer gets there. */}
               {SEASON.map((step, i) => {
-                const top = i === SEASON.length - 1;
-                if (still && !top) return null;
+                const top = i === AUGUST;
+                if (!top && i >= weeks) return null;
                 return (
                   <Image
                     key={step.week}
@@ -495,8 +547,10 @@ function Cover({ still }: SceneProps) {
                     width={600}
                     height={484}
                     unoptimized
-                    loading={top ? "eager" : "lazy"}
+                    loading="eager"
                     fetchPriority={top ? "auto" : "low"}
+                    onLoad={top ? undefined : (event) => event.currentTarget.decode().then(() => settle(i), () => settle(i))}
+                    onError={top ? undefined : () => settle(i)}
                   />
                 );
               })}
