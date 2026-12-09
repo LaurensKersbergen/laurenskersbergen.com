@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   Bell,
@@ -25,6 +25,19 @@ import {
 } from "lucide-react";
 import { Button, Check, Collapse, Popover, Roll, Stage, States, Toast, Window, useReducedMotion, type Act } from "@/components/stageshow/kit";
 import { seasonFrames } from "./hori-season";
+import garden from "@/public/images/hori/garden.webp";
+import gardenBed from "@/public/images/hori/garden-bed.webp";
+import thumbPaprika from "@/public/images/hori/thumb-paprika.webp";
+import thumbPompoen from "@/public/images/hori/thumb-pompoen.webp";
+import thumbKnolselderij from "@/public/images/hori/thumb-knolselderij.webp";
+import calBoerenkool from "@/public/images/hori/cal-boerenkool.webp";
+import calBroccoli from "@/public/images/hori/cal-broccoli.webp";
+import calPalmkool from "@/public/images/hori/cal-palmkool.webp";
+import calRedRussianKale from "@/public/images/hori/cal-red-russian-kale.webp";
+import calSavooiekool from "@/public/images/hori/cal-savooiekool.webp";
+import calSpruiten from "@/public/images/hori/cal-spruiten.webp";
+import calTatsoi from "@/public/images/hori/cal-tatsoi.webp";
+import calWitteKool from "@/public/images/hori/cal-witte-kool.webp";
 import type { SceneProps } from "./index";
 import "./hori.css";
 
@@ -35,23 +48,24 @@ import "./hori.css";
  * the canvas tools, is drawn here in the app's measurements, words and icons (lucide, as the app
  * uses). The app is Dutch, so the screens are too.
  *
+ * The pictures are imported, so each is served from an address that carries its own hash and a
+ * browser can keep it for good.
+ *
  * The stories: a task opens its bed (the camera flies to Blok 6 and the task's panel comes up)
  * and is marked done; the season plays and the garden grows from bare January to August. The
  * stills: a bed's crop rotation, and the sowing calendar for the cabbages.
  */
 
-const SRC = "/images/hori";
-
 /* ------------------------------------------------------------------------------------------------
  * The task list: the sidebar's first tab, late tasks over this week's.
  * --------------------------------------------------------------------------------------------- */
 
-type Task = { id: string; title: string; meta: string; late?: string; thumb?: string };
+type Task = { id: string; title: string; meta: string; late?: string; thumb?: StaticImageData };
 
 const LATE: Task[] = [
-  { id: "paprika", title: "Punt paprika afoogsten", meta: "Kas", late: "2 weken te laat", thumb: "thumb-paprika" },
-  { id: "pompoen", title: "Pompoenen afoogsten", meta: "Blok 4", late: "1 week te laat", thumb: "thumb-pompoen" },
-  { id: "knolselderij", title: "Knolselderij afoogsten", meta: "Blok 9", late: "1 week te laat", thumb: "thumb-knolselderij" },
+  { id: "paprika", title: "Punt paprika afoogsten", meta: "Kas", late: "2 weken te laat", thumb: thumbPaprika },
+  { id: "pompoen", title: "Pompoenen afoogsten", meta: "Blok 4", late: "1 week te laat", thumb: thumbPompoen },
+  { id: "knolselderij", title: "Knolselderij afoogsten", meta: "Blok 9", late: "1 week te laat", thumb: thumbKnolselderij },
 ];
 
 const WEEK: Task[] = [
@@ -76,7 +90,7 @@ function TaskRow({ task, s }: { task: Task; s: S }) {
         <Check on={focus && s.done} size={16} />
       </span>
       <span className="hr-task__thumb">
-        {task.thumb ? <Image src={`${SRC}/${task.thumb}.webp`} alt="" width={36} height={36} unoptimized /> : <Shovel size={16} strokeWidth={1.5} />}
+        {task.thumb ? <Image src={task.thumb} alt="" width={36} height={36} unoptimized /> : <Shovel size={16} strokeWidth={1.5} />}
       </span>
       <span className="hr-task__text">
         <span className="hr-task__title">{task.title}</span>
@@ -337,7 +351,7 @@ function BedLabel({ bed, family, x, y }: { bed: string; family: keyof typeof FAM
 function BedShot({ className }: { className: string }) {
   return (
     <div className={className}>
-      <Image src={`${SRC}/garden-bed.webp`} alt="" width={800} height={640} unoptimized />
+      <Image src={gardenBed} alt="" width={800} height={640} unoptimized />
       <BedLabel bed="Blok 6" family="Blad" x={168} y={334} />
     </div>
   );
@@ -352,7 +366,7 @@ function BedShot({ className }: { className: string }) {
 function Garden({ zoomed }: { zoomed: boolean }) {
   return (
     <div className="hr-garden" data-zoomed={zoomed || undefined}>
-      <Image className="hr-shot hr-shot--wide" src={`${SRC}/garden.webp`} alt="" width={764} height={532} unoptimized priority />
+      <Image className="hr-shot hr-shot--wide" src={garden} alt="" width={764} height={532} unoptimized priority />
       <BedShot className="hr-shot hr-shot--bed" />
     </div>
   );
@@ -647,17 +661,17 @@ function Rotation() {
  * --------------------------------------------------------------------------------------------- */
 
 /* Quarter months (0 to 48) from the app: pre-sowing, on the bed, harvest. */
-type Crop = { name: string; detail?: string; thumb: string; pre?: [number, number]; bed: [number, number]; harvest: [number, number] };
+type Crop = { name: string; detail?: string; thumb: StaticImageData; pre?: [number, number]; bed: [number, number]; harvest: [number, number] };
 
 const CROPS: Crop[] = [
-  { name: "Broccoli", detail: "zomer", thumb: "broccoli", pre: [8, 12], bed: [12, 24], harvest: [24, 36] },
-  { name: "Palmkool", thumb: "palmkool", pre: [8, 13], bed: [13, 32], harvest: [32, 48] },
-  { name: "Spruiten", thumb: "spruiten", pre: [8, 13], bed: [13, 37], harvest: [37, 48] },
-  { name: "Witte kool", thumb: "witte-kool", pre: [8, 16], bed: [16, 32], harvest: [32, 41] },
-  { name: "Savooiekool", detail: "winter", thumb: "savooiekool", pre: [13, 17], bed: [17, 36], harvest: [36, 48] },
-  { name: "Boerenkool", thumb: "boerenkool", pre: [16, 20], bed: [20, 36], harvest: [36, 48] },
-  { name: "Red russian kale", detail: "herfst", thumb: "red-russian-kale", pre: [16, 20], bed: [20, 29], harvest: [29, 48] },
-  { name: "Tatsoi", thumb: "tatsoi", pre: [16, 20], bed: [20, 21], harvest: [21, 40] },
+  { name: "Broccoli", detail: "zomer", thumb: calBroccoli, pre: [8, 12], bed: [12, 24], harvest: [24, 36] },
+  { name: "Palmkool", thumb: calPalmkool, pre: [8, 13], bed: [13, 32], harvest: [32, 48] },
+  { name: "Spruiten", thumb: calSpruiten, pre: [8, 13], bed: [13, 37], harvest: [37, 48] },
+  { name: "Witte kool", thumb: calWitteKool, pre: [8, 16], bed: [16, 32], harvest: [32, 41] },
+  { name: "Savooiekool", detail: "winter", thumb: calSavooiekool, pre: [13, 17], bed: [17, 36], harvest: [36, 48] },
+  { name: "Boerenkool", thumb: calBoerenkool, pre: [16, 20], bed: [20, 36], harvest: [36, 48] },
+  { name: "Red russian kale", detail: "herfst", thumb: calRedRussianKale, pre: [16, 20], bed: [20, 29], harvest: [29, 48] },
+  { name: "Tatsoi", thumb: calTatsoi, pre: [16, 20], bed: [20, 21], harvest: [21, 40] },
 ];
 
 const MONTHS = ["Jan", "Feb", "Mrt", "Apr", "Mei", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dec"];
@@ -677,7 +691,7 @@ function CalendarRow({ crop }: { crop: Crop }) {
       <span className="hr-phase hr-phase--harvest" style={{ left: q(crop.harvest[0]), width: len(crop.harvest[1] - crop.harvest[0]) }} />
       <span className="hr-phase hr-phase--edge" style={{ left: q(start), width: len(end - start) }} />
       <span className="hr-cal__label" style={{ left: q(start) }}>
-        <Image src={`${SRC}/cal-${crop.thumb}.webp`} alt="" width={16} height={16} unoptimized />
+        <Image src={crop.thumb} alt="" width={16} height={16} unoptimized />
         {crop.name}
         {crop.detail ? <span className="hr-cal__detail">{crop.detail}</span> : null}
       </span>

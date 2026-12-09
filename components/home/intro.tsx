@@ -1,7 +1,9 @@
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import type { CSSProperties } from "react";
+import kpnLogo from "@/public/logos/kpn.png";
+import miroLogo from "@/public/logos/miro.png";
 
-function Company({ href, logo, name, index }: { href: string; logo: string; name: string; index: number }) {
+function Company({ href, logo, name, index }: { href: string; logo: StaticImageData; name: string; index: number }) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className="intro__company">
       <span className="intro__slot" style={{ "--j": index } as CSSProperties}>
@@ -56,12 +58,12 @@ export function Intro() {
           <Words text="AI and core product" />{" "}
           <span className="intro__keep">
             <Words text="at" />
-            <Company href="https://miro.com/" logo="/logos/miro.png" name="Miro" index={0} />
+            <Company href="https://miro.com/" logo={miroLogo} name="Miro" index={0} />
           </span>
           <Words text=", after years in growth from my own shop" />{" "}
           <span className="intro__keep">
             <Words text="to" />
-            <Company href="https://www.kpn.com/" logo="/logos/kpn.png" name="KPN" index={1} />
+            <Company href="https://www.kpn.com/" logo={kpnLogo} name="KPN" index={1} />
           </span>
           <Words text="." />
         </span>
