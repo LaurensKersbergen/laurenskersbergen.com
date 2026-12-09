@@ -24,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { Button, Check, Collapse, Popover, Roll, Stage, States, Toast, Window, useReducedMotion, type Act } from "@/components/stageshow/kit";
+import { seasonFrames } from "./hori-season";
 import type { SceneProps } from "./index";
 import "./hori.css";
 
@@ -501,10 +502,16 @@ const coverScript = (weeks: Weeks) => async (a: Act<C>) => {
   await a.wait(1600);
 };
 
+/* How wide the season's picture is drawn (it covers its box, so by the box's height where that
+   asks for more): on a card at most 436px, on a phone nearly the card's width, and 214px in the
+   links under a project page. */
+const CARD_SIZES = "(max-width: 480px) 93vw, (max-width: 1100px) 310px, (max-width: 1300px) 352px, 436px";
+const THUMB_SIZES = "214px";
+
 function Cover({ still }: SceneProps) {
   const plays = !useReducedMotion() && !still;
   /* At rest August lies over the weeks before it and hides them, so the page opens with August
-     alone. The weeks under it (570 kB) come when the card is about to play, or once the page has
+     alone. The weeks under it come when the card is about to play, or once the page has
      loaded and the browser is idle, so they are there before a pointer is; in order, January
      first and three at a time, so on a slow connection the season can start on the first of them
      and the rest keep ahead of it. `weeks` is how many are in the page. A still, or a card under
@@ -538,16 +545,18 @@ function Cover({ still }: SceneProps) {
                 const top = i === AUGUST;
                 if (!top && i >= weeks) return null;
                 return (
-                  <Image
+                  // eslint-disable-next-line @next/next/no-img-element -- its own sizes, made ahead (hori-season.ts)
+                  <img
                     key={step.week}
                     className="hr-frame"
                     data-on={i <= s.frame || undefined}
-                    src={`${SRC}/season-${String(step.week).padStart(2, "0")}.webp`}
+                    src={seasonFrames[step.week].src}
+                    srcSet={seasonFrames[step.week].srcSet}
+                    sizes={still ? THUMB_SIZES : CARD_SIZES}
                     alt=""
                     width={600}
                     height={484}
-                    unoptimized
-                    loading="eager"
+                    decoding="async"
                     fetchPriority={top ? "auto" : "low"}
                     onLoad={top ? undefined : (event) => event.currentTarget.decode().then(() => settle(i), () => settle(i))}
                     onError={top ? undefined : () => settle(i)}
