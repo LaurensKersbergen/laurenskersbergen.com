@@ -13,6 +13,61 @@
     /* Stopped at its design size in a wider slot, a stage sits in the middle
        of it, not against its left edge */
     margin-inline: auto;
+    /* Its sizes, set by stage.tsx: the design's width and height (--ss-w, --ss-h), and the
+       compact design's (--ss-cw, --ss-ch) with the box width it takes over below (--ss-below).
+       A stage stops at its design size, unless it fills. */
+    max-width: calc(var(--ss-w) * 1px);
+    --ss-grow: 1;
+    --ss-dw: var(--ss-w);
+    --ss-dh: var(--ss-h);
+  }
+
+  /* fill (or a host wrapper marked data-ss-fill) lets the stage grow past its design size, within reason */
+  .ss-fit[data-fill],
+  :where([data-ss-fill]) .ss-fit {
+    max-width: none;
+    --ss-grow: 2;
+  }
+
+  /* Fit, in CSS, so a stage has its size in the server's HTML and never waits for a script: the
+     box is a container, the scale is its width (to the pixel, as a script would read it) over the
+     design's (tan(atan2()) is how CSS divides two lengths), and the box takes the scaled design's
+     height from an empty block inside it. A browser without these gets the same sizes from
+     stage.tsx as inline styles. */
+  @supports (width: calc(tan(atan2(round(100cqw, 1px), 1px)) * 1px)) {
+    .ss-fit {
+      container-type: inline-size;
+    }
+
+    /* --ss-compact is 1 in a box narrower than the compact design's threshold (--ss-below, the
+       same test stage.tsx makes) and 0 otherwise, so the box has the height of the design it
+       will show before a script has chosen it. A host that keeps the wide design says so. */
+    .ss-fit::before,
+    .ss-fit > .ss-stage {
+      --ss-box: round(100cqw, 1px);
+      --ss-compact: round(tan(atan2(clamp(0px, (var(--ss-below, 0) * 1px - var(--ss-box)) * 1000, 1px), 1px)), 1);
+      --ss-dw: calc(var(--ss-w) + (var(--ss-cw, var(--ss-w)) - var(--ss-w)) * var(--ss-compact));
+      --ss-dh: calc(var(--ss-h) + (var(--ss-ch, var(--ss-h)) - var(--ss-h)) * var(--ss-compact));
+      --ss-scale: min(var(--ss-grow), tan(atan2(var(--ss-box), var(--ss-dw) * 1px)));
+    }
+
+    :where([data-ss-wide]) .ss-fit {
+      --ss-below: 0;
+    }
+
+    .ss-fit::before {
+      content: "";
+      display: block;
+      height: calc(var(--ss-dh) * var(--ss-scale) * 1px);
+    }
+
+    .ss-fit > .ss-stage {
+      /* A design narrower than its box (a compact layout, or a stage that has stopped at its
+         design size) sits in the middle of it, not at its left. Rounded, so a stage as wide as
+         its box is at 0 and not a rounding error off it. */
+      margin-left: max(0px, round((var(--ss-box) - var(--ss-dw) * var(--ss-scale) * 1px) / 2, 0.01px));
+      transform: scale(var(--ss-scale));
+    }
   }
 
   /* The stage's description for screen readers (StageLabelContext): an empty picture over the
@@ -112,6 +167,9 @@
     position: absolute;
     top: 0;
     left: 0;
+    /* The design's size (the compact design's, in the compact layout), scaled to its box */
+    width: calc(var(--ss-dw) * 1px);
+    height: calc(var(--ss-dh) * 1px);
     transform-origin: 0 0;
     font-family: var(--ss-font);
     -webkit-font-smoothing: antialiased;
