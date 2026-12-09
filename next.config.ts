@@ -1,9 +1,11 @@
 import type { NextConfig } from "next";
 import createMDX from "@next/mdx";
+import { createRequire } from "module";
 import { dirname } from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+const require = createRequire(import.meta.url);
 
 const nextConfig: NextConfig = {
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
@@ -42,6 +44,20 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
     ];
+  },
+  /* Next adds a file of stand-ins for features old browsers lack (Array.at, Object.hasOwn, flat,
+     trimStart and others) to every page, whatever browsers the site is built for. Each stand-in
+     checks first and does nothing where the feature exists, and it exists in every browser
+     package.json's browserslist names: the ones that can draw the site's CSS at all (light-dark(),
+     round(), subgrid, container queries). So the file is left out of the build. */
+  webpack(config, { isServer }) {
+    if (!isServer) {
+      config.resolve.alias = {
+        ...config.resolve.alias,
+        [require.resolve("next/dist/build/polyfills/polyfill-module")]: false,
+      };
+    }
+    return config;
   },
   images: {
     remotePatterns: [
