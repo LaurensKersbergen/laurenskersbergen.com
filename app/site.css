@@ -1617,20 +1617,14 @@
 }
 
 /* ------------------------------------------------------------------------------------------ */
-/* How I work: six short principles, three across                                              */
+/* Approach: four short principles, two across                                                 */
 /* ------------------------------------------------------------------------------------------ */
 
 @layer components {
   .approach {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2.5rem 2rem;
-  }
-
-  @media (width < 62rem) {
-    .approach {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 4rem;
   }
 
   @media (width < 48rem) {
@@ -1655,7 +1649,7 @@
   }
 
   .approach__text {
-    max-width: 20rem;
+    max-width: 30rem;
     font-size: 0.9375rem;
     line-height: 1.375rem;
     color: var(--muted);
