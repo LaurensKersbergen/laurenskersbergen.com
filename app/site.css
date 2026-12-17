@@ -1852,6 +1852,29 @@
     object-fit: cover;
   }
 
+  /* Touch screens: the contact pill from iOS WhatsApp's chat header. The photo nearly fills the
+     44px pill, 36px with an even 4px inset (3px plus the 1px edge), and the name sits beside it
+     in semibold, close to the photo and with more room after it. */
+  @media (pointer: coarse) {
+    .site-name .ui-island-pill {
+      gap: 0.375rem;
+      padding: 0 1rem 0 calc(4px - 1px);
+      font-weight: 600;
+    }
+    .site-name .site-avatar {
+      width: calc(var(--pill-h) - 8px);
+      height: calc(var(--pill-h) - 8px);
+    }
+  }
+
+  /* "laurens kersbergen" needs about 340px of window beside the menu; on narrower phones (the
+     first iPhone SE is 320px) the surname goes, so the name stays clear of the menu. */
+  @media (width < 22rem) {
+    .site-name__surname {
+      display: none;
+    }
+  }
+
   /*
    * The loupe (components/site-name.tsx sets its size, place and --t, 0 to 1, every frame). A copy
    * of the pill sits inside, magnified around the lens's centre, over the page's own colour; the

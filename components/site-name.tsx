@@ -14,7 +14,7 @@ const EDGE = 8;
 const REACH = 20;
 
 /**
- * "laurens" in the top-left corner, dressed as the collapsed menu across from it (.ui-island-pill),
+ * "laurens kersbergen" in the top-left corner, dressed as the collapsed menu across from it (.ui-island-pill),
  * linking home. Fixed and level with the menu, so it stays as the page scrolls (site.css).
  */
 export function SiteName() {
@@ -33,7 +33,7 @@ export function SiteName() {
         className="ui-island-pill"
       >
         <Avatar />
-        laurens
+        <Label />
       </Link>
 
       {/* The loupe: a copy of the pill, magnified behind a round glass (site.css). Decorative. */}
@@ -41,11 +41,21 @@ export function SiteName() {
         <div className="loupe__view" ref={view}>
           <div className="ui-island-pill">
             <Avatar />
-            laurens
+            <Label />
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+/* The surname drops on the narrowest phones, where the full name would run into the menu (site.css).
+   It sits inside the label's own span so the space before it isn't lost to the pill's flex gap. */
+function Label() {
+  return (
+    <span>
+      laurens<span className="site-name__surname"> kersbergen</span>
+    </span>
   );
 }
 
