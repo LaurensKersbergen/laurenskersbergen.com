@@ -209,14 +209,15 @@
   }
 }
 
-/* The 680px reading column inner pages sit in, with 24px gutters on phones. It starts where every
+/* The 680px reading column inner pages sit in, with the page's own gutters on phones (20px, as
+   every other page has). It starts where every
    page does, 96px under the header pills (48px on phones; .page-top in site.css), and leaves the
    space before the footer to the footer, as the homepage does. */
 @utility page-column {
   box-sizing: content-box;
   max-width: 42.5rem;
   margin-inline: auto;
-  padding: calc(20px + var(--pill-h) + env(safe-area-inset-top) + 3rem) 1.5rem 0;
+  padding: calc(20px + var(--pill-h) + env(safe-area-inset-top) + 3rem) var(--page-gutter) 0;
   @media (width >= 48rem) {
     padding-top: calc(32px + var(--pill-h) + 6rem);
   }
