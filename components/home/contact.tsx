@@ -3,7 +3,7 @@ import { CopyEmail } from "@/components/copy-email";
 
 /**
  * The page's last word before the footer: one line in the intro's two tones, then the two ways to
- * reach Laurens, a call (Cal.com, components/book-call.tsx) or his address with a copy button. No
+ * reach Laurens, a call (Cirrux, components/book-call.tsx) or his address with a copy button. No
  * form to fill in: the booking does that job, and the address works in any mail app.
  */
 export function Contact() {
