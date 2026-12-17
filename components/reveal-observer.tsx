@@ -12,6 +12,16 @@ const REVEAL_FALLBACK_MS = 1500;
 const REVEALS = "[data-reveal]:not(.ss-stage [data-reveal])";
 
 /**
+ * What the observer watches for a block. A carousel card (data-reveal="x") is watched through its
+ * row: it waits 40px to the side, so the next card, which only peeks in at the edge, would be
+ * almost all past the track's clipped edge and never 8% in view. Its peek stayed empty until
+ * someone swiped. The whole row comes in together instead, each card after its own delay.
+ */
+function watched(element: Element) {
+  return element.getAttribute("data-reveal") === "x" && element.parentElement ? element.parentElement : element;
+}
+
+/**
  * Marks a block as in. One that was in view when the page opened is already playing its entrance
  * (components/reveal-on-load.tsx started it before React was ready): once that, and the
  * transition this mark starts underneath it, have ended, the entrance is let go and the block
@@ -46,11 +56,13 @@ export function RevealObserver() {
     if (!firstRoute) document.documentElement.setAttribute("data-intro-seen", "");
     firstRoute = false;
 
+    const waiting = new Map<Element, Element[]>();
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          markIn(entry.target);
+          waiting.get(entry.target)?.forEach(markIn);
+          waiting.delete(entry.target);
           observer.unobserve(entry.target);
         }
       },
@@ -64,7 +76,14 @@ export function RevealObserver() {
         document.querySelectorAll(REVEALS).forEach(markIn);
       }
       document.documentElement.setAttribute("data-reveal-ready", "");
-      document.querySelectorAll(`${REVEALS}:not([data-in])`).forEach((element) => observer.observe(element));
+      document.querySelectorAll(`${REVEALS}:not([data-in])`).forEach((element) => {
+        const target = watched(element);
+        if (!waiting.has(target)) {
+          waiting.set(target, []);
+          observer.observe(target);
+        }
+        waiting.get(target)!.push(element);
+      });
     });
 
     return () => {

@@ -108,6 +108,15 @@
     color: var(--ink);
   }
 
+  /* Phones: sized to the screen, so the lines reach across the column instead of stopping a
+     word short of it (28px left 70px of a 375px phone empty): 32px at 375, 34px at 402, never
+     under the 28px it had. */
+  @media (width < 48rem) {
+    .intro {
+      font-size: clamp(1.75rem, 8.5vw, 2.25rem);
+    }
+  }
+
   /* Each sentence on its own line, the second quieter. Each is balanced by itself: its lines come
      out near the same length, so a sentence never ends on a word or two under a full line. */
   .intro__line {
@@ -443,9 +452,11 @@
     scroll-snap-align: start;
   }
 
+  /* Phones: the column less 32px, so the next card peeks the same 32px past the gutter on every
+     phone (80vw gave 39px on a 375 and 45px on a 430). */
   @media (width < 48rem) {
     .carousel__item {
-      width: min(80vw, 22rem);
+      width: min(100vw - var(--page-gutter) - 1rem - 2rem, 22rem);
     }
   }
 
@@ -1650,6 +1661,13 @@
     color: var(--muted);
     text-wrap: pretty;
   }
+
+  /* One column on phones: the words take its whole width, like the timeline's beside them. */
+  @media (width < 48rem) {
+    .approach__text {
+      max-width: none;
+    }
+  }
 }
 
 /* ------------------------------------------------------------------------------------------ */
@@ -1667,6 +1685,12 @@
     text-wrap: balance;
   }
 
+  @media (width < 48rem) {
+    .contact__title {
+      font-size: clamp(1.75rem, 8.5vw, 2.25rem);
+    }
+  }
+
   .contact__muted {
     color: var(--muted);
   }
@@ -1677,6 +1701,17 @@
     align-items: center;
     gap: 0.5rem;
     margin-top: 1.75rem;
+  }
+
+  /* Phones: one under the other, the address first and the call under it, 16px apart, rather
+     than the call wrapping above the address 8px over it. The markup keeps the call first, so on
+     wider screens it still leads the row. */
+  @media (width < 48rem) {
+    .contact__actions {
+      flex-direction: column-reverse;
+      align-items: flex-start;
+      gap: 1rem;
+    }
   }
 
   /* The address and "copy" as one quiet pill, the address the link and "copy" its own button. */
