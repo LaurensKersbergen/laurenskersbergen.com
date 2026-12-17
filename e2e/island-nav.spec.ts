@@ -101,7 +101,7 @@ test.describe("keyboard", () => {
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "skip to content" })).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(page.getByRole("link", { name: "laurens", exact: true })).toBeFocused();
+    await expect(page.getByRole("link", { name: "laurens kersbergen", exact: true })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("banner").getByRole("link", { name: "work with me" })).toBeFocused();
     await page.keyboard.press("Tab");
@@ -244,7 +244,7 @@ test("it sits at the top, ending on the page's right content edge, and opens dow
 });
 
 test.describe("the name", () => {
-  const name = (page: Page) => page.getByRole("banner").getByRole("link", { name: "laurens", exact: true });
+  const name = (page: Page) => page.getByRole("banner").getByRole("link", { name: "laurens kersbergen", exact: true });
 
   test("links home from every page, marked current on the homepage", async ({ page }, testInfo) => {
     await open(page, "/about");
