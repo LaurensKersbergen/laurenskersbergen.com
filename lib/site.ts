@@ -7,12 +7,8 @@ export const socials = [
 
 export const email = "hey@laurenskersbergen.com";
 
-/**
- * The Cal.com event the "work with me" button books, as "username/event-slug" (cal.com/username/
- * event-slug). Set NEXT_PUBLIC_CAL_LINK once the account exists; until then the button writes an
- * email instead, so it works either way.
- */
-export const calLink = process.env.NEXT_PUBLIC_CAL_LINK?.trim().replace(/^https?:\/\/cal\.com\//, "") ?? "";
+/** The Cirrux booking page the "work with me" button opens: a 30-minute call on Laurens's calendar. */
+export const bookingUrl = "https://book.cirrux.co/s/laurenskersbergen";
 
 /**
  * Where the site lives: www, since the bare domain redirects there. Canonical URLs, the sitemap,
