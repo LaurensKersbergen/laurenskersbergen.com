@@ -4,7 +4,7 @@ import type { Fields } from "./parse";
 
 /*
  * Where the health fields live: one Redis hash on Upstash (added to the Vercel project from its
- * Marketplace, which sets KV_REST_API_URL and KV_REST_API_TOKEN), spoken to over its REST API, so
+ * Marketplace, which sets its URL and token), spoken to over its REST API, so
  * no client library is needed. Without those, in development, a JSON file in .data/ (gitignored)
  * stands in. In production without them there is nowhere to keep anything, and saving says so.
  */
@@ -16,9 +16,12 @@ export const HEALTH_TAG = "health";
 const KEEP_DAYS = 400;
 const FILE = path.join(process.cwd(), ".data", "health.json");
 
+/* The names Vercel gives the database's address and key: plain, or with the prefix it was
+   connected under (STORAGE_HEALTH_METRICS), or Upstash's own. */
 function upstash() {
-  const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
+  const env = process.env;
+  const url = env.STORAGE_HEALTH_METRICS_KV_REST_API_URL ?? env.KV_REST_API_URL ?? env.UPSTASH_REDIS_REST_URL;
+  const token = env.STORAGE_HEALTH_METRICS_KV_REST_API_TOKEN ?? env.KV_REST_API_TOKEN ?? env.UPSTASH_REDIS_REST_TOKEN;
   return url && token ? { url: url.replace(/\/$/, ""), token } : undefined;
 }
 
