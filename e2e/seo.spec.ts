@@ -79,7 +79,7 @@ test.describe("structured data", () => {
     expect(nodes.find((node) => node["@type"] === "Person")).toMatchObject({
       name: "Laurens Kersbergen",
       jobTitle: "Product Manager",
-      worksFor: { name: "Miro" },
+      worksFor: [{ roleName: "Product Manager", worksFor: { name: "Miro" } }],
       address: { addressLocality: "Amsterdam" },
       url: site,
     });

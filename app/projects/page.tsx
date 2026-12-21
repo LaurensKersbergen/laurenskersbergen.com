@@ -4,8 +4,7 @@ import { pageMetadata, projectsGraph } from "@/lib/seo";
 import type { CSSProperties } from "react";
 import { ProjectCard } from "@/components/project-card";
 import { getProjects, toCard } from "@/lib/projects";
-
-const description = "Work by Laurens Kersbergen at Miro, Growth Tribe and KPN, and the side projects along the way.";
+import { projectsIntro as description } from "@/lib/profile";
 
 /* For search results and link previews: the page's line above, with what each project was. */
 const metaDescription =

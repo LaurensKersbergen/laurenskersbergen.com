@@ -20,6 +20,7 @@ function project(overrides: Partial<ProjectMeta> & { slug: string }): ProjectMet
     tags: [],
     color: "gray",
     scene: overrides.slug,
+    kind: "work",
     ...overrides,
   };
 }

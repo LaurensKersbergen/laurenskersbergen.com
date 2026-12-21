@@ -24,6 +24,13 @@ export interface ProjectMeta {
   /** The Stageshow scenes for this project: components/scenes/<scene>.tsx. */
   scene: string;
   url?: string;
+  /**
+   * What the page is about, for its structured data: "work" is a company Laurens worked at (an
+   * Organization), "product" one he made himself (a SoftwareApplication with him as its creator).
+   */
+  kind: "work" | "product";
+  /** When the page last changed, as YYYY-MM-DD: the sitemap's lastModified and the page's dateModified. */
+  updated?: string;
   order?: number;
   draft?: boolean;
   slug: string;
@@ -81,6 +88,12 @@ function asHue(value: unknown): VividHue {
   return vividHues.includes(value as VividHue) ? (value as VividHue) : "gray";
 }
 
+/* A date written without quotes reaches us as a Date; either way it comes out as YYYY-MM-DD. */
+function asDay(value: unknown): string | undefined {
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined;
+}
+
 function readProjectFile(
   slug: string
 ): { meta: ProjectMeta; content: string } | null {
@@ -101,6 +114,8 @@ function readProjectFile(
       color: asHue(data.color),
       scene: data.scene ?? slug,
       url: data.url,
+      kind: data.kind === "product" ? "product" : "work",
+      updated: asDay(data.updated),
       order: data.order,
       draft: data.draft === true,
       slug,

@@ -5,11 +5,12 @@ import type { CSSProperties } from "react";
 import { BookCall } from "@/components/book-call";
 import { CopyEmail } from "@/components/copy-email";
 import { JsonLd } from "@/components/json-ld";
+import { aboutContact, aboutLead, aboutProse } from "@/lib/profile";
 import { aboutGraph, pageMetadata } from "@/lib/seo";
 import { timeline } from "@/lib/timeline";
 
 const description =
-  "About Laurens Kersbergen, a product manager in Amsterdam: AI and core product at Miro, after years in growth from his own web agency to KPN and Growth Tribe.";
+  "About Laurens Kersbergen: product manager on AI and core product at Miro, and an internet entrepreneur who founded a web agency and builds products on his own.";
 
 export const metadata: Metadata = pageMetadata({ title: "About", description, path: "/about" });
 
@@ -22,9 +23,10 @@ const delay = (ms: number) => ({ "--reveal-delay": `${ms}ms` }) as CSSProperties
 /**
  * The title and portrait on the left, the words on the right, starting level with the portrait:
  * the words open a size up with the second sentence quieter, as the homepage's intro does, then
- * the work as rows, then one way in. No section labels: each part reads for what it is. On wide
- * screens the title and portrait stay in view together while the words scroll past them; below
- * 992px it all stacks.
+ * the work as rows, then one way in. No section labels:
+ * each part reads for what it is. On wide screens the title and portrait stay in view together
+ * while the words scroll past them; below 992px it all stacks. The words live in lib/profile.ts,
+ * which /about.md and the structured data read too.
  */
 export default function AboutPage() {
   return (
@@ -48,26 +50,15 @@ export default function AboutPage() {
         <div className="about__body">
           <p className="intro-text about__lead" data-reveal style={delay(120)}>
             {/* No-break spaces keep "a", "in" and "I" off the end of a line. */}
-            {"I'm Laurens Kersbergen, a\u00A0product manager in\u00A0Amsterdam. "}
-            <span className="about__lead-muted">{"I\u00A0work on core product and AI at Miro: the tables teams plan in, and how AI agents read and edit them."}</span>
+            {`${aboutLead.who} `}
+            <span className="about__lead-muted">{aboutLead.now}</span>
           </p>
 
           <div className="about__prose" data-reveal style={delay(200)}>
-            <p>
-              {/* No-break spaces keep "I" and "itself" from hanging. */}
-              I came to product through growth. I&nbsp;founded Vinla, a web agency that grew to 40 clients, then helped start
-              KPN&apos;s growth team. At Miro I began with experiments on the website, signup, onboarding and activation, before moving to the product&nbsp;itself.
-            </p>
-            <p>
-              Building a company on very little money taught me to stay close to customers, ship early and ship super fast. I like technically hard problems that
-              end up simple to use, and I care about the details that make a&nbsp;product feel right. When an idea needs testing I build the prototype
-              myself, these days with Claude Code and Codex.
-            </p>
-            <p>
-              I live in Amsterdam with my partner, our two-year-old daughter, and our cat Dries. In&nbsp;my free time, you can find me doing CrossFit,
-              competing in HYROX races, or cooking for friends. I&apos;m also down the barista rabbit hole, pulling god-shot double espressos
-              every&nbsp;morning.
-            </p>
+            {/* No-break spaces keep "I", "itself" and the last word of each paragraph from hanging. */}
+            {aboutProse.map((paragraph) => (
+              <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+            ))}
           </div>
 
           <section className="about__section" aria-labelledby="about-work" data-reveal>
@@ -89,7 +80,7 @@ export default function AboutPage() {
 
           {/* The address is the pill under it, so the sentence needs no link of its own. */}
           <section className="about__section" aria-label="Get in touch" data-reveal>
-            <p className="about__contact">Feel free to reach out if you want to chat about AI, core&nbsp;product&nbsp;or&nbsp;growth.</p>
+            <p className="about__contact">{aboutContact}</p>
             <div className="contact__actions">
               <BookCall className="pill pill--strong" />
               <CopyEmail />

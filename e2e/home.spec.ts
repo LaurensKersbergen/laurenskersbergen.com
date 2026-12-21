@@ -60,10 +60,11 @@ test("the timeline lists the last ten years, each role with its period", async (
   }
 });
 
-test("the footer links to X, GitHub and email, with this year's copyright", async ({ page }) => {
+test("the footer links to X, LinkedIn, GitHub and email, with this year's copyright", async ({ page }) => {
   await page.goto("/");
   const footer = page.getByRole("contentinfo");
   await expect(footer.getByRole("link", { name: "@lvkersbergen" })).toHaveAttribute("href", "https://x.com/lvkersbergen");
+  await expect(footer.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", "https://www.linkedin.com/in/lvkersbergen/");
   await expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/LaurensKersbergen");
   await expect(footer.getByRole("link", { name: "Email" })).toHaveAttribute("href", "mailto:hey@laurenskersbergen.com");
   await expect(footer).toContainText(`© ${new Date().getFullYear()} Laurens Kersbergen`);
