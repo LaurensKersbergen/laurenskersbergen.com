@@ -134,6 +134,14 @@ test.describe("the sitemap and robots.txt", () => {
     expect(await meta(page, 'meta[name="robots"]')).toBe("noindex, follow");
   });
 
+  test("the privacy page is linked from the homepage, out of search results", async ({ page }) => {
+    await page.goto("/");
+    await page.locator('footer a[href="/privacy"]').click();
+    await expect(page).toHaveURL(/\/privacy$/);
+    await expect(page.locator("h1")).toHaveText("Privacy");
+    expect(await meta(page, 'meta[name="robots"]')).toBe("noindex, follow");
+  });
+
   test("the icons and the web manifest are linked once each, and every file they name is there", async ({ page, request }) => {
     await page.goto("/");
     const head = page.locator("head");

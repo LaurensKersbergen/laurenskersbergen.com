@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowUpRightIcon, buttonClass } from "@kit/ui";
 import type { CSSProperties } from "react";
 import { BookCall } from "@/components/book-call";
@@ -62,12 +63,13 @@ export default async function LabPage() {
           <ArrowUpRightIcon size={14} />
         </BookCall>
         <div className="lab__foot">
-          <nav aria-label="Elsewhere" className="lab__social">
+          <nav aria-label="Elsewhere and privacy" className="lab__social">
             {socials.map((social) => (
               <a key={social.label} href={social.href} {...(social.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}>
                 {social.label}
               </a>
             ))}
+            <Link href="/privacy">Privacy</Link>
           </nav>
         </div>
       </aside>
