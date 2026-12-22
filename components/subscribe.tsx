@@ -8,8 +8,9 @@ import { subscribeAction } from "./subscribe-action";
 /** The line under the field once an address is sent. "sent" is true of an address that was already
     on the list as well, which gets no second email. */
 const answers = {
-  sent: "Check your inbox: new addresses get a link to confirm.",
-  invalid: "That address doesn't look right. Check it and try again.",
+  sent: "New here? Check your inbox to confirm.",
+  invalid: "That address doesn't look right.",
+  busy: "Too many tries. Try again in an hour.",
   closed: "The newsletter isn't open yet. Nothing was sent.",
   failed: `That didn't work. Try later, or write to ${contact}.`,
 };
@@ -29,6 +30,7 @@ function SubscribeField({ className, note }: { className?: string; note?: string
           Your email address
         </label>
         <input id={id} type="email" name="email" defaultValue={email} required autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="send" placeholder="you@example.com" className="subscribe-field__input" />
+        <input type="text" name="leave_empty" autoComplete="off" tabIndex={-1} hidden />
         <button type="submit" className="subscribe-field__button">
           Subscribe
         </button>

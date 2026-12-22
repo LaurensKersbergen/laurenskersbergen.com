@@ -1,12 +1,12 @@
 import { promises as fs } from "fs";
 import path from "path";
+import { command, upstash } from "@/lib/upstash";
 import type { Fields } from "./parse";
 
 /*
- * Where the health fields live: one Redis hash on Upstash (added to the Vercel project from its
- * Marketplace, which sets its URL and token), spoken to over its REST API, so
- * no client library is needed. Without those, in development, a JSON file in .data/ (gitignored)
- * stands in. In production without them there is nowhere to keep anything, and saving says so.
+ * Where the health fields live: one Redis hash on Upstash (lib/upstash.ts). Without it, in
+ * development, a JSON file in .data/ (gitignored) stands in. In production without it there is
+ * nowhere to keep anything, and saving says so.
  */
 
 const KEY = "health";
@@ -16,31 +16,9 @@ export const HEALTH_TAG = "health";
 const KEEP_DAYS = 400;
 const FILE = path.join(process.cwd(), ".data", "health.json");
 
-/* The names Vercel gives the database's address and key: plain, or with the prefix it was
-   connected under (STORAGE_HEALTH_METRICS), or Upstash's own. */
-function upstash() {
-  const env = process.env;
-  const url = env.STORAGE_HEALTH_METRICS_KV_REST_API_URL ?? env.KV_REST_API_URL ?? env.UPSTASH_REDIS_REST_URL;
-  const token = env.STORAGE_HEALTH_METRICS_KV_REST_API_TOKEN ?? env.KV_REST_API_TOKEN ?? env.UPSTASH_REDIS_REST_TOKEN;
-  return url && token ? { url: url.replace(/\/$/, ""), token } : undefined;
-}
-
 const localFile = () => process.env.NODE_ENV === "development";
 
 export const hasStore = () => Boolean(upstash()) || localFile();
-
-async function command(args: (string | number)[]) {
-  const redis = upstash()!;
-  const response = await fetch(redis.url, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${redis.token}`, "Content-Type": "application/json" },
-    body: JSON.stringify(args),
-    cache: "no-store",
-  });
-  const body = (await response.json()) as { result?: unknown; error?: string };
-  if (!response.ok || body.error) throw new Error(`Upstash ${args[0]} failed: ${body.error ?? response.status}`);
-  return body.result;
-}
 
 async function readFile(): Promise<Fields> {
   try {
