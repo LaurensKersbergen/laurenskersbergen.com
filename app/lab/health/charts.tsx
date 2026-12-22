@@ -29,16 +29,18 @@ function Dates({ dates, count = 6 }: { dates: string[]; count?: number }) {
  * number in its middle, and its name under it. Nothing more, as in the health apps it borrows
  * from: what went into a score is the rest of the page's job.
  */
-export function Ring({ name, value, hue }: { name: string; value: number; hue: string }) {
+export function Ring({ name, value: score, hue }: { name: string; value?: number; hue: string }) {
   const r = 48;
   const length = 2 * Math.PI * r;
   /* A score is 0 to 100; a tracker that reports past either end is drawn, and read, at the end. */
-  value = Math.max(0, Math.min(100, Math.round(value)));
+  const value = Math.max(0, Math.min(100, Math.round(score ?? 0)));
+  /* Without a score the ring keeps its place, empty, so the three always read as a set. */
+  const missing = score === undefined;
   const id = `hring-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   const arc = { cx: 60, cy: 60, r, fill: "none", strokeWidth: 13, strokeLinecap: "round" as const, strokeDasharray: `${(value / 100) * length} ${length}`, transform: "rotate(-90 60 60)" };
   return (
     <div className="hring" style={{ "--c": `var(--h-${hue})`, "--c2": `var(--h-${hue}-2)` } as CSSProperties}>
-      <div className="hring__dial" role="img" aria-label={`${name}: ${value} out of 100`}>
+      <div className="hring__dial" role="img" aria-label={missing ? `${name}: no score yet` : `${name}: ${value} out of 100`}>
         <svg viewBox="0 0 120 120" aria-hidden="true">
           <defs>
             <linearGradient id={id} x1="1" y1="0" x2="0" y2="1">
@@ -58,7 +60,7 @@ export function Ring({ name, value, hue }: { name: string; value: number; hue: s
             </>
           )}
         </svg>
-        <span className="hring__value">{value}</span>
+        <span className="hring__value">{missing ? "–" : value}</span>
       </div>
       <p className="hring__name">{name}</p>
     </div>

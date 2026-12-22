@@ -34,7 +34,8 @@ export interface HealthDay {
 export interface Health {
   /** The latest day with any reading: what "today" means on the page. */
   asOf: string;
-  today: { name: string; value: number; hue: string }[];
+  /** The three scores. One without a value has no readings for today or yesterday. */
+  today: { name: string; value?: number; hue: string }[];
   recovery: Point[];
   hrv: Point[];
   restingHeartRate: Point[];
@@ -202,7 +203,7 @@ export function buildHealth(fields: Fields): Health | undefined {
     { name: "Strain", value: strainScore(load(byDate.get(asOf))), hue: "orange" },
     { name: "Recovery", value: latestOf((date) => recoveries.get(date)), hue: "green" },
     { name: "Sleep", value: latestOf((date) => sleepScore(byDate.get(date)?.sleep)), hue: "indigo" },
-  ].filter((ring): ring is { name: string; value: number; hue: string } => ring.value !== undefined);
+  ];
 
   const recovery = Array.from({ length: 182 }, (_, i) => shift(asOf, i - 181)).flatMap((date) => (recoveries.has(date) ? [{ date, value: recoveries.get(date)! }] : []));
 

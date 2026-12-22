@@ -122,7 +122,9 @@ describe("buildHealth", () => {
   it("draws the page's shapes from saved fields", () => {
     const health = buildHealth(parseExport(payload).fields)!;
     expect(health.asOf).toBe("2026-12-21");
-    expect(health.today.map((ring) => ring.name)).toEqual(["Strain", "Sleep"]);
+    expect(health.today.map((ring) => ring.name)).toEqual(["Strain", "Recovery", "Sleep"]);
+    /* Two days of HRV is too little for a recovery score, so its ring is there without one. */
+    expect(health.today[1].value).toBeUndefined();
     expect(health.stages.map((stage) => stage.name)).toEqual(["Deep", "REM", "Light", "Awake"]);
     expect(health.nights).toEqual([{ date: "2026-12-21", asleep: 5.33, awake: 13.17 }]);
     expect(health.training).toHaveLength(364);
