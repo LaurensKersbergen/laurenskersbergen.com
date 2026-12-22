@@ -21,15 +21,21 @@ function matches(given: string, expected: string) {
 }
 
 export async function POST(request: Request) {
-  const expected = process.env.HEALTH_INGEST_TOKEN;
+  /* Trimmed: a value pasted into Vercel easily brings a space or a line break along. */
+  const expected = process.env.HEALTH_INGEST_TOKEN?.trim();
   if (!expected || !hasStore()) {
     return NextResponse.json({ error: "Health ingest isn't set up on this deployment" }, { status: 503 });
   }
 
-  const header = request.headers.get("authorization") ?? "";
-  const given = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
-  if (!given || !matches(given, expected)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  /* "Bearer <token>" in any case, or the token alone, as some apps send it. The answer says
+     which part was wrong, never anything about the token itself. */
+  const header = (request.headers.get("authorization") ?? "").trim();
+  const given = header.replace(/^bearer\s+/i, "").trim();
+  if (!given) {
+    return NextResponse.json({ error: "Unauthorized: no Authorization header arrived. Use https://www.laurenskersbergen.com/api/health: a redirect drops the header." }, { status: 401 });
+  }
+  if (!matches(given, expected)) {
+    return NextResponse.json({ error: "Unauthorized: the token doesn't match HEALTH_INGEST_TOKEN." }, { status: 401 });
   }
 
   let body: unknown;
