@@ -1355,9 +1355,19 @@
     gap: 0.75rem 3rem;
   }
 
+  /* Four links: below 48rem a narrower gap keeps them on one line; on phones, where they no longer
+     fit, they sit two by two in columns that line up, so none is left alone on a row. */
+  @media (width < 48rem) {
+    .footer-social {
+      column-gap: 2rem;
+    }
+  }
+
   @media (width < 30rem) {
     .footer-social {
-      column-gap: 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(2, max-content);
+      column-gap: 2.5rem;
     }
   }
 

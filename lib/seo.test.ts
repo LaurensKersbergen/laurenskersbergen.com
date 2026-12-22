@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getProjects } from "./projects";
+import { pageUpdated, summary } from "./profile";
 import { aboutGraph, clip, homeGraph, pageMetadata, person, projectGraph, projectsGraph } from "./seo";
 import { siteDescription, siteTitle, siteUrl } from "./site";
 
@@ -28,6 +29,11 @@ describe("the site's own words", () => {
     expect(siteDescription).toContain("product manager in Amsterdam");
     expect(siteDescription).toContain("AI and core product at Miro");
   });
+
+  it("names both ways he wants to be found: AI product work and building his own products", () => {
+    expect(siteDescription).toContain("internet entrepreneur");
+    expect(siteDescription).toContain("builds his own products");
+  });
 });
 
 describe("clip", () => {
@@ -52,6 +58,13 @@ describe("pageMetadata", () => {
     expect(metadata.twitter).toMatchObject({ card: "summary_large_image" });
   });
 
+  it("names an indexed page's markdown twin, and none for a page kept out of search", () => {
+    expect(pageMetadata({ path: "/" }).alternates?.types).toEqual({ "text/markdown": "/index.md" });
+    expect(pageMetadata({ title: "About", path: "/about" }).alternates?.types).toEqual({ "text/markdown": "/about.md" });
+    expect(pageMetadata({ title: "Miro", path: "/projects/miro" }).alternates?.types).toEqual({ "text/markdown": "/projects/miro.md" });
+    expect(pageMetadata({ title: "Listening", path: "/listening", index: false }).alternates?.types).toBeUndefined();
+  });
+
   it("gives the homepage the site's title and description", () => {
     const metadata = pageMetadata({ path: "/" });
     expect(metadata.title).toBeUndefined();
@@ -72,13 +85,35 @@ describe("structured data", () => {
       "@type": "Person",
       name: "Laurens Kersbergen",
       url: siteUrl,
+      description: summary,
       jobTitle: "Product Manager",
-      worksFor: { "@type": "Organization", name: "Miro" },
+      worksFor: [{ "@type": "EmployeeRole", roleName: "Product Manager", startDate: "2022", worksFor: { "@type": "Organization", name: "Miro", url: "https://miro.com" } }],
+      hasOccupation: { "@type": "Occupation", name: "Product Manager" },
       address: { "@type": "PostalAddress", addressLocality: "Amsterdam", addressCountry: "NL" },
     });
+    expect(person.worksFor[0]).not.toHaveProperty("endDate");
     expect(person.image).toMatch(/^https:\/\/www\.laurenskersbergen\.com\//);
     expect(person.sameAs).toContain("https://github.com/LaurensKersbergen");
+    expect(person.sameAs).toContain("https://www.linkedin.com/in/lvkersbergen/");
     expect(person.sameAs.every((url) => url.startsWith("https://"))).toBe(true);
+  });
+
+  it("gives his work before Miro as dated roles, Vinla as the company he founded", () => {
+    type Role = { "@type": string; roleName: string; startDate: string; endDate?: string; alumniOf: Node & { name: string } };
+    const alumniOf = person.alumniOf as unknown as Role[];
+    expect(alumniOf.map((role) => [role.alumniOf.name, role.roleName, role.startDate, role.endDate])).toEqual([
+      ["Growth Tribe", "Product Manager", "2021", "2022"],
+      ["KPN", "Founding member of the growth team", "2018", "2021"],
+      ["Vinla", "Founder", "2011", "2018"],
+    ]);
+    const vinla = alumniOf.find((role) => role.alumniOf.name === "Vinla")!;
+    expect(vinla).toMatchObject({ "@type": "OrganizationRole", alumniOf: { founder: { "@id": person["@id"] } } });
+  });
+
+  it("knows about AI product work and building products, and never calls him a lead or senior", () => {
+    expect(person.knowsAbout).toEqual(expect.arrayContaining(["AI product management", "AI agents", "Prototyping with AI", "Entrepreneurship"]));
+    const words = JSON.stringify(person);
+    expect(words).not.toMatch(/lead product manager|senior|head of|open to work|available for hire/i);
   });
 
   it("puts the person and the site on the homepage", () => {
@@ -87,8 +122,9 @@ describe("structured data", () => {
   });
 
   it("makes the about page a profile of the person", () => {
-    expect(byType(aboutGraph("About."), "ProfilePage")).toMatchObject({ url: `${siteUrl}/about`, mainEntity: { "@id": person["@id"] } });
+    expect(byType(aboutGraph("About."), "ProfilePage")).toMatchObject({ url: `${siteUrl}/about`, mainEntity: { "@id": person["@id"] }, dateModified: pageUpdated["/about"] });
   });
+
 
   it("lists every project on the overview, in order", () => {
     const list = byType(projectsGraph(projects, "Projects."), "CollectionPage")?.mainEntity as { itemListElement: Node[] };
@@ -100,7 +136,7 @@ describe("structured data", () => {
     for (const project of projects) {
       const graph = projectGraph(project);
       const url = `${siteUrl}/projects/${project.slug}`;
-      expect(byType(graph, "WebPage")).toMatchObject({ url, description: project.intro, primaryImageOfPage: { url: `${url}/opengraph-image` } });
+      expect(byType(graph, "WebPage")).toMatchObject({ url, description: project.intro, dateModified: project.updated, primaryImageOfPage: { url: `${url}/opengraph-image` } });
       const crumbs = byType(graph, "BreadcrumbList")?.itemListElement as Node[];
       expect(crumbs.map((crumb) => [crumb.position, crumb.name, crumb.item])).toEqual([
         [1, "Home", siteUrl],
@@ -108,6 +144,22 @@ describe("structured data", () => {
         [3, project.title, url],
       ]);
     }
+  });
+
+  it("makes a project page about the company he worked at, or the product he made", () => {
+    for (const project of projects) {
+      const about = byType(projectGraph(project), "WebPage")?.about as Node;
+      if (project.kind === "product") {
+        expect(about).toMatchObject({ "@type": "SoftwareApplication", name: project.title, url: project.url, creator: { "@id": person["@id"] } });
+      } else {
+        expect(about).toMatchObject({ "@type": "Organization", name: project.title, url: project.url });
+      }
+    }
+    expect(projects.find((project) => project.slug === "hori")?.kind).toBe("product");
+  });
+
+  it("dates every page by hand, never by the build", () => {
+    for (const date of [...Object.values(pageUpdated), ...projects.map((project) => project.updated)]) expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
   it("defines every node a page points at, on that page", () => {
