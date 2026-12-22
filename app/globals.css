@@ -70,6 +70,30 @@
 
 /* Element defaults sit in the base layer, so a utility class on an element (text-(--fg) on a link) wins. */
 @layer base {
+  /* On a phone: no grey flash over a tapped link (each one shows its own press), and no text
+     blown up when the phone turns on its side. */
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* Nothing here zooms on a double tap, so a tap need not wait to see if a second one follows. */
+  a,
+  button,
+  summary,
+  label,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  /* A held finger doesn't select a button's label. Words to read stay selectable. */
+  button,
+  [role="button"] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
   body {
     background: var(--bg);
     color: var(--fg);
@@ -90,7 +114,7 @@
     transition: text-decoration-color 0.15s;
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     a:hover {
       text-decoration-color: currentColor;
     }
@@ -141,7 +165,7 @@
   opacity: 0.7;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .logo-link:hover > span::after {
     opacity: 0.7;
   }
@@ -209,15 +233,21 @@
   }
 }
 
-/* The 680px reading column inner pages sit in, with the page's own gutters on phones (20px, as
-   every other page has). It starts where every
+/* The 680px reading column inner pages sit in. It sits in the same frame as every other page
+   (.shell: 1440px at most, with the page's gutters), starting on its left content edge, so the
+   breadcrumb and the title never move between pages; only the column's text is held to 680px. It
+   starts where every
    page does, 96px under the header pills (48px on phones; .page-top in site.css), and leaves the
    space before the footer to the footer, as the homepage does. */
 @utility page-column {
   box-sizing: content-box;
-  max-width: 42.5rem;
+  max-width: calc(var(--page-max) - 2 * var(--page-gutter));
   margin-inline: auto;
-  padding: calc(20px + var(--pill-h) + env(safe-area-inset-top) + 3rem) var(--page-gutter) 0;
+  & > * {
+    max-width: 42.5rem;
+  }
+  padding: calc(20px + var(--pill-h) + env(safe-area-inset-top) + 3rem) calc(var(--page-gutter) + env(safe-area-inset-right, 0px)) 0
+    calc(var(--page-gutter) + env(safe-area-inset-left, 0px));
   @media (width >= 48rem) {
     padding-top: calc(32px + var(--pill-h) + 6rem);
   }
@@ -315,7 +345,7 @@
     text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .prose p a:hover,
     .prose li a:hover {
       text-decoration-color: currentColor;

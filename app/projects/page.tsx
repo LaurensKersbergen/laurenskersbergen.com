@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import { ProjectCard } from "@/components/project-card";
 import { getProjects, toCard } from "@/lib/projects";
 import { projectsIntro as description } from "@/lib/profile";
+import { Breadcrumb } from "@/components/breadcrumb";
 
 /* For search results and link previews: the page's line above, with what each project was. */
 const metaDescription =
@@ -19,6 +20,7 @@ export default function ProjectsPage() {
   return (
     <div className="page-top shell">
       <JsonLd data={projectsGraph(projects, metaDescription)} />
+      <Breadcrumb trail={[{ label: "Projects" }]} />
       <div className="project-header" data-reveal>
         <h1 className="display-xl">Projects</h1>
         <p className="intro-text">{description}</p>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Breadcrumb } from "@/components/breadcrumb";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <div className="page-column">
+      <Breadcrumb trail={[{ label: "Page not found" }]} />
       <h1 className="display-xl mb-[42px] max-[62rem]:mb-[45px] max-md:mb-6">Page not found</h1>
       <p className="mb-8 text-(--muted)">This page doesn&apos;t exist, or it moved.</p>
       <nav aria-label="Where to go instead" className="flex flex-wrap items-center gap-2">

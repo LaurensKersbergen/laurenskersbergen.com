@@ -4,10 +4,12 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { BookCall } from "@/components/book-call";
 import { CopyEmail } from "@/components/copy-email";
+import { SubscribeCard } from "@/components/subscribe";
 import { JsonLd } from "@/components/json-ld";
 import { aboutContact, aboutLead, aboutProse } from "@/lib/profile";
 import { aboutGraph, pageMetadata } from "@/lib/seo";
 import { timeline } from "@/lib/timeline";
+import { Breadcrumb } from "@/components/breadcrumb";
 
 const description =
   "About Laurens Kersbergen: product manager on AI and core product at Miro, and an internet entrepreneur who founded a web agency and builds products on his own.";
@@ -32,6 +34,9 @@ export default function AboutPage() {
   return (
     <article className="page-top">
       <JsonLd data={aboutGraph(description)} />
+      <div className="shell">
+        <Breadcrumb trail={[{ label: "About" }]} />
+      </div>
       <div className="shell about">
         <div className="about__aside" data-reveal>
           <h1 className="display-xl about__title">About me</h1>
@@ -87,6 +92,9 @@ export default function AboutPage() {
             </div>
           </section>
         </div>
+      </div>
+      <div className="about__subscribe">
+        <SubscribeCard />
       </div>
     </article>
   );

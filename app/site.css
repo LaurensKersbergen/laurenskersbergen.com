@@ -16,6 +16,8 @@
     max-width: calc(var(--page-max) - 2 * var(--page-gutter));
     margin-inline: auto;
     padding-inline: var(--page-gutter);
+    /* A phone on its side: the gutter starts past the notch and the rounded corners. */
+    padding-inline: calc(var(--page-gutter) + env(safe-area-inset-left, 0px)) calc(var(--page-gutter) + env(safe-area-inset-right, 0px));
   }
 
   /* Where the page content starts: 96px under the header pills (36px tall, 32px from
@@ -141,7 +143,7 @@
     white-space: nowrap;
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .intro__company:hover {
       text-decoration: none;
     }
@@ -201,7 +203,7 @@
     opacity: 0.7;
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .intro__company:hover .intro__name::after {
       opacity: 0.7;
     }
@@ -314,7 +316,7 @@
     color: var(--bg);
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .pill:hover {
       background: var(--ghost-hover);
       text-decoration: none;
@@ -334,7 +336,7 @@
     transition: transform 260ms var(--ease-out);
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .pill:hover .pill__icon {
       transform: translateX(2px);
     }
@@ -358,7 +360,7 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .round-button:hover:not(:disabled) {
       background: var(--ghost-hover);
     }
@@ -519,10 +521,11 @@
     overflow: hidden;
     isolation: isolate;
     background: var(--ground);
+    box-shadow: var(--glass-ring);
     color: var(--ink);
     text-decoration: none;
     -webkit-tap-highlight-color: transparent;
-    transition: transform 600ms var(--ease-out);
+    transition: transform 240ms var(--ease-out);
     /* On a layer for good: the hover's scale settles without the scene inside it snapping a
        pixel as the card leaves its layer. */
     will-change: transform;
@@ -555,18 +558,20 @@
     grid-area: 4 / 1;
   }
 
-  /* A hairline inside the edge, so a pale ground keeps its shape on white. */
+  /* The site's glass edge (components/tiles.css): its rim of light on a layer over the scene, so
+     the art never covers it, and its ring and lift on the card itself (.project-card), which
+     also keeps a pale ground's shape on white. */
   .project-card::after {
     content: "";
     position: absolute;
     inset: 0;
     z-index: 2;
     border-radius: inherit;
-    box-shadow: inset 0 0 0 1px light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.05));
+    box-shadow: var(--glass-rim);
     pointer-events: none;
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .project-card:hover {
       transform: scale(1.015);
       text-decoration: none;
@@ -785,7 +790,7 @@
   }
 
   /* Hovering one row quiets the others, so the one under the pointer stands out. */
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .timeline__rows:has(.timeline__row:hover) .timeline__row:not(:hover) {
       opacity: 0.45;
     }
@@ -894,7 +899,7 @@
     padding-left: 2.5rem;
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .timeline__row:hover .timeline__bar {
       filter: saturate(1.15) brightness(0.97);
     }
@@ -1216,7 +1221,7 @@
     }
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .pn-side:hover {
       text-decoration: none;
     }
@@ -1224,10 +1229,10 @@
 
   .pn-arrow {
     flex: none;
-    transition: transform 360ms var(--ease-out);
+    transition: transform 240ms var(--ease-out);
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .pn-side:hover .pn-arrow {
       transform: translateX(-4px);
     }
@@ -1245,7 +1250,7 @@
     border-radius: 1.5rem;
     overflow: hidden;
     background: var(--ground);
-    transition: transform 500ms var(--ease-out);
+    transition: transform 240ms var(--ease-out);
   }
 
   @media (width < 62rem) {
@@ -1267,7 +1272,7 @@
     }
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .pn-side:hover .pn-thumb {
       transform: scale(1.04);
     }
@@ -1298,19 +1303,21 @@
 /* ------------------------------------------------------------------------------------------ */
 
 @layer components {
-  /* The footer sits a section's gap under the page: 144px (96px on phones) from the last box a
-     page ends on to the footer's capitals. A page that ends on a line of text takes back the room
-     its line keeps under the baseline (.ends-on-text). */
+  /* One quiet line of links a section's gap under the page: 144px (96px on phones) from the last
+     box a page ends on. A page that ends on a line of text takes back the room its line keeps
+     under the baseline (.ends-on-text). */
   .site-footer {
-    display: grid;
-    gap: 3rem;
-    padding-block: 138px 3rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    padding-block: 144px 3rem;
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
   }
 
   @media (width < 48rem) {
     .site-footer {
-      gap: 2rem;
-      padding-block: 91px 2rem;
+      padding-block: 96px calc(2.5rem + env(safe-area-inset-bottom, 0px));
     }
   }
 
@@ -1324,115 +1331,36 @@
     }
   }
 
-  .footer-links {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1.5rem;
-    font-size: 1.5rem;
-    line-height: 1.25;
-    letter-spacing: -0.015em;
-  }
-
-  /* A step under the section titles (28px), as the page's quietest part, and still well over the
-     body text: 24px, 22px below 62rem, 18px on phones. */
-  @media (width < 62rem) {
-    .footer-links {
-      font-size: 1.375rem;
-    }
-  }
-
-  @media (width < 48rem) {
-    .footer-links {
-      flex-direction: column;
-      font-size: 1.125rem;
-    }
-  }
-
-  .footer-social {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 3rem;
-  }
-
-  /* Four links: below 48rem a narrower gap keeps them on one line; on phones, where they no longer
-     fit, they sit two by two in columns that line up, so none is left alone on a row. */
-  @media (width < 48rem) {
-    .footer-social {
-      column-gap: 2rem;
-    }
-  }
-
-  @media (width < 30rem) {
-    .footer-social {
-      display: grid;
-      grid-template-columns: repeat(2, max-content);
-      column-gap: 2.5rem;
-    }
-  }
-
-  .footer-social a,
-  .footer-place a {
-    color: var(--ink);
+  .site-footer a {
+    color: var(--muted);
     text-decoration: none;
-    transition:
-      opacity 160ms ease,
-      color 160ms ease;
+    transition: color 160ms ease;
   }
 
-  /* Hovering one link quiets its neighbours. */
-  @media (hover: hover) {
-    .footer-social:has(a:hover) a:not(:hover) {
-      opacity: 0.4;
+  @media (hover: hover) and (pointer: fine) {
+    .site-footer a:hover {
+      color: var(--ink);
     }
   }
 
-  .footer-social a:focus-visible,
-  .footer-place a:focus-visible {
+  .site-footer a:active {
+    color: var(--ink);
+  }
+
+  .site-footer a:focus-visible {
     border-radius: 0.25rem;
   }
 
-  /* On touch screens every footer link is at least 44px tall, Apple's minimum touch target; the
-     rows close up the gaps they had between them, so the footer keeps its rhythm. */
+  /* On touch screens every link is at least 44px tall, Apple's minimum touch target. */
   @media (pointer: coarse) {
-    .footer-social a,
-    .footer-place a {
+    .site-footer {
+      row-gap: 0;
+    }
+
+    .site-footer a {
       display: inline-flex;
       align-items: center;
       min-height: 2.75rem;
-    }
-
-    .footer-social {
-      row-gap: 0;
-    }
-  }
-
-  .footer-place {
-    display: grid;
-    justify-items: end;
-    text-align: right;
-  }
-
-  @media (width < 48rem) {
-    .footer-place {
-      justify-items: start;
-      text-align: left;
-    }
-  }
-
-  .footer-legal {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.5rem 1.5rem;
-    font-size: 0.9375rem;
-    line-height: 1.5rem;
-    color: var(--muted);
-  }
-
-  @media (width < 48rem) {
-    .footer-legal {
-      font-size: 0.875rem;
     }
   }
 }
@@ -1591,7 +1519,7 @@
       transform 160ms var(--ease-out);
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .header-book__pill:hover {
       background: var(--ink-hover);
       text-decoration: none;
@@ -1792,7 +1720,7 @@
     color: var(--ink);
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .copy-email:has(.copy-email__address:hover) {
       background: var(--ghost-hover);
     }
@@ -2359,7 +2287,7 @@
     white-space: nowrap;
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .about-work:has(.about-work__row:hover) .about-work__row:not(:hover) {
       opacity: 0.45;
     }
@@ -2400,5 +2328,83 @@
 
   .about__contact {
     color: var(--fg);
+  }
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Breadcrumb (components/breadcrumb.tsx): where a page has one, the floating header steps aside */
+/* ------------------------------------------------------------------------------------------ */
+
+/* Outside the layers on purpose: it has to win over the page utilities' room for the header. */
+body:has(.crumb) > header {
+  display: none;
+}
+
+.page-top:has(.crumb),
+.page-column:has(> .crumb) {
+  padding-top: 4.5rem;
+}
+
+@media (width < 48rem) {
+  .page-top:has(.crumb),
+  .page-column:has(> .crumb) {
+    padding-top: calc(2.5rem + env(safe-area-inset-top, 0px));
+  }
+}
+
+.crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  margin-bottom: 4rem;
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+}
+
+@media (width < 48rem) {
+  .crumb {
+    margin-bottom: 3rem;
+  }
+}
+
+.crumb__home {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.crumb__link {
+  text-decoration: none;
+}
+
+.crumb__avatar {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.crumb__slash,
+.crumb__step {
+  color: var(--muted);
+}
+
+a.crumb__step {
+  transition: color 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .crumb__home:hover {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent);
+    text-underline-offset: 0.2em;
+  }
+
+  a.crumb__step:hover {
+    color: var(--ink);
   }
 }

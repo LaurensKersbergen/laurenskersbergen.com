@@ -1,12 +1,5 @@
+import type { Day } from "@/lib/github";
 import type { Fields, Night, Workout } from "./parse";
-
-/** A day on the training heatmap: its workouts, and how hard it was, 0 (rest) to 4 (all out). */
-export interface Day {
-  /** YYYY-MM-DD. */
-  date: string;
-  count: number;
-  level: number;
-}
 
 /*
  * Turns the saved fields into what the health page draws, and works out its three scores. Apple

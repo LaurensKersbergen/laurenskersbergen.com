@@ -11,6 +11,7 @@ import { HeaderBookCall, SiteName } from "@/components/site-name";
 import { UISounds } from "@/components/ui-sounds";
 import { siteDescription, siteName, siteTitle, siteUrl } from "@/lib/site";
 import "./globals.css";
+import "@/components/tiles.css";
 
 /* The site-wide defaults; each page adds its own title, description and canonical URL through
    pageMetadata (lib/seo.ts). Relative URLs in any page's metadata resolve against siteUrl. */
@@ -65,7 +66,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionFlag }} />
       </head>
-      <body className="min-h-screen">
+      <body className="min-h-svh">
         {/* The first stop for a keyboard: straight past the header to the page's own content. */}
         <a href="#main" className="skip-link">
           skip to content

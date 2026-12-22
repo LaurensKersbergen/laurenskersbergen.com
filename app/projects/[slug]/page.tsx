@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
+import { SubscribeCard } from "@/components/subscribe";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from "@kit/ui";
 import { ProjectTags } from "@/components/project-tags";
@@ -11,6 +12,7 @@ import { ground } from "@/lib/ground";
 import { getNeighbours, getProject, getProjects, type ProjectMeta } from "@/lib/projects";
 import { JsonLd } from "@/components/json-ld";
 import { pageMetadata, projectGraph } from "@/lib/seo";
+import { Breadcrumb } from "@/components/breadcrumb";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -49,6 +51,9 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <article className="page-top">
       <JsonLd data={projectGraph(meta)} />
+      <div className="shell">
+        <Breadcrumb trail={[{ label: "Projects", href: "/projects" }, { label: meta.title }]} />
+      </div>
       <header className="shell">
         <div className="project-header">
           <div className="project-lead" data-reveal>
@@ -70,6 +75,8 @@ export default async function ProjectPage({ params }: Props) {
       <div className="shell media-stack" style={groundStyle(meta)}>
         <MDXRemote source={content} components={projectMdxComponents} />
       </div>
+
+      <SubscribeCard />
 
       {previous && next ? (
         <nav aria-label="More projects" className="shell">

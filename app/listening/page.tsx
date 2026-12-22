@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { getRecentlyPlayed, RecentlyPlayedItem } from "@/lib/spotify";
+import { Breadcrumb } from "@/components/breadcrumb";
 
 export const metadata: Metadata = pageMetadata({
   title: "Listening",
@@ -85,6 +86,7 @@ export default async function ListeningPage() {
 
   return (
     <div className="page-column ends-on-text enter">
+      <Breadcrumb trail={[{ label: "Listening" }]} />
       <h1 className="display-xl mb-[42px] max-[62rem]:mb-[45px] max-md:mb-6">Listening</h1>
 
       <p className="mb-7 text-(--muted)">Recently played on Spotify.</p>

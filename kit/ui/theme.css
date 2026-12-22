@@ -425,9 +425,13 @@
     text-align: left;
     border-radius: var(--ui-radius-small);
   }
-  .ui-island-link:hover,
   .ui-island-link:focus-visible {
     color: var(--ui-island-text-hover);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ui-island-link:hover {
+      color: var(--ui-island-text-hover);
+    }
   }
   .ui-island-link[aria-current="page"] {
     color: var(--ui-island-text-current);
@@ -543,7 +547,7 @@
       background 132ms ease,
       box-shadow 216ms ease;
   }
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .ui-island-pill:hover {
       background-color: var(--ui-island-open);
       box-shadow: var(--ui-shadow-island-open);

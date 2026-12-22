@@ -1,6 +1,7 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
-// The floating island menu: a disclosure in the top-right corner of every page. Only a press on its
+// The floating island menu: a disclosure in the top-right corner of the homepage (the other pages
+// swap the header for a breadcrumb). Only a press on its
 // toggle (the panel's first row) opens it; the toggle reads "menu" collapsed and "close" open.
 const island = (page: Page) => page.getByRole("navigation", { name: "Site" });
 const toggle = (page: Page) => island(page).getByRole("button");
@@ -29,24 +30,29 @@ async function expectClosed(page: Page) {
   await expect(toggle(page)).toHaveAccessibleName("menu");
 }
 
-test("the toggle reads Menu on every page, and the current section's link is marked as current", async ({ page }) => {
+test("on the homepage the toggle reads Menu and home is marked as current", async ({ page }) => {
   await open(page, "/");
   await expectClosed(page);
   await expect(currentLink(page)).toHaveText("home");
-
-  await open(page, "/projects/hori");
-  await expectClosed(page);
-  await expect(currentLink(page)).toHaveText("projects");
-
-  await open(page, "/about");
-  await expectClosed(page);
-  await expect(currentLink(page)).toHaveText("about");
-
-  // The listening page is still there, but it's not in the menu, so no link is current on it.
-  await open(page, "/listening");
-  await expectClosed(page);
-  await expect(currentLink(page)).toHaveCount(0);
 });
+
+// Every other page swaps the header for a breadcrumb: the portrait and name link home, then the trail.
+const crumb = (page: Page) => page.getByRole("navigation", { name: "Breadcrumb" });
+
+for (const [path, trail] of [
+  ["/about", "About"],
+  ["/projects", "Projects"],
+  ["/projects/hori", "Hori"],
+  ["/listening", "Listening"],
+] as const) {
+  test(`${path} shows a breadcrumb instead of the header`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.getByRole("banner")).toBeHidden();
+    await expect(crumb(page)).toBeVisible();
+    await expect(crumb(page).getByRole("link", { name: "laurens kersbergen" })).toHaveAttribute("href", "/");
+    await expect(crumb(page).locator('[aria-current="page"]')).toHaveText(trail);
+  });
+}
 
 test("pressing the toggle opens it, showing every link, and pressing it again closes it", async ({ page }, testInfo) => {
   await open(page, "/");
@@ -75,18 +81,16 @@ test("following a link closes it and the new page's link becomes current", async
   if (testInfo.project.name === "iphone") await menuLink(page, "projects").tap();
   else await menuLink(page, "projects").click();
   await expect(page).toHaveURL(/\/projects$/);
-  await expectClosed(page);
-  await expect(currentLink(page)).toHaveText("projects");
+  await expect(crumb(page).locator('[aria-current="page"]')).toHaveText("Projects");
 });
 
 test("a route change closes it and resets the toggle to Menu", async ({ page }, testInfo) => {
   await open(page, "/");
   await press(page, testInfo);
+  await expectOpen(page);
   await menuLink(page, "about").click();
   await expect(page).toHaveURL(/\/about$/);
 
-  await press(page, testInfo);
-  await expectOpen(page);
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
   await expectClosed(page);
@@ -188,7 +192,7 @@ test("with reduced motion, opening still expands it and shows the links", async 
 
 test("on phones, scrolling down past 80px hides it and scrolling back up shows it; on desktop it stays", async ({ page }, testInfo) => {
   if (testInfo.project.name === "desktop") await page.setViewportSize({ width: 1280, height: 480 });
-  await open(page, "/about");
+  await open(page, "/");
   const scrollTo = (y: number) => page.evaluate((top) => window.scrollTo(0, top), y);
 
   await scrollTo(40);
@@ -207,13 +211,13 @@ test("on phones, scrolling down past 80px hides it and scrolling back up shows i
   await expect(island(page)).toHaveCSS("pointer-events", "auto");
 });
 
-test("the collapsed toggle never covers a page title", async ({ page }) => {
-  for (const path of ["/", "/projects", "/projects/hori", "/about"]) {
-    await open(page, path);
+test("the collapsed toggle never covers the page title", async ({ page }) => {
+  {
+    await open(page, "/");
     const title = (await page.locator("main h1").first().boundingBox())!;
     const bar = (await island(page).boundingBox())!;
     const overlaps = title.x < bar.x + bar.width && bar.x < title.x + title.width && title.y < bar.y + bar.height && bar.y < title.y + title.height;
-    expect(overlaps, `${path}: the title overlaps the menu`).toBe(false);
+    expect(overlaps, "the title overlaps the menu").toBe(false);
   }
 });
 
@@ -246,11 +250,11 @@ test("it sits at the top, ending on the page's right content edge, and opens dow
 test.describe("the name", () => {
   const name = (page: Page) => page.getByRole("banner").getByRole("link", { name: "laurens kersbergen", exact: true });
 
-  test("links home from every page, marked current on the homepage", async ({ page }, testInfo) => {
-    await open(page, "/about");
-    await expect(name(page)).not.toHaveAttribute("aria-current");
-    if (testInfo.project.name === "iphone") await name(page).tap();
-    else await name(page).click();
+  test("is marked current on the homepage, and the breadcrumb's name leads back to it", async ({ page }, testInfo) => {
+    await page.goto("/about");
+    const home = crumb(page).getByRole("link", { name: "laurens kersbergen" });
+    if (testInfo.project.name === "iphone") await home.tap();
+    else await home.click();
     await expect(page).toHaveURL(/\/$/);
     await expect(name(page)).toHaveAttribute("aria-current", "page");
   });
@@ -273,13 +277,13 @@ test.describe("the name", () => {
     await expect(name(page)).toHaveCSS("border-radius", await island(page).evaluate((nav) => getComputedStyle(nav).borderRadius));
   });
 
-  test("never covers a page title", async ({ page }) => {
-    for (const path of ["/", "/projects", "/projects/hori", "/about"]) {
-      await page.goto(path);
+  test("never covers the page title", async ({ page }) => {
+    {
+      await page.goto("/");
       const title = (await page.locator("main h1").first().boundingBox())!;
       const pill = (await name(page).boundingBox())!;
       const overlaps = title.x < pill.x + pill.width && pill.x < title.x + title.width && title.y < pill.y + pill.height && pill.y < title.y + title.height;
-      expect(overlaps, `${path}: the title overlaps the name`).toBe(false);
+      expect(overlaps, "the title overlaps the name").toBe(false);
     }
   });
 });

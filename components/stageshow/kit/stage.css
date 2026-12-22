@@ -15,6 +15,50 @@
     margin-inline: auto;
   }
 
+  /* Before its box is measured (the server's markup, until the page's scripts run), the box
+     takes its height from the design's ratio and the stage its scale from the box's width, so
+     nothing under it moves when the measured size lands. The ratio is the compact design's
+     under its breakpoint (--ss-c is 1 there, 0 above it; tan(atan2()) is how CSS divides two
+     lengths). A host's data-ss-fill lifts the design-size cap and data-ss-wide keeps the wide
+     design, as they do once measured. */
+  .ss-fit[data-unfitted] {
+    container-type: inline-size;
+  }
+
+  [data-ss-fill] .ss-fit[data-unfitted] {
+    max-width: none !important;
+  }
+
+  [data-ss-wide] .ss-fit[data-unfitted] {
+    --ss-below: 0px !important;
+  }
+
+  .ss-fit[data-unfitted]::before {
+    content: '';
+    display: block;
+    padding-top: calc(var(--ss-ratio) * 100%);
+  }
+
+  .ss-fit[data-unfitted] > .ss-stage {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  @supports (transform: scale(tan(atan2(1px, 1px)))) {
+    .ss-fit[data-unfitted]::before {
+      --ss-c: tan(atan2(clamp(0px, (var(--ss-below, 0px) - 100cqw) * 9999, 1px), 1px));
+      padding-top: 0;
+      height: calc(
+        (1 - var(--ss-c)) * min(100cqw, 2 * var(--ss-w)) * var(--ss-ratio) + var(--ss-c) * 100cqw * var(--ss-ratio-compact, 0)
+      );
+    }
+
+    .ss-fit[data-unfitted] > .ss-stage {
+      transform: scale(min(2, tan(atan2(100cqw, var(--ss-w))))) !important;
+    }
+  }
+
   /* The stage's description for screen readers (StageLabelContext): an empty picture over the
      scene, which is itself inert and hidden from assistive tech. */
   .ss-label {

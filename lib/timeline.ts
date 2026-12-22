@@ -6,7 +6,9 @@ import type { VividHue } from "@/kit/ui/vivid";
  * going. `href` links a row to its project. The jobs and their months follow Laurens's resume:
  * Vinla 2011 to January 2018, KPN January 2018 to January 2021, Growth Tribe January 2021 to March
  * 2022, Miro since March 2022. Side projects are not on the resume and have no exact start. Any
- * `from` before the first year draws the bar fading in from the left edge.
+ * `from` before the first year draws the bar fading in from the left edge. A `role` says what he did
+ * there, verb first: "-ing" for what is still going, the past tense for what is done, the same
+ * pattern as the project cards' lines (content/projects/*.mdx).
  */
 export interface TimelineEntry {
   name: string;
@@ -20,11 +22,11 @@ export interface TimelineEntry {
 }
 
 export const timeline: TimelineEntry[] = [
-  { name: "Side projects", role: "Products I build on my own, lately Hori", label: "Since before 2018", from: 2015, to: null, color: "orange", href: "/projects/hori" },
-  { name: "Miro", role: "Growth, then core product and AI", label: "Since 2022", from: 2022 + 2 / 12, to: null, color: "yellow", href: "/projects/miro" },
+  { name: "Side projects", role: "Building products on my own, lately Hori", label: "Since before 2018", from: 2015, to: null, color: "orange", href: "/projects/hori" },
+  { name: "Miro", role: "Started in growth, now shipping core product and AI", label: "Since 2022", from: 2022 + 2 / 12, to: null, color: "yellow", href: "/projects/miro" },
   { name: "Growth Tribe", role: "Launched its first learning platform for Growth and AI", label: "2021 to 2022", from: 2021, to: 2022 + 2 / 12, color: "purple", href: "/projects/growth-tribe" },
-  { name: "KPN", role: "Founding member of the growth team", label: "2018 to 2021", from: 2018, to: 2021, color: "green", href: "/projects/kpn" },
-  { name: "Vinla", role: "My own web agency", label: "2011 to 2018", from: 2011, to: 2018, color: "blue" },
+  { name: "KPN", role: "Grew KPN.com as a founding member of the growth team", label: "2018 to 2021", from: 2018, to: 2021, color: "green", href: "/projects/kpn" },
+  { name: "Vinla", role: "Founded and ran my own web agency", label: "2011 to 2018", from: 2011, to: 2018, color: "blue" },
 ];
 
 /** How many years the timeline spans, this one included. */
