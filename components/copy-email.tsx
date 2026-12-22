@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Kbd } from "@/components/kbd";
+import { track } from "@/lib/analytics";
 import { email } from "@/lib/site";
 
 /**
@@ -22,6 +23,7 @@ export function CopyEmail() {
     } catch {
       return;
     }
+    track("email_copied");
     setCopied(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setCopied(false), 2000);
