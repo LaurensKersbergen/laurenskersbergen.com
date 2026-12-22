@@ -1,0 +1,188 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { POST as ingest } from "@/app/api/health/route";
+import { GET as callback } from "@/app/api/health/google/callback/route";
+import { GET as page, POST as start } from "@/app/api/health/google/route";
+import { GET as toLog, POST as logged } from "@/app/api/health/hrv/route";
+import { makeState, validState } from "./auth";
+import { parseDailyHrv, unlogged } from "./google";
+import { buildHealth, recoveryScore } from "./model";
+
+vi.mock("next/cache", () => ({ revalidateTag: vi.fn() }));
+
+const point = (day: number, ms: number) => ({
+  dailyHeartRateVariability: { date: { year: 2026, month: 12, day }, averageHeartRateVariabilityMilliseconds: ms, nonRemHeartRateBeatsPerMinute: "52" },
+});
+
+/* The database and Google, both in memory: enough of each to follow one reading the whole way. */
+let hash: Record<string, string>;
+let keys: Record<string, string>;
+let google: { points: unknown[]; tokenError?: string; asked: string[] };
+
+function redis([name, key, ...rest]: string[]) {
+  if (name === "HSET") for (let i = 0; i < rest.length; i += 2) hash[rest[i]] = rest[i + 1];
+  if (name === "HKEYS") return Object.keys(hash);
+  if (name === "HDEL") for (const field of rest) delete hash[field];
+  if (name === "GET") return keys[key] ?? null;
+  if (name === "SET") {
+    if (rest.includes("NX") && keys[key]) return null;
+    keys[key] = rest[0];
+    return "OK";
+  }
+  return 0;
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: new Date("2026-12-22T09:00:00Z") });
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  hash = {};
+  keys = {};
+  google = { points: [point(21, 41.26), point(20, 38)], asked: [] };
+  vi.stubEnv("HEALTH_INGEST_TOKEN", "test-token");
+  vi.stubEnv("GOOGLE_HEALTH_CLIENT_ID", "test-client");
+  vi.stubEnv("GOOGLE_HEALTH_CLIENT_SECRET", "test-secret");
+  vi.stubEnv("KV_REST_API_URL", "https://redis.test");
+  vi.stubEnv("KV_REST_API_TOKEN", "redis-token");
+  vi.stubGlobal("fetch", async (input: string, init: RequestInit = {}) => {
+    const url = String(input);
+    if (url === "https://redis.test") return Response.json({ result: redis((JSON.parse(String(init.body)) as unknown[]).map(String)) });
+    if (url.startsWith("https://redis.test/hgetall")) return Response.json({ result: Object.entries(hash).flat() });
+    google.asked.push(url);
+    if (url === "https://oauth2.googleapis.com/token") {
+      if (google.tokenError) return Response.json({ error: google.tokenError }, { status: 400 });
+      const first = String(init.body).includes("authorization_code");
+      return Response.json({ access_token: "access", ...(first ? { refresh_token: "refresh" } : {}) });
+    }
+    return Response.json({ dataPoints: google.points });
+  });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+const site = "https://www.laurenskersbergen.com/api/health";
+const withToken = { Authorization: "Bearer test-token" };
+const post = (path: string, body: unknown, headers: HeadersInit = withToken) => new Request(site + path, { method: "POST", headers, body: JSON.stringify(body) });
+const form = (token: string) => new Request(`${site}/google`, { method: "POST", body: new URLSearchParams({ token }) });
+
+describe("connecting Google Health", () => {
+  it("only goes to Google for someone with the token", async () => {
+    expect((await start(form("wrong"))).status).toBe(401);
+    const response = await start(form("test-token"));
+    expect(response.status).toBe(303);
+    const to = new URL(response.headers.get("location")!);
+    expect(to.origin).toBe("https://accounts.google.com");
+    expect(to.searchParams.get("access_type")).toBe("offline");
+    expect(to.searchParams.get("redirect_uri")).toBe(`${site}/google/callback`);
+    expect(to.toString()).not.toContain("test-token");
+  });
+
+  it("keeps the access and reads the past, but not for a visit that began elsewhere", async () => {
+    expect((await callback(new Request(`${site}/google/callback?code=abc&state=made.up.state`))).status).toBe(400);
+    expect(keys["health:google"]).toBeUndefined();
+
+    const state = makeState("test-token");
+    const response = await callback(new Request(`${site}/google/callback?code=abc&state=${state}`));
+    expect(await response.text()).toContain("Read 2 days");
+    expect(keys["health:google"]).toBe("refresh");
+    expect(hash["2026-12-21|hrv-rmssd"]).toBe("41.3");
+    expect(google.asked.at(-1)).toContain("google-wearables");
+  });
+
+  it("lets a state live ten minutes, and only with its own signature", () => {
+    const state = makeState("test-token", 0);
+    expect(validState(state, "test-token", 9 * 60000)).toBe(true);
+    expect(validState(state, "test-token", 11 * 60000)).toBe(false);
+    expect(validState(state, "other", 0)).toBe(false);
+    expect(validState(state.replace(/^\d+/, "99999999999999"), "test-token", 0)).toBe(false);
+    expect(validState(null, "test-token")).toBe(false);
+  });
+
+  it("says so when it isn't set up", async () => {
+    vi.stubEnv("GOOGLE_HEALTH_CLIENT_SECRET", "");
+    expect(page().status).toBe(503);
+    expect((await toLog(new Request(`${site}/hrv`, { headers: withToken }))).status).toBe(503);
+  });
+});
+
+describe("HRV on its way to Apple Health", () => {
+  const read = async () => (await toLog(new Request(`${site}/hrv`, { headers: withToken }))).json();
+
+  it("needs the token, and a connection", async () => {
+    expect((await toLog(new Request(`${site}/hrv`))).status).toBe(401);
+    expect((await toLog(new Request(`${site}/hrv`, { headers: withToken }))).status).toBe(409);
+  });
+
+  it("gives each reading until the phone says it's written", async () => {
+    keys["health:google"] = "refresh";
+    const first = { readings: [{ date: "2026-12-20 06:00", ms: 38 }, { date: "2026-12-21 06:00", ms: 41 }], through: "2026-12-21" };
+    expect(await read()).toEqual(first);
+    expect(await read()).toEqual(first);
+    expect(await (await logged(post("/hrv", { through: "2026-12-21" }))).json()).toEqual({ logged: "2026-12-21" });
+    expect(await read()).toEqual({ readings: [], through: "" });
+    expect((await logged(post("/hrv", { through: "" }))).status).toBe(200);
+    google.points.unshift(point(22, 45));
+    expect(await read()).toEqual({ readings: [{ date: "2026-12-22 06:00", ms: 45 }], through: "2026-12-22" });
+    expect((await logged(post("/hrv", { through: "soon" }))).status).toBe(400);
+  });
+
+  it("leaves out days Apple Health has, and days long past", () => {
+    const fields = { "2026-12-21|hrv-rmssd": "41", "2026-12-20|hrv-rmssd": "38", "2026-12-20|hrv": "60", "2026-10-01|hrv-rmssd": "39" };
+    expect(unlogged(fields, null, "2026-12-22")).toEqual([{ date: "2026-12-21 06:00", ms: 41 }]);
+  });
+
+  it("says how to fix access that ended", async () => {
+    keys["health:google"] = "refresh";
+    google.tokenError = "invalid_grant";
+    const response = await toLog(new Request(`${site}/hrv`, { headers: withToken }));
+    expect(response.status).toBe(502);
+    expect((await response.json()).error).toContain("connect again");
+  });
+});
+
+describe("the phone's posts", () => {
+  const body = { data: { metrics: [{ name: "resting_heart_rate", data: [{ qty: 51, date: "2026-12-22 00:00:00 +0100" }] }] } };
+
+  it("bring Google's reading along, once per batch", async () => {
+    keys["health:google"] = "refresh";
+    await ingest(post("", body));
+    await ingest(post("", body));
+    expect(hash).toMatchObject({ "2026-12-22|rhr": "51", "2026-12-21|hrv-rmssd": "41.3" });
+    expect(google.asked).toHaveLength(2);
+  });
+
+  it("are saved all the same when Google is down", async () => {
+    keys["health:google"] = "refresh";
+    google.tokenError = "server_error";
+    expect((await ingest(post("", body))).status).toBe(200);
+    expect(hash["2026-12-22|rhr"]).toBe("51");
+  });
+});
+
+describe("Google's HRV beside Apple's", () => {
+  const days = (from: number, count: number, kind: string, ms: (i: number) => number) =>
+    Object.fromEntries(Array.from({ length: count }, (_, i) => [`2026-12-${String(from + i).padStart(2, "0")}|${kind}`, String(ms(i))]));
+
+  it("skips what it can't read", () => {
+    expect(parseDailyHrv(null)).toEqual({});
+    expect(parseDailyHrv({ dataPoints: [{}, { dailyHeartRateVariability: { date: { year: 2026 }, averageHeartRateVariabilityMilliseconds: 40 } }, point(3, 0)] })).toEqual({});
+  });
+
+  it("is scored only against itself, and wins on a day with both", () => {
+    /* Apple's run near 70, Google's near 40: compared with each other, today would score 0. */
+    const fields = { ...days(1, 10, "hrv", (i) => 68 + (i % 2) * 4), ...days(11, 6, "hrv-rmssd", (i) => 39 + (i % 2) * 2), "2026-12-16|hrv": "40" };
+    const health = buildHealth(fields)!;
+    const recovery = health.today.find((ring) => ring.name === "Recovery")!.value!;
+    expect(recovery).toBeGreaterThan(50);
+    expect(recovery).toBeLessThan(90);
+    expect(recoveryScore([...Array(8)].map((_, i) => ({ date: `2026-12-0${i + 1}`, ...(i < 7 ? { hrv: 70 } : { rmssd: 40 }), workouts: [] })), 7)).toBeUndefined();
+  });
+
+  it("never shares a line with it on the chart", () => {
+    const health = buildHealth({ ...days(1, 14, "hrv", () => 70), ...days(15, 7, "hrv-rmssd", () => 40) })!;
+    expect(new Set(health.hrv.map((week) => week.value))).toEqual(new Set([70]));
+  });
+});

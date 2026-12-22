@@ -1435,6 +1435,31 @@
       font-size: 0.875rem;
     }
   }
+
+  /* The privacy link is as quiet as the line it ends. */
+  .footer-legal a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 160ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .footer-legal a:hover {
+      color: var(--ink);
+    }
+  }
+
+  @media (pointer: coarse) {
+    .footer-legal {
+      align-items: center;
+    }
+
+    .footer-legal a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+    }
+  }
 }
 
 /* ------------------------------------------------------------------------------------------ */
@@ -2400,5 +2425,66 @@
 
   .about__contact {
     color: var(--fg);
+  }
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Topics: a page of reading text (Privacy)                                                     */
+/* ------------------------------------------------------------------------------------------ */
+
+/* Under the project header, in its two columns: each topic's name on the left, its words on the
+   right in the intro's width, a hairline above each as the About page's rows have. Below 992px the
+   name sits over its words. */
+@layer components {
+  .topic {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem 3.5rem;
+    padding-block: 2.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .topic:last-child {
+    padding-bottom: 0;
+  }
+
+  .topic .prose {
+    flex: none;
+    width: 40.375rem;
+    max-width: 100%;
+  }
+
+  .topic .prose p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* The project header's own split between 992 and 1280px. */
+  @media (62rem <= width < 80rem) {
+    .topic {
+      column-gap: 4rem;
+    }
+
+    .topic > h2 {
+      flex: none;
+      width: 20rem;
+    }
+
+    .topic .prose {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  @media (width < 62rem) {
+    .topic {
+      flex-direction: column;
+    }
+  }
+
+  @media (width < 48rem) {
+    .topic {
+      gap: 0.75rem;
+      padding-block: 2rem;
+    }
   }
 }
