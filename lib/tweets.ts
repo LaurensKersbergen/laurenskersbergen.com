@@ -85,11 +85,19 @@ const latest = unstable_cache(
   { revalidate: 3 * 3600 },
 );
 
-/** His latest posts, without replies and reposts. Null when there is no key or X never answered. */
+/** The posts of the past year: an older one says little about what he does now. */
+export function recent(tweets: Tweet[], now = new Date()): Tweet[] {
+  const since = new Date(now);
+  since.setUTCFullYear(since.getUTCFullYear() - 1);
+  return tweets.filter((tweet) => tweet.date >= since.toISOString().slice(0, 10));
+}
+
+/** His posts of the past year, 25 at most, without replies and reposts. Null when there is no key
+    or X never answered; empty when he hasn't posted, and then the homepage leaves the tile out. */
 export async function getTweets(): Promise<Tweet[] | null> {
   if (!process.env.X_BEARER_TOKEN) return null;
   try {
-    return await latest(await userId());
+    return recent(await latest(await userId()));
   } catch (error) {
     console.error("Posts from X could not be read:", error);
     return null;
