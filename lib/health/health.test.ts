@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assemble, bounds, buildHealth, recoveryScore, sleepScore, strainScore, trimp } from "./model";
+import { assemble, bounds, buildHealth, recoveryScore, sleepScore, sportName, strainScore, trimp } from "./model";
 import { clock, parseExport } from "./parse";
 
 /* Shaped like Health Auto Export's JSON (version 2), trimmed to the fields the page reads. */
@@ -122,7 +122,9 @@ describe("buildHealth", () => {
   it("draws the page's shapes from saved fields", () => {
     const health = buildHealth(parseExport(payload).fields)!;
     expect(health.asOf).toBe("2026-12-21");
-    expect(health.today.map((ring) => ring.name)).toEqual(["Strain", "Sleep"]);
+    expect(health.today.map((ring) => ring.name)).toEqual(["Strain", "Recovery", "Sleep"]);
+    /* Two days of HRV is too little for a recovery score, so its ring is there without one. */
+    expect(health.today[1].value).toBeUndefined();
     expect(health.stages.map((stage) => stage.name)).toEqual(["Deep", "REM", "Light", "Awake"]);
     expect(health.nights).toEqual([{ date: "2026-12-21", asleep: 5.33, awake: 13.17 }]);
     expect(health.training).toHaveLength(364);
@@ -131,6 +133,11 @@ describe("buildHealth", () => {
     expect(health.activities.map((activity) => activity.sport)).toEqual(["Strength training", "Running"]);
     expect(health.activities[1].detail).toBe("42m · 8.1 km · 148 bpm");
     expect(health.sports.find((sport) => sport.name === "Running")).toMatchObject({ sessions: 1, distance: "8 km" });
+  });
+
+  it("names a workout in English, also when the phone sends it in Dutch", () => {
+    expect(["Buiten Rennen", "Outdoor Run", "Binnen Wandelen", "Fietsen", "High Intensity Intervaltraining"].map(sportName)).toEqual(["Running", "Running", "Walking", "Cycling", "HIIT"]);
+    expect(sportName("Yoga")).toBe("Yoga");
   });
 
   it("skips a damaged field instead of failing", () => {
