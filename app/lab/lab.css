@@ -445,7 +445,9 @@ a.lab__row:active {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.tweets--lead > li:first-child {
+/* With only two posts, the second takes the whole row as well. */
+.tweets--lead > li:first-child,
+.tweets--lead > li:nth-child(2):last-child {
   grid-column: 1 / -1;
 }
 
@@ -474,8 +476,19 @@ a.lab__row:active {
   line-height: 1.5rem;
   color: var(--ink);
   text-wrap: pretty;
+  /* A post's own line breaks. */
+  white-space: pre-line;
   /* A link or a very long word breaks rather than pushing the block wider than its column. */
   overflow-wrap: anywhere;
+}
+
+/* On the homepage a long post stops after eight lines; the whole of it is on the tweets page. */
+.tweets--lead .tweet__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 8;
+  overflow: hidden;
+  align-self: start;
 }
 
 .tweets--lead > li:first-child .tweet__text {

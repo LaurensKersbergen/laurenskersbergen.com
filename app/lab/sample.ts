@@ -2,8 +2,9 @@ import type { Day } from "@/lib/github";
 
 /*
  * Made-up numbers and posts for the /lab sketches, so the pages can be judged as layouts before
- * anything real is connected. Nothing here is true: the health figures will come from Olna (Fitbit
- * and Apple Health) and the posts from X. The same seed gives the same numbers on every build.
+ * anything real is connected. Nothing here is true: the real figures come from lib/health and the
+ * real posts from lib/tweets.ts, and the live site never falls back on these. The same seed gives
+ * the same numbers on every build.
  */
 
 /** A small seeded random-number source (mulberry32): the same sequence every time. */

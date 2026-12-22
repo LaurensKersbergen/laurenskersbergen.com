@@ -13,6 +13,7 @@ import { ApproachCards } from "./approach-cards";
 import { Rows } from "./rows";
 import { HealthTile } from "./health-tile";
 import { TweetsTile } from "./tweets";
+import { getTweets } from "./tweets-data";
 import "./lab.css";
 
 /* A sketch, not a page of the site: kept out of search and out of the sitemap and the menu. */
@@ -27,7 +28,8 @@ export const metadata: Metadata = pageMetadata({ title: "Lab", path: "/lab", ind
  * would only say the same again (lab.css hides them here). Every word and card
  * comes from what the homepage already uses (lib/timeline.ts, lib/approach.ts, the projects).
  */
-export default function LabPage() {
+export default async function LabPage() {
+  const tweets = await getTweets();
   const projects = getProjects();
   const cards = projects.map(toCard);
   const hue = (name: string) => timeline.find((entry) => entry.name === name)?.color;
@@ -95,7 +97,7 @@ export default function LabPage() {
           </section>
         ))}
 
-        <TweetsTile />
+        <TweetsTile items={tweets} />
 
         <HealthTile />
 

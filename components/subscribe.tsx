@@ -1,28 +1,34 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useState, type FormEvent } from "react";
+import { useActionState, useId } from "react";
+import { email as contact } from "@/lib/site";
+import { subscribeAction } from "./subscribe-action";
 
-/*
- * TODO(Laurens): not connected to a newsletter yet. Until it is, the form keeps the address to
- * itself and says so, rather than pretending someone was subscribed.
+/** The line under the field once an address is sent. "sent" is true of an address that was already
+    on the list as well, which gets no second email. */
+const answers = {
+  sent: "Check your inbox: new addresses get a link to confirm.",
+  invalid: "That address doesn't look right. Check it and try again.",
+  closed: "The newsletter isn't open yet. Nothing was sent.",
+  failed: `That didn't work. Try later, or write to ${contact}.`,
+};
+
+/**
+ * The address field and its button. It is a form the server answers (subscribe-action.ts), so it
+ * also works before the page's JavaScript has loaded.
  */
 function SubscribeField({ className, note }: { className?: string; note?: string }) {
   const id = useId();
-  const [sent, setSent] = useState(false);
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSent(true);
-  }
+  const [{ result, email }, action, pending] = useActionState(subscribeAction, { email: "" });
 
   return (
-    <form onSubmit={submit} className={className}>
+    <form action={action} className={className}>
       <div className="subscribe-field">
         <label htmlFor={id} className="sr-only">
           Your email address
         </label>
-        <input id={id} type="email" name="email" required autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="send" placeholder="you@example.com" className="subscribe-field__input" />
+        <input id={id} type="email" name="email" defaultValue={email} required autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="send" placeholder="you@example.com" className="subscribe-field__input" />
         <button type="submit" className="subscribe-field__button">
           Subscribe
         </button>
@@ -30,7 +36,7 @@ function SubscribeField({ className, note }: { className?: string; note?: string
       {/* One line under the field: the small print, which the answer replaces once sent, so
           the line is always there and nothing below it moves. */}
       <p className="subscribe-note" role="status">
-        {sent ? "The newsletter isn't open yet. Nothing was sent." : note}
+        {pending ? "Sending…" : result ? answers[result] : note}
       </p>
     </form>
   );

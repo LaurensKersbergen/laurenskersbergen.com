@@ -1,6 +1,6 @@
 import type { Card } from "@/lib/projects";
 import type { Row } from "../rows";
-import type { Tweet } from "../tweets";
+import type { Tweet } from "@/lib/tweets";
 
 /*
  * Worst-case data for the lab's components (/lab/break/worst): every value is one a real project,

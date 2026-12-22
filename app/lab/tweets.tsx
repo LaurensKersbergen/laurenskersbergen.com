@@ -1,13 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRightIcon, ArrowUpRightIcon, HeartIcon } from "@kit/ui";
-import { socials } from "@/lib/site";
-import { tweets } from "./sample";
+import { xProfile, type Tweet } from "@/lib/tweets";
 
-export const xProfile = socials.find((social) => social.href.includes("x.com"))!;
 const when = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-
-export type Tweet = (typeof tweets)[number];
 
 /**
  * One post as a thing of its own: a soft block with its words in full (text on the page, for
@@ -18,7 +14,7 @@ export type Tweet = (typeof tweets)[number];
 export function TweetItem({ tweet }: { tweet: Tweet }) {
   return (
     <li>
-      <a href={xProfile.href} target="_blank" rel="noopener noreferrer" className="tweet">
+      <a href={tweet.url ?? xProfile.href} target="_blank" rel="noopener noreferrer" className="tweet">
         <p className="tweet__text">{tweet.text}</p>
         <span className="tweet__meta">
           <Image src="/images/laurens-portrait.webp" alt="" width={1254} height={1254} sizes="20px" className="tweet__face" />
@@ -44,7 +40,7 @@ export function TweetItem({ tweet }: { tweet: Tweet }) {
  * The three newest posts: the latest across the column in larger words, the two before it side by
  * side under it. The heading's link goes to all of them on the site.
  */
-export function TweetsTile({ items = tweets }: { items?: Tweet[] }) {
+export function TweetsTile({ items }: { items: Tweet[] }) {
   /* Nothing posted, nothing to head: the tile is not there. */
   if (items.length === 0) return null;
   return (

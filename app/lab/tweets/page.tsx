@@ -3,8 +3,9 @@ import { ArrowUpRightIcon } from "@kit/ui";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { SubscribeCard } from "@/components/subscribe";
 import { pageMetadata } from "@/lib/seo";
-import { tweets } from "../sample";
-import { TweetItem, xProfile } from "../tweets";
+import { xProfile, type Tweet } from "@/lib/tweets";
+import { TweetItem } from "../tweets";
+import { getTweets } from "../tweets-data";
 import "../lab.css";
 
 export const metadata: Metadata = pageMetadata({ title: "Tweets (lab)", path: "/lab/tweets", index: false });
@@ -12,11 +13,12 @@ export const metadata: Metadata = pageMetadata({ title: "Tweets (lab)", path: "/
 const monthOf = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 
 /**
- * A sketch of a page for his posts on X: every post as text on the site, newest first under the
+ * A sketch of a page for his posts on X: the latest 25 as text on the site, newest first under the
  * month it was written, so search and answer engines can read them here.
  */
-export default function TweetsPage() {
-  const byMonth = new Map<string, typeof tweets>();
+export default async function TweetsPage() {
+  const tweets = await getTweets();
+  const byMonth = new Map<string, Tweet[]>();
   for (const tweet of tweets) byMonth.set(monthOf(tweet.date), [...(byMonth.get(monthOf(tweet.date)) ?? []), tweet]);
 
   return (
@@ -38,6 +40,7 @@ export default function TweetsPage() {
               <ArrowUpRightIcon size={14} className="pill__icon" />
             </a>
           </div>
+          {tweets.length === 0 && <p className="intro-text">No posts to show right now. They are all on X.</p>}
           {[...byMonth].map(([month, posts]) => (
             <section key={month} className="tweet-month" data-reveal>
               <h2 className="tweet-month__title">{month}</h2>
