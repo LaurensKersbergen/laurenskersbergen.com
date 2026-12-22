@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assemble, bounds, buildHealth, recoveryScore, sleepScore, strainScore, trimp } from "./model";
+import { assemble, bounds, buildHealth, recoveryScore, sleepScore, sportName, strainScore, trimp } from "./model";
 import { clock, parseExport } from "./parse";
 
 /* Shaped like Health Auto Export's JSON (version 2), trimmed to the fields the page reads. */
@@ -131,6 +131,11 @@ describe("buildHealth", () => {
     expect(health.activities.map((activity) => activity.sport)).toEqual(["Strength training", "Running"]);
     expect(health.activities[1].detail).toBe("42m · 8.1 km · 148 bpm");
     expect(health.sports.find((sport) => sport.name === "Running")).toMatchObject({ sessions: 1, distance: "8 km" });
+  });
+
+  it("names a workout in English, also when the phone sends it in Dutch", () => {
+    expect(["Buiten Rennen", "Outdoor Run", "Binnen Wandelen", "Fietsen", "High Intensity Intervaltraining"].map(sportName)).toEqual(["Running", "Running", "Walking", "Cycling", "HIIT"]);
+    expect(sportName("Yoga")).toBe("Yoga");
   });
 
   it("skips a damaged field instead of failing", () => {

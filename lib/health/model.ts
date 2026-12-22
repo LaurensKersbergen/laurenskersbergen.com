@@ -131,6 +131,7 @@ export function bounds(points: Point[], step: number, fallback: [number, number]
 /*
  * Apple Health's workout types, as the page names them: shorter, and indoor and outdoor together.
  * Apple has no CrossFit or HYROX type; whichever type the watch logs them as can be renamed here.
+ * The phone is set to Dutch and sends the names in Dutch, so those are here too.
  */
 const sportNames: Record<string, string> = {
   "Outdoor Run": "Running",
@@ -148,6 +149,19 @@ const sportNames: Record<string, string> = {
   "Cross Training": "Cross training",
   "Pool Swim": "Swimming",
   "Open Water Swim": "Swimming",
+  "Buiten Rennen": "Running",
+  "Binnen Rennen": "Running",
+  Rennen: "Running",
+  "Buiten Wandelen": "Walking",
+  "Binnen Wandelen": "Walking",
+  Wandelen: "Walking",
+  "Buiten Fietsen": "Cycling",
+  "Binnen Fietsen": "Cycling",
+  Fietsen: "Cycling",
+  "Functionele Krachttraining": "Strength training",
+  "Traditionele Krachttraining": "Weightlifting",
+  "High Intensity Intervaltraining": "HIIT",
+  Zwemmen: "Swimming",
 };
 export const sportName = (name: string) => sportNames[name] ?? name;
 
