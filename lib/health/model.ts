@@ -162,6 +162,8 @@ const sportNames: Record<string, string> = {
   "Traditionele Krachttraining": "Weightlifting",
   "High Intensity Intervaltraining": "HIIT",
   Zwemmen: "Swimming",
+  "Downhill Skiing": "Skiing",
+  "Afdalendskiën": "Skiing",
 };
 export const sportName = (name: string) => sportNames[name] ?? name;
 
