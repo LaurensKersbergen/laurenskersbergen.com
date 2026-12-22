@@ -12,7 +12,8 @@ import type { Fields, Night, Workout } from "./parse";
  * Recovery (0–100): how the day's HRV and resting heart rate compare with his own previous 30 days
  *   (at least 5 readings): 50, plus 20 for every standard deviation HRV is above usual, minus 12
  *   for every one resting heart rate is above usual. Three quarters of that, plus a quarter of
- *   last night's sleep score. HRV is compared on a log scale, as it is skewed.
+ *   last night's sleep score. HRV is compared on a log scale, as it is skewed, and only with
+ *   readings of its own kind: Google Health's (RMSSD) and Apple Health's (SDNN) are different sums.
  *
  * Strain (0–100): the day's training load, Banister's TRIMP: for each workout, minutes × how far
  *   the average heart rate sat between resting and maximum (r) × 0.64 e^(1.92 r). Summed for the
@@ -25,7 +26,10 @@ export type Point = { date: string; value: number };
 
 export interface HealthDay {
   date: string;
+  /** From Apple Health (SDNN). Left out on a day that has Google Health's. */
   hrv?: number;
+  /** From Google Health (RMSSD), see google.ts. */
+  rmssd?: number;
   rhr?: number;
   sleep?: Night;
   workouts: Workout[];
@@ -69,6 +73,7 @@ export function assemble(fields: Fields): HealthDay[] {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
     try {
       if (kind === "hrv" && Number(value) > 0) day(date).hrv = Number(value);
+      else if (kind === "hrv-rmssd" && Number(value) > 0) day(date).rmssd = Number(value);
       else if (kind === "rhr" && Number(value) > 0) day(date).rhr = Number(value);
       else if (kind === "sleep") day(date).sleep = JSON.parse(value) as Night;
       else if (kind === "w") day(date).workouts.push(JSON.parse(value) as Workout);
@@ -76,6 +81,9 @@ export function assemble(fields: Fields): HealthDay[] {
       /* A damaged field is one missing reading, not a broken page. */
     }
   }
+  /* The phone writes Google's reading to Apple Health too, which sends it back as if it were
+     Apple's own. So on a day with both, Google's is the one that counts. */
+  for (const record of days.values()) if (record.rmssd) delete record.hrv;
   return [...days.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
@@ -98,7 +106,9 @@ export function recoveryScore(days: HealthDay[], index: number) {
   const today = days[index];
   const since = shift(today.date, -30);
   const window = days.slice(0, index).filter((day) => day.date >= since);
-  const zHrv = zScore(today.hrv && Math.log(today.hrv), window.flatMap((day) => (day.hrv ? [Math.log(day.hrv)] : [])), 0.05);
+  const kind = today.rmssd ? "rmssd" : "hrv";
+  const logged = (day: HealthDay) => (day[kind] ? Math.log(day[kind]) : undefined);
+  const zHrv = zScore(logged(today), window.flatMap((day) => logged(day) ?? []), 0.05);
   if (zHrv === undefined) return undefined;
   const zRhr = zScore(today.rhr, window.flatMap((day) => (day.rhr ? [day.rhr] : [])), 1) ?? 0;
   const base = 50 + 20 * zHrv - 12 * zRhr;
@@ -181,7 +191,7 @@ const afterSix = (at: string) => {
 
 export function buildHealth(fields: Fields): Health | undefined {
   const days = assemble(fields);
-  const withData = days.filter((day) => day.hrv || day.rhr || day.sleep || day.workouts.length);
+  const withData = days.filter((day) => day.hrv || day.rmssd || day.rhr || day.sleep || day.workouts.length);
   if (!withData.length) return undefined;
   const asOf = withData[withData.length - 1].date;
   const byDate = new Map(days.map((day) => [day.date, day]));
@@ -216,7 +226,9 @@ export function buildHealth(fields: Fields): Health | undefined {
       });
       return values.length ? [{ date: end, value: round(mean(values)) }] : [];
     });
-  const hrv = weekly(26, (day) => day.hrv);
+  /* One kind of HRV on the chart, never a line from one into the other: the one with more weeks. */
+  const [apple, google] = [weekly(26, (day) => day.hrv), weekly(26, (day) => day.rmssd)];
+  const hrv = google.length >= apple.length ? google : apple;
   const restingHeartRate = weekly(26, (day) => day.rhr);
   const sleepHours = weekly(52, (day) => day.sleep?.asleep);
 
