@@ -20,8 +20,24 @@ const nextConfig: NextConfig = {
         destination: "/projects",
         permanent: true,
       })),
+      /* What Next.js does by itself until skipTrailingSlashRedirect (below) turns it off: /about/
+         goes to /about. Analytics addresses keep their slash. */
+      { source: "/:path((?!relay/).+)/", destination: "/:path", permanent: true },
     ];
   },
+  /* Analytics goes through the site's own address, so ad blockers don't drop it: /relay is passed
+     on to PostHog in the EU (lib/analytics.ts). Its scripts and settings live on a server of their
+     own, so those two come first. PostHog's addresses end in a slash, which Next.js would redirect. */
+  async rewrites() {
+    return [
+      ...["static", "array"].map((dir) => ({
+        source: `/relay/${dir}/:path*`,
+        destination: `https://eu-assets.i.posthog.com/${dir}/:path*`,
+      })),
+      { source: "/relay/:path*", destination: "https://eu.i.posthog.com/:path*" },
+    ];
+  },
+  skipTrailingSlashRedirect: true,
   async headers() {
     return [
       {
