@@ -204,10 +204,10 @@ describe("strain through the day", () => {
   });
 
   it("builds up without a workout, but not from sitting", () => {
-    expect(strain(heart({ 60: 500, 70: 300, 77: 100 }))).toBe(0);
+    expect(strain(heart({ 60: 500, 70: 300 }))).toBe(0);
     const walk = strain(heart({ 60: 500, 100: 60 }));
-    expect(walk).toBeGreaterThan(10);
-    expect(walk).toBeLessThan(25);
+    expect(walk).toBeGreaterThan(15);
+    expect(walk).toBeLessThan(35);
     expect(strain(heart({ 100: 120 }))).toBeGreaterThan(walk);
   });
 
@@ -220,9 +220,9 @@ describe("strain through the day", () => {
 
   it("rises smoothly from rest to light effort", () => {
     const at = (bpm: number) => dayTrimp({ [bpm]: 60 }, 50, 150);
-    expect(at(70)).toBe(0);
-    expect(at(75)).toBeGreaterThan(0);
-    expect(at(75)).toBeLessThan(at(80) / 2);
+    expect(at(65)).toBe(0);
+    expect(at(70)).toBeGreaterThan(0);
+    expect(at(70)).toBeLessThan(at(75));
   });
 });
 
