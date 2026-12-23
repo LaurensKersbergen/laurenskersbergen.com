@@ -81,9 +81,9 @@ export function assemble(fields: Fields): HealthDay[] {
       /* A damaged field is one missing reading, not a broken page. */
     }
   }
-  /* The phone writes Google's reading to Apple Health too, which sends it back as if it were
-     Apple's own. So on a day with both, Google's is the one that counts. */
-  for (const record of days.values()) if (record.rmssd) delete record.hrv;
+  /* The phone writes Google's reading to Apple Health too, which sends it back, rounded, as if it
+     were Apple's own. The same number on the same day is that echo, not a second reading. */
+  for (const record of days.values()) if (record.rmssd && record.hrv && Math.abs(record.rmssd - record.hrv) < 1) delete record.hrv;
   return [...days.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
@@ -106,9 +106,12 @@ export function recoveryScore(days: HealthDay[], index: number) {
   const today = days[index];
   const since = shift(today.date, -30);
   const window = days.slice(0, index).filter((day) => day.date >= since);
-  const kind = today.rmssd ? "rmssd" : "hrv";
-  const logged = (day: HealthDay) => (day[kind] ? Math.log(day[kind]) : undefined);
-  const zHrv = zScore(logged(today), window.flatMap((day) => logged(day) ?? []), 0.05);
+  const against = (kind: "rmssd" | "hrv") => {
+    const logged = (day: HealthDay) => (day[kind] ? Math.log(day[kind]) : undefined);
+    return zScore(logged(today), window.flatMap((day) => logged(day) ?? []), 0.05);
+  };
+  /* Google's reading, or Apple's while Google hasn't enough nights yet to compare with. */
+  const zHrv = against("rmssd") ?? against("hrv");
   if (zHrv === undefined) return undefined;
   const zRhr = zScore(today.rhr, window.flatMap((day) => (day.rhr ? [day.rhr] : [])), 1) ?? 0;
   const base = 50 + 20 * zHrv - 12 * zRhr;
