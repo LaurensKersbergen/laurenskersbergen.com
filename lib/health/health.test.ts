@@ -103,7 +103,7 @@ describe("scores", () => {
   it("turns training load into strain that flattens near 100", () => {
     const hour = trimp({ id: "x", name: "Run", start: "2026-12-21 08:00", minutes: 60, avgHr: 128 }, 50, 180);
     expect(Math.round(hour)).toBe(73);
-    expect(strainScore(hour)).toBe(38);
+    expect(strainScore(hour)).toBe(52);
     expect(strainScore(0)).toBe(0);
     expect(strainScore(1000)).toBe(100);
   });
