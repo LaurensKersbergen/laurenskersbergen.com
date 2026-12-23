@@ -12,7 +12,7 @@ import { callbackUrl } from "./callback-url";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const ask = "Lets this site read heart rate variability from Google Health. Fill in the value of HEALTH_INGEST_TOKEN to go on.";
+const ask = "Lets this site read heart rate and heart rate variability from Google Health. Fill in the value of HEALTH_INGEST_TOKEN to go on.";
 const missing = "This deployment needs GOOGLE_HEALTH_CLIENT_ID, GOOGLE_HEALTH_CLIENT_SECRET, HEALTH_INGEST_TOKEN and the Upstash database first.";
 
 export function GET() {

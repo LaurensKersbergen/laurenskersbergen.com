@@ -64,10 +64,10 @@ export default function PrivacyPage() {
           <h2 className="text-section">My own health data</h2>
           <div className="prose">
             <p>
-              The health data this site uses is mine, and only mine. It reads my workouts, sleep and heart rate from Apple Health, and my heart rate variability from Google Health. Visitors can&apos;t connect an account or add health data here.
+              The health data this site uses is mine, and only mine. It reads my workouts, sleep and heart rate from Apple Health, and my heart rate through the day and heart rate variability from Google Health. Visitors can&apos;t connect an account or add health data here.
             </p>
             <p>
-              From Google Health, the site asks for read-only access to health metrics and measurements. It uses that to show my heart rate variability and recovery on this site, where anyone can see them, and to copy my own readings to Apple Health on my phone. The readings are kept in the site&apos;s database for about 13 months. They aren&apos;t used for ads, sold, or passed on for any other purpose. The use of information received from Google APIs follows the{" "}
+              From Google Health, the site asks for read-only access to health metrics and measurements. It uses that to show my heart rate variability, recovery and daily strain on this site, where anyone can see them, and to copy my own heart rate variability to Apple Health on my phone. The readings are kept in the site&apos;s database for about 13 months. They aren&apos;t used for ads, sold, or passed on for any other purpose. The use of information received from Google APIs follows the{" "}
               <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">
                 Google API Services User Data Policy
               </a>

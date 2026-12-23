@@ -3,8 +3,9 @@ import type { Fields } from "./parse";
 import { readFields, saveFields } from "./store";
 
 /*
- * Heart rate variability straight from the Google Health API, because Google Health's iPhone app
- * doesn't pass it on to Apple Health, where every other reading on the page comes from.
+ * Two readings straight from the Google Health API: heart rate variability, because Google Health's
+ * iPhone app doesn't pass it on to Apple Health, where the rest of the page comes from, and heart
+ * rate minute by minute, for the strain of a day outside its workouts (model.ts).
  *
  * Google measures it as RMSSD and Apple as SDNN: both in milliseconds, but different sums over the
  * same heartbeats, so the numbers can't be compared. Google's are saved under a field of their own
@@ -23,10 +24,18 @@ const DEVICES = "users/me/dataSourceFamilies/google-wearables";
 /* The refresh token. It is of no use without the client secret, which is only in Vercel. */
 const TOKEN_KEY = "health:google";
 const RECENT_KEY = "health:google-synced";
+/** Set once the past two weeks of heart rate are in; from then on a sync reads only the latest days. */
+const HEART_KEY = "health:google-heart";
 /** The last day the phone has written to Apple Health. */
 const LOGGED_KEY = "health:hrv-logged";
 
 export const RMSSD = "hrv-rmssd";
+/** "2026-12-21|hr" → {"64":12,"65":9}: how many minutes of the day were spent at each heart rate. */
+export const HEART = "hr";
+/** Slower minutes aren't kept: they are sleep and sitting still, which add nothing to strain. */
+const LOWEST_BPM = 60;
+/** Google gives moments in UTC; the days on the page are Dutch ones. */
+const localDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam", year: "numeric", month: "2-digit", day: "2-digit" });
 
 export function googleClient() {
   const id = process.env.GOOGLE_HEALTH_CLIENT_ID?.trim();
@@ -100,6 +109,46 @@ export function parseDailyHrv(body: unknown): Fields {
   return fields;
 }
 
+/** Heart rate a minute as fields to save, one a day, leaving out days before `from`. */
+export function parseHeartRate(points: unknown[], from: string): Fields {
+  const days: Record<string, Record<string, number>> = {};
+  for (const point of points) {
+    if (!isObject(point) || !isObject(point.heartRate)) continue;
+    const at = new Date(String(point.startTime));
+    const bpm = Math.round(Number(point.heartRate.beatsPerMinuteAvg));
+    if (Number.isNaN(at.getTime()) || !(bpm >= LOWEST_BPM)) continue;
+    const date = localDate.format(at);
+    if (date < from) continue;
+    const day = (days[date] ??= {});
+    day[bpm] = (day[bpm] ?? 0) + 1;
+  }
+  return Object.fromEntries(Object.entries(days).map(([date, day]) => [`${date}|${HEART}`, JSON.stringify(day)]));
+}
+
+/** Reads heart rate of today and the `days` before it, whole days only, so saving can overwrite. */
+async function syncHeartRate(access: string, days: number) {
+  const now = new Date();
+  const from = new Date(now.getTime() - days * 86400000).toISOString().slice(0, 10);
+  /* Midnight here is an hour or two before midnight UTC, so start a little early and drop the rest. */
+  const startTime = new Date(Date.parse(`${from}T00:00:00Z`) - 3 * 3600000).toISOString();
+  const points: unknown[] = [];
+  let pageToken: string | undefined;
+  do {
+    const response = await fetch(`${API}/dataTypes/heart-rate/dataPoints:rollUp`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${access}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ range: { startTime, endTime: now.toISOString() }, windowSize: "60s", pageSize: 10000, dataSourceFamily: DEVICES, pageToken }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    const body = (await response.json().catch(() => ({}))) as { rollupDataPoints?: unknown[]; nextPageToken?: string; error?: { message?: string } };
+    if (!response.ok) throw new Error(`Google Health answered ${response.status} for heart rate: ${body.error?.message ?? "no reason given"}`);
+    points.push(...(body.rollupDataPoints ?? []));
+    pageToken = body.nextPageToken;
+  } while (pageToken);
+  await saveFields(parseHeartRate(points, from));
+}
+
 /** Reads the latest `days` readings from Google and saves them. Undefined when not connected. */
 export async function sync(days = 30) {
   if (!googleClient()) return undefined;
@@ -119,6 +168,15 @@ export async function sync(days = 30) {
 
   const fields = parseDailyHrv(body);
   await saveFields(fields);
+
+  /* On its own, so trouble here never holds up the HRV. Google allows 14 days at a time. */
+  try {
+    const caughtUp = await command(["GET", HEART_KEY]);
+    await syncHeartRate(access, caughtUp ? 2 : 12);
+    if (!caughtUp) await command(["SET", HEART_KEY, "1"]);
+  } catch (error) {
+    console.error("Google Health heart rate sync failed:", error);
+  }
   return Object.keys(fields).length;
 }
 
