@@ -181,6 +181,17 @@ describe("Google's HRV beside Apple's", () => {
     expect(recoveryScore([...Array(8)].map((_, i) => ({ date: `2026-12-0${i + 1}`, ...(i < 7 ? { hrv: 70 } : { rmssd: 40 }), workouts: [] })), 7)).toBeUndefined();
   });
 
+  it("leaves Apple's score standing until Google has enough nights", () => {
+    const fields = { ...days(1, 10, "hrv", (i) => 68 + (i % 2) * 4), ...days(9, 2, "hrv-rmssd", () => 40) };
+    const score = (from: Record<string, string>) => buildHealth(from)!.recovery.at(-1);
+    expect(score(fields)).toEqual(score(days(1, 10, "hrv", (i) => 68 + (i % 2) * 4)));
+  });
+
+  it("isn't taken for Apple's when the phone sends it back", () => {
+    const fields = { ...days(1, 10, "hrv", (i) => 68 + (i % 2) * 4), "2026-12-11|hrv-rmssd": "41.3", "2026-12-11|hrv": "41" };
+    expect(buildHealth(fields)!.recovery.at(-1)!.date).toBe("2026-12-10");
+  });
+
   it("never shares a line with it on the chart", () => {
     const health = buildHealth({ ...days(1, 14, "hrv", () => 70), ...days(15, 7, "hrv-rmssd", () => 40) })!;
     expect(new Set(health.hrv.map((week) => week.value))).toEqual(new Set([70]));
