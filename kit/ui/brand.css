@@ -22,6 +22,8 @@
   --brand-radius: 0.5rem;
 
   /* New to the kit: the brand chooses and loads its font; theme.css no longer imports Inter.
-     Here Geist Sans, loaded by geist/font/sans in app/layout.tsx as --font-geist-sans. */
+     Here Geist Sans, loaded in app/layout.tsx in two files: its Latin part, then the rest of it
+     (and the fallback sized to it), which together are --font-geist-sans. */
+  --font-geist-sans: var(--font-geist-latin), var(--font-geist-rest);
   --brand-font: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }

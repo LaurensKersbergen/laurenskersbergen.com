@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
-import type { CSSProperties, ReactNode } from "react";
+import Image, { type StaticImageData } from "next/image";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   Bell,
   Calendar,
@@ -23,7 +23,21 @@ import {
   Undo2,
   X,
 } from "lucide-react";
-import { Button, Check, Collapse, Popover, Roll, Stage, States, Toast, Window, type Act } from "@/components/stageshow/kit";
+import { Button, Check, Collapse, Popover, Roll, Stage, States, Toast, Window, useReducedMotion, type Act } from "@/components/stageshow/kit";
+import { seasonFrames } from "./hori-season";
+import garden from "@/public/images/hori/garden.webp";
+import gardenBed from "@/public/images/hori/garden-bed.webp";
+import thumbPaprika from "@/public/images/hori/thumb-paprika.webp";
+import thumbPompoen from "@/public/images/hori/thumb-pompoen.webp";
+import thumbKnolselderij from "@/public/images/hori/thumb-knolselderij.webp";
+import calBoerenkool from "@/public/images/hori/cal-boerenkool.webp";
+import calBroccoli from "@/public/images/hori/cal-broccoli.webp";
+import calPalmkool from "@/public/images/hori/cal-palmkool.webp";
+import calRedRussianKale from "@/public/images/hori/cal-red-russian-kale.webp";
+import calSavooiekool from "@/public/images/hori/cal-savooiekool.webp";
+import calSpruiten from "@/public/images/hori/cal-spruiten.webp";
+import calTatsoi from "@/public/images/hori/cal-tatsoi.webp";
+import calWitteKool from "@/public/images/hori/cal-witte-kool.webp";
 import type { SceneProps } from "./index";
 import "./hori.css";
 
@@ -34,23 +48,24 @@ import "./hori.css";
  * the canvas tools, is drawn here in the app's measurements, words and icons (lucide, as the app
  * uses). The app is Dutch, so the screens are too.
  *
+ * The pictures are imported, so each is served from an address that carries its own hash and a
+ * browser can keep it for good.
+ *
  * The stories: a task opens its bed (the camera flies to Blok 6 and the task's panel comes up)
  * and is marked done; the season plays and the garden grows from bare January to August. The
  * stills: a bed's crop rotation, and the sowing calendar for the cabbages.
  */
 
-const SRC = "/images/hori";
-
 /* ------------------------------------------------------------------------------------------------
  * The task list: the sidebar's first tab, late tasks over this week's.
  * --------------------------------------------------------------------------------------------- */
 
-type Task = { id: string; title: string; meta: string; late?: string; thumb?: string };
+type Task = { id: string; title: string; meta: string; late?: string; thumb?: StaticImageData };
 
 const LATE: Task[] = [
-  { id: "paprika", title: "Punt paprika afoogsten", meta: "Kas", late: "2 weken te laat", thumb: "thumb-paprika" },
-  { id: "pompoen", title: "Pompoenen afoogsten", meta: "Blok 4", late: "1 week te laat", thumb: "thumb-pompoen" },
-  { id: "knolselderij", title: "Knolselderij afoogsten", meta: "Blok 9", late: "1 week te laat", thumb: "thumb-knolselderij" },
+  { id: "paprika", title: "Punt paprika afoogsten", meta: "Kas", late: "2 weken te laat", thumb: thumbPaprika },
+  { id: "pompoen", title: "Pompoenen afoogsten", meta: "Blok 4", late: "1 week te laat", thumb: thumbPompoen },
+  { id: "knolselderij", title: "Knolselderij afoogsten", meta: "Blok 9", late: "1 week te laat", thumb: thumbKnolselderij },
 ];
 
 const WEEK: Task[] = [
@@ -75,7 +90,7 @@ function TaskRow({ task, s }: { task: Task; s: S }) {
         <Check on={focus && s.done} size={16} />
       </span>
       <span className="hr-task__thumb">
-        {task.thumb ? <Image src={`${SRC}/${task.thumb}.webp`} alt="" width={36} height={36} unoptimized /> : <Shovel size={16} strokeWidth={1.5} />}
+        {task.thumb ? <Image src={task.thumb} alt="" width={36} height={36} unoptimized /> : <Shovel size={16} strokeWidth={1.5} />}
       </span>
       <span className="hr-task__text">
         <span className="hr-task__title">{task.title}</span>
@@ -336,7 +351,7 @@ function BedLabel({ bed, family, x, y }: { bed: string; family: keyof typeof FAM
 function BedShot({ className }: { className: string }) {
   return (
     <div className={className}>
-      <Image src={`${SRC}/garden-bed.webp`} alt="" width={800} height={640} unoptimized />
+      <Image src={gardenBed} alt="" width={800} height={640} unoptimized />
       <BedLabel bed="Blok 6" family="Blad" x={168} y={334} />
     </div>
   );
@@ -351,7 +366,7 @@ function BedShot({ className }: { className: string }) {
 function Garden({ zoomed }: { zoomed: boolean }) {
   return (
     <div className="hr-garden" data-zoomed={zoomed || undefined}>
-      <Image className="hr-shot hr-shot--wide" src={`${SRC}/garden.webp`} alt="" width={764} height={532} unoptimized priority />
+      <Image className="hr-shot hr-shot--wide" src={garden} alt="" width={764} height={532} unoptimized priority />
       <BedShot className="hr-shot hr-shot--bed" />
     </div>
   );
@@ -453,24 +468,85 @@ function Hero({ still }: SceneProps) {
  * --------------------------------------------------------------------------------------------- */
 
 type C = { frame: number; playing: boolean };
-const SUMMER: C = { frame: SEASON.length - 1, playing: false };
+const AUGUST = SEASON.length - 1;
+const SUMMER: C = { frame: AUGUST, playing: false };
 
-async function coverScript(a: Act<C>) {
+/* The weeks under August, as the card's script finds them: `fetch` brings them into the page and
+   `drawn` says whether a week's picture has arrived and decoded, so it can be shown whole. */
+type Weeks = { fetch: () => void; drawn: (frame: number) => boolean };
+
+/** Once the page has loaded and the browser has a moment: after everything the page opens with. */
+function whenIdle(run: () => void) {
+  let idle = 0;
+  let timer = 0;
+  const go = () => {
+    if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(run, { timeout: 2000 });
+    else timer = window.setTimeout(run, 200);
+  };
+  if (document.readyState === "complete") go();
+  else window.addEventListener("load", go, { once: true });
+  return () => {
+    window.removeEventListener("load", go);
+    if (idle) window.cancelIdleCallback(idle);
+    window.clearTimeout(timer);
+  };
+}
+
+const coverScript = (weeks: Weeks) => async (a: Act<C>) => {
+  /* A week is shown once its picture is drawn, and held until then: on a slow connection the
+     season waits a moment, rather than a week fading in blank or half arrived. */
+  const drawn = async (frame: number) => {
+    while (!weeks.drawn(frame)) await a.wait(40);
+  };
+  /* Under a pointer the weeks are wanted now. Where the card plays by itself (no hover: a phone,
+     as soon as any of it is on screen) they wait for the page to have loaded first. */
+  if (window.matchMedia("(hover: none)").matches) whenIdle(weeks.fetch);
+  else weeks.fetch();
   await a.wait(250);
+  await drawn(0);
   // Play starts the season over, as it does in the app, and runs it to August.
   a.put({ playing: true, frame: 0 });
   await a.wait(700);
   for (let i = 1; i < SEASON.length; i++) {
+    await drawn(i);
     a.put({ frame: i });
     await a.wait(600);
   }
   a.put({ playing: false });
   await a.wait(1600);
-}
+};
+
+/* How wide the season's picture is drawn (it covers its box, so by the box's height where that
+   asks for more): on a card at most 436px, on a phone nearly the card's width, and 214px in the
+   links under a project page. */
+const CARD_SIZES = "(max-width: 480px) 93vw, (max-width: 1100px) 310px, (max-width: 1300px) 352px, 436px";
+const THUMB_SIZES = "214px";
 
 function Cover({ still }: SceneProps) {
+  const plays = !useReducedMotion() && !still;
+  /* At rest August lies over the weeks before it and hides them, so the page opens with August
+     alone. The weeks under it come when the card is about to play, or once the page has
+     loaded and the browser is idle, so they are there before a pointer is; in order, January
+     first and three at a time, so on a slow connection the season can start on the first of them
+     and the rest keep ahead of it. `weeks` is how many are in the page. A still, or a card under
+     reduced motion, never plays and never fetches them. */
+  const [weeks, setWeeks] = useState(0);
+  const drawn = useRef<boolean[]>([]);
+  const fetch = () => setWeeks((n) => n || 3);
+  const settle = (frame: number) => {
+    drawn.current[frame] = true;
+    setWeeks((n) => Math.min(AUGUST, n + 1));
+  };
+  const script = useMemo(() => coverScript({ fetch, drawn: (frame) => frame === AUGUST || !!drawn.current[frame] }), []);
+
+  useEffect(() => {
+    // Not for a visitor who asked their browser to save data: then they come only if the card plays.
+    if (!plays || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    return whenIdle(fetch);
+  }, [plays]);
+
   return (
-    <Stage<C> width={440} height={550} initial={SUMMER} poster={SUMMER} script={still ? undefined : coverScript} play="hover" className="scene hr">
+    <Stage<C> width={440} height={550} initial={SUMMER} poster={SUMMER} script={still ? undefined : script} play="hover" className="scene hr">
       {(s) => {
         const at = SEASON[s.frame];
         return (
@@ -479,24 +555,25 @@ function Cover({ still }: SceneProps) {
               <Scrubber week={at.week} label={at.label} playing={s.playing} />
             </div>
             <div className="hr-cover__garden">
-              {/* At rest August lies over the weeks before it and hides them. So a still, which
-                  never plays, draws August alone; a card that plays fetches August with the page
-                  and the weeks under it after everything else, ready before a pointer gets there. */}
               {SEASON.map((step, i) => {
-                const top = i === SEASON.length - 1;
-                if (still && !top) return null;
+                const top = i === AUGUST;
+                if (!top && i >= weeks) return null;
                 return (
-                  <Image
+                  // eslint-disable-next-line @next/next/no-img-element -- its own sizes, made ahead (hori-season.ts)
+                  <img
                     key={step.week}
                     className="hr-frame"
                     data-on={i <= s.frame || undefined}
-                    src={`${SRC}/season-${String(step.week).padStart(2, "0")}.webp`}
+                    src={seasonFrames[step.week].src}
+                    srcSet={seasonFrames[step.week].srcSet}
+                    sizes={still ? THUMB_SIZES : CARD_SIZES}
                     alt=""
                     width={600}
                     height={484}
-                    unoptimized
-                    loading={top ? "eager" : "lazy"}
+                    decoding="async"
                     fetchPriority={top ? "auto" : "low"}
+                    onLoad={top ? undefined : (event) => event.currentTarget.decode().then(() => settle(i), () => settle(i))}
+                    onError={top ? undefined : () => settle(i)}
                   />
                 );
               })}
@@ -584,17 +661,17 @@ function Rotation() {
  * --------------------------------------------------------------------------------------------- */
 
 /* Quarter months (0 to 48) from the app: pre-sowing, on the bed, harvest. */
-type Crop = { name: string; detail?: string; thumb: string; pre?: [number, number]; bed: [number, number]; harvest: [number, number] };
+type Crop = { name: string; detail?: string; thumb: StaticImageData; pre?: [number, number]; bed: [number, number]; harvest: [number, number] };
 
 const CROPS: Crop[] = [
-  { name: "Broccoli", detail: "zomer", thumb: "broccoli", pre: [8, 12], bed: [12, 24], harvest: [24, 36] },
-  { name: "Palmkool", thumb: "palmkool", pre: [8, 13], bed: [13, 32], harvest: [32, 48] },
-  { name: "Spruiten", thumb: "spruiten", pre: [8, 13], bed: [13, 37], harvest: [37, 48] },
-  { name: "Witte kool", thumb: "witte-kool", pre: [8, 16], bed: [16, 32], harvest: [32, 41] },
-  { name: "Savooiekool", detail: "winter", thumb: "savooiekool", pre: [13, 17], bed: [17, 36], harvest: [36, 48] },
-  { name: "Boerenkool", thumb: "boerenkool", pre: [16, 20], bed: [20, 36], harvest: [36, 48] },
-  { name: "Red russian kale", detail: "herfst", thumb: "red-russian-kale", pre: [16, 20], bed: [20, 29], harvest: [29, 48] },
-  { name: "Tatsoi", thumb: "tatsoi", pre: [16, 20], bed: [20, 21], harvest: [21, 40] },
+  { name: "Broccoli", detail: "zomer", thumb: calBroccoli, pre: [8, 12], bed: [12, 24], harvest: [24, 36] },
+  { name: "Palmkool", thumb: calPalmkool, pre: [8, 13], bed: [13, 32], harvest: [32, 48] },
+  { name: "Spruiten", thumb: calSpruiten, pre: [8, 13], bed: [13, 37], harvest: [37, 48] },
+  { name: "Witte kool", thumb: calWitteKool, pre: [8, 16], bed: [16, 32], harvest: [32, 41] },
+  { name: "Savooiekool", detail: "winter", thumb: calSavooiekool, pre: [13, 17], bed: [17, 36], harvest: [36, 48] },
+  { name: "Boerenkool", thumb: calBoerenkool, pre: [16, 20], bed: [20, 36], harvest: [36, 48] },
+  { name: "Red russian kale", detail: "herfst", thumb: calRedRussianKale, pre: [16, 20], bed: [20, 29], harvest: [29, 48] },
+  { name: "Tatsoi", thumb: calTatsoi, pre: [16, 20], bed: [20, 21], harvest: [21, 40] },
 ];
 
 const MONTHS = ["Jan", "Feb", "Mrt", "Apr", "Mei", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dec"];
@@ -614,7 +691,7 @@ function CalendarRow({ crop }: { crop: Crop }) {
       <span className="hr-phase hr-phase--harvest" style={{ left: q(crop.harvest[0]), width: len(crop.harvest[1] - crop.harvest[0]) }} />
       <span className="hr-phase hr-phase--edge" style={{ left: q(start), width: len(end - start) }} />
       <span className="hr-cal__label" style={{ left: q(start) }}>
-        <Image src={`${SRC}/cal-${crop.thumb}.webp`} alt="" width={16} height={16} unoptimized />
+        <Image src={crop.thumb} alt="" width={16} height={16} unoptimized />
         {crop.name}
         {crop.detail ? <span className="hr-cal__detail">{crop.detail}</span> : null}
       </span>

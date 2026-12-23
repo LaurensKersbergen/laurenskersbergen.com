@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { BookCall } from "@/components/book-call";
+import avatar from "@/public/images/avatar-laurens.jpg";
 
 /** The loupe at full size: its diameter, how much it magnifies, and the room it keeps from the window's edge. */
 const LENS = 88;
@@ -64,7 +65,7 @@ function Label() {
 function Avatar() {
   return (
     <span className="site-avatar">
-      <Image src="/images/avatar-laurens.jpg" alt="" width={80} height={80} priority />
+      <Image src={avatar} alt="" width={80} height={80} priority />
     </span>
   );
 }
