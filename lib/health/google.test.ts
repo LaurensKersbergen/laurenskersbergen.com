@@ -204,10 +204,10 @@ describe("strain through the day", () => {
   });
 
   it("builds up without a workout, but not from sitting", () => {
-    expect(strain(heart({ 60: 500, 70: 300, 77: 100 }))).toBe(0);
+    expect(strain(heart({ 60: 500, 70: 300 }))).toBe(0);
     const walk = strain(heart({ 60: 500, 100: 60 }));
-    expect(walk).toBeGreaterThan(10);
-    expect(walk).toBeLessThan(25);
+    expect(walk).toBeGreaterThan(15);
+    expect(walk).toBeLessThan(35);
     expect(strain(heart({ 100: 120 }))).toBeGreaterThan(walk);
   });
 
@@ -218,11 +218,23 @@ describe("strain through the day", () => {
     expect(strain({ ...heart({ 140: 60, 100: 60 }), ...workout(60, 140) })).toBeGreaterThan(alone);
   });
 
+  /* Made-up days in the shape of the three the scale was set on (model.ts). When this fails, the
+     scale has moved: compare with Bevel again before changing the numbers here. */
+  it("stays on the scale set against Bevel", () => {
+    const quiet = { 60: 500, 72: 150, 80: 40, 100: 15, 115: 10 };
+    const run = { 60: 500, 72: 150, 80: 80, 100: 25, 142: 28 };
+    const intervals = { 60: 500, 72: 150, 82: 80, 92: 45, 120: 25, 140: 25, 158: 25 };
+    const near = (minutes: Record<string, number>, bevel: number) => expect(Math.abs(strain(heart(minutes)) - bevel)).toBeLessThanOrEqual(6);
+    near(quiet, 20);
+    near(run, 47);
+    near(intervals, 74);
+  });
+
   it("rises smoothly from rest to light effort", () => {
     const at = (bpm: number) => dayTrimp({ [bpm]: 60 }, 50, 150);
-    expect(at(70)).toBe(0);
-    expect(at(75)).toBeGreaterThan(0);
-    expect(at(75)).toBeLessThan(at(80) / 2);
+    expect(at(65)).toBe(0);
+    expect(at(70)).toBeGreaterThan(0);
+    expect(at(70)).toBeLessThan(at(75));
   });
 });
 

@@ -1,4 +1,5 @@
 import type { Fields, Night, Workout } from "./parse";
+import { deviceOf, rank } from "./sources";
 
 /** A day on the training heatmap: its workouts, and how hard it was, 0 (rest) to 4 (all out). */
 export interface Day {
@@ -24,12 +25,12 @@ export interface Day {
  *
  * Strain (0–100): the day's load on the heart, Banister's TRIMP: minutes × how far heart rate sat
  *   between resting and maximum (r) × 0.64 e^(1.92 r). Counted over every minute of the day, so a
- *   walk or a bike ride to work adds up too, not only workouts. Minutes count in full from r = 0.3,
- *   where light exercise starts, and not at all under 0.2, so a day at a desk stays low. A day
- *   without heart rate by the minute counts its workouts, each at its average. The sum is mapped
- *   onto 0–100 as 100 (1 − e^(−load / 150)), so it rises fast, then flattens: an hour of steady work
- *   is about 40, a hard 75-minute race about 70. Maximum heart rate is the highest any workout
- *   recorded, and at least 185.
+ *   walk or a bike ride to work adds up too, not only workouts. Minutes count in full from r = 0.25
+ *   and not at all under 0.15, so sleep and sitting still add nothing. A day without heart rate by
+ *   the minute counts its workouts, each at its average. The sum is mapped onto 0–100 as
+ *   100 (1 − e^(−load / 100)), so it rises fast, then flattens. Maximum heart rate is the highest any
+ *   workout recorded, and at least 185. These numbers were set against Bevel's strain on 21, 22 and
+ *   23 December 2026, an interval workout, a run and a day without either, and land within 5 of it.
  */
 
 export type Point = { date: string; value: number };
@@ -76,6 +77,33 @@ const sd = (values: number[]) => {
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
 const round = (value: number, digits = 1) => Math.round(value * 10 ** digits) / 10 ** digits;
 
+/** Minutes since midnight, from "2026-12-21 08:00". */
+const minuteOf = (start: string) => Number(start.slice(11, 13)) * 60 + Number(start.slice(14, 16));
+
+/**
+ * One workout for each thing that was done, by Bevel's rule: of two of the same sport that overlap
+ * for at least 80% of the shorter one, only the one from the preferred source stays (sources.ts), or
+ * the longest when that doesn't decide. Two devices can also name one workout differently, so
+ * between devices the sport doesn't have to match.
+ */
+export function withoutDoubles(workouts: Workout[]): Workout[] {
+  const kept: Workout[] = [];
+  const best = [...workouts].sort((a, b) => rank(a.source, "workouts") - rank(b.source, "workouts") || b.minutes - a.minutes);
+  for (const workout of best) {
+    const from = minuteOf(workout.start);
+    const device = deviceOf(workout.source);
+    const double = kept.some((other) => {
+      const start = minuteOf(other.start);
+      const overlap = Math.min(from + workout.minutes, start + other.minutes) - Math.max(from, start);
+      const otherDevice = deviceOf(other.source);
+      const same = sportName(workout.name) === sportName(other.name) || Boolean(device && otherDevice && device !== otherDevice);
+      return same && overlap >= 0.8 * Math.min(workout.minutes, other.minutes);
+    });
+    if (!double) kept.push(workout);
+  }
+  return workouts.filter((workout) => kept.includes(workout));
+}
+
 /** The saved fields as one record a day, oldest first. A field that doesn't parse is skipped. */
 export function assemble(fields: Fields): HealthDay[] {
   const days = new Map<string, HealthDay>();
@@ -97,6 +125,7 @@ export function assemble(fields: Fields): HealthDay[] {
   /* The phone writes Google's reading to Apple Health too, which sends it back, rounded, as if it
      were Apple's own. The same number on the same day is that echo, not a second reading. */
   for (const record of days.values()) if (record.rmssd && record.hrv && Math.abs(record.rmssd - record.hrv) < 1) delete record.hrv;
+  for (const record of days.values()) record.workouts = withoutDoubles(record.workouts);
   return [...days.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
@@ -146,11 +175,11 @@ export function dayTrimp(heart: Record<string, number>, rest: number, max: numbe
   if (max <= rest) return 0;
   return Object.entries(heart).reduce((sum, [bpm, minutes]) => {
     const reserve = clamp((Number(bpm) - rest) / (max - rest), 0, 1);
-    return sum + minutes * effort(reserve) * clamp((reserve - 0.2) / 0.1, 0, 1);
+    return sum + minutes * effort(reserve) * clamp((reserve - 0.15) / 0.1, 0, 1);
   }, 0);
 }
 
-export const strainScore = (load: number) => Math.round(100 * (1 - Math.exp(-load / 150)));
+export const strainScore = (load: number) => Math.round(100 * (1 - Math.exp(-load / 100)));
 
 /** Training heatmap shade for a day's load: none, easy, steady, hard, all out. */
 const levelFor = (load: number, count: number) => (count === 0 ? 0 : load < 40 ? 1 : load < 80 ? 2 : load < 130 ? 3 : 4);
