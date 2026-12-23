@@ -76,6 +76,26 @@ const sd = (values: number[]) => {
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
 const round = (value: number, digits = 1) => Math.round(value * 10 ** digits) / 10 ** digits;
 
+/** Minutes since midnight, from "2026-12-21 08:00". */
+const minuteOf = (start: string) => Number(start.slice(11, 13)) * 60 + Number(start.slice(14, 16));
+
+/**
+ * One workout for each thing that was done. Two devices worn at once both record it, so of workouts
+ * that share more than half of the shorter one's time, only the longest stays.
+ */
+export function withoutDoubles(workouts: Workout[]): Workout[] {
+  const kept: Workout[] = [];
+  for (const workout of [...workouts].sort((a, b) => b.minutes - a.minutes)) {
+    const from = minuteOf(workout.start);
+    const double = kept.some((other) => {
+      const start = minuteOf(other.start);
+      return Math.min(from + workout.minutes, start + other.minutes) - Math.max(from, start) > workout.minutes / 2;
+    });
+    if (!double) kept.push(workout);
+  }
+  return workouts.filter((workout) => kept.includes(workout));
+}
+
 /** The saved fields as one record a day, oldest first. A field that doesn't parse is skipped. */
 export function assemble(fields: Fields): HealthDay[] {
   const days = new Map<string, HealthDay>();
@@ -97,6 +117,7 @@ export function assemble(fields: Fields): HealthDay[] {
   /* The phone writes Google's reading to Apple Health too, which sends it back, rounded, as if it
      were Apple's own. The same number on the same day is that echo, not a second reading. */
   for (const record of days.values()) if (record.rmssd && record.hrv && Math.abs(record.rmssd - record.hrv) < 1) delete record.hrv;
+  for (const record of days.values()) record.workouts = withoutDoubles(record.workouts);
   return [...days.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
