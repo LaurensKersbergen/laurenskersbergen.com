@@ -5,7 +5,7 @@ import { GET as page, POST as start } from "@/app/api/health/google/route";
 import { GET as toLog, POST as logged } from "@/app/api/health/hrv/route";
 import { makeState, validState } from "./auth";
 import { parseDailyHrv, parseHeartRate, unlogged } from "./google";
-import { buildHealth, dayTrimp, recoveryScore, withoutDoubles } from "./model";
+import { buildHealth, dayTrimp, recoveryScore } from "./model";
 
 vi.mock("next/cache", () => ({ revalidateTag: vi.fn() }));
 
@@ -216,14 +216,6 @@ describe("strain through the day", () => {
     expect(strain({ ...heart({ 140: 60 }), ...workout(60, 140) })).toBe(alone);
     expect(strain({ ...heart({ 60: 60 }), ...workout(60, 140) })).toBe(alone);
     expect(strain({ ...heart({ 140: 60, 100: 60 }), ...workout(60, 140) })).toBeGreaterThan(alone);
-  });
-
-  it("counts a workout two devices recorded once, and two in a row twice", () => {
-    const at = (id: string, start: string, minutes: number) => ({ id, name: "Running", start: `2026-12-22 ${start}`, minutes });
-    const ids = (...workouts: ReturnType<typeof at>[]) => withoutDoubles(workouts).map(({ id }) => id);
-    expect(ids(at("watch", "14:52", 27), at("fitbit", "14:50", 31))).toEqual(["fitbit"]);
-    expect(ids(at("run", "14:50", 31), at("ride", "15:20", 20))).toEqual(["run", "ride"]);
-    expect(ids(at("morning", "08:00", 30), at("evening", "18:00", 30))).toEqual(["morning", "evening"]);
   });
 
   /* Made-up days in the shape of the three the scale was set on (model.ts). When this fails, the

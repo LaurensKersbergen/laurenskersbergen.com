@@ -11,6 +11,8 @@
  * server runs, which is what a night or a workout means to the person who had it.
  */
 
+import { rank } from "./sources";
+
 type Raw = Record<string, unknown>;
 
 export interface Night {
@@ -35,6 +37,8 @@ export interface Workout {
   avgHr?: number;
   maxHr?: number;
   km?: number;
+  /** The app or device that recorded it, see sources.ts. */
+  source?: string;
 }
 
 export type Fields = Record<string, string>;
@@ -88,10 +92,21 @@ function kilometres(value: unknown) {
   return units === "mi" ? qty * 1.609344 : units === "m" ? qty / 1000 : units === "yd" ? qty * 0.0009144 : qty;
 }
 
+/** Only each day's readings from the best source it has (sources.ts), so two devices never mix. */
+function preferred(items: Raw[], dayOf: (item: Raw) => string | undefined) {
+  const place = (item: Raw) => rank(typeof item.source === "string" ? item.source : undefined, "days");
+  const best = new Map<string, number>();
+  for (const item of items) {
+    const day = dayOf(item);
+    if (day) best.set(day, Math.min(best.get(day) ?? Infinity, place(item)));
+  }
+  return items.filter((item) => place(item) === best.get(dayOf(item) ?? ""));
+}
+
 /** One value a day for a metric, the average of its readings that day. */
 function daily(metric: Raw, pick: (item: Raw) => number | undefined) {
   const days = new Map<string, number[]>();
-  for (const item of list(metric.data)) {
+  for (const item of preferred(list(metric.data).filter((reading) => (pick(reading) ?? 0) > 0), (reading) => clock(reading.date)?.slice(0, 10))) {
     const at = clock(item.date);
     const value = pick(item);
     if (!at || value === undefined || value <= 0) continue;
@@ -113,7 +128,11 @@ function sleep(metric: Raw): [string, Night][] {
     nights.set(day, night);
   };
 
-  for (const item of list(metric.data)) {
+  const nightAt = (item: Raw) => {
+    const to = clock(item.endDate ?? item.end ?? item.sleepEnd ?? item.inBedEnd);
+    return to ? nightOf(to) : clock(item.date)?.slice(0, 10);
+  };
+  for (const item of preferred(list(metric.data), nightAt)) {
     if (typeof item.value === "string") {
       /* One stage at a time, as Apple Health records it: add each to the night it ends. */
       const from = clock(item.startDate ?? item.start);
@@ -175,6 +194,8 @@ function workout(item: Raw): Workout | undefined {
   const avgHr = num(item.avgHeartRate) ?? num(rate.avg) ?? sampled("Avg");
   const maxHr = num(item.maxHeartRate) ?? num(rate.max) ?? sampled("Max");
   const km = kilometres(item.distance);
+  const from = isObject(item.source) ? [item.source.name, item.source.identifier] : [item.source];
+  const source = from.filter((part) => typeof part === "string" && part).join(" ");
 
   return {
     id: typeof item.id === "string" && item.id ? item.id : `${name}-${start}`,
@@ -184,6 +205,7 @@ function workout(item: Raw): Workout | undefined {
     ...(avgHr ? { avgHr: Math.round(avgHr) } : {}),
     ...(maxHr ? { maxHr: Math.round(maxHr) } : {}),
     ...(km && km > 0.05 ? { km: round(km, 2) } : {}),
+    ...(source ? { source } : {}),
   };
 }
 

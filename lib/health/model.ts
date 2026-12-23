@@ -1,5 +1,6 @@
 import type { Day } from "@/lib/github";
 import type { Fields, Night, Workout } from "./parse";
+import { deviceOf, rank } from "./sources";
 
 /*
  * Turns the saved fields into what the health page draws, and works out its three scores. Apple
@@ -73,16 +74,23 @@ const round = (value: number, digits = 1) => Math.round(value * 10 ** digits) / 
 const minuteOf = (start: string) => Number(start.slice(11, 13)) * 60 + Number(start.slice(14, 16));
 
 /**
- * One workout for each thing that was done. Two devices worn at once both record it, so of workouts
- * that share more than half of the shorter one's time, only the longest stays.
+ * One workout for each thing that was done, by Bevel's rule: of two of the same sport that overlap
+ * for at least 80% of the shorter one, only the one from the preferred source stays (sources.ts), or
+ * the longest when that doesn't decide. Two devices can also name one workout differently, so
+ * between devices the sport doesn't have to match.
  */
 export function withoutDoubles(workouts: Workout[]): Workout[] {
   const kept: Workout[] = [];
-  for (const workout of [...workouts].sort((a, b) => b.minutes - a.minutes)) {
+  const best = [...workouts].sort((a, b) => rank(a.source, "workouts") - rank(b.source, "workouts") || b.minutes - a.minutes);
+  for (const workout of best) {
     const from = minuteOf(workout.start);
+    const device = deviceOf(workout.source);
     const double = kept.some((other) => {
       const start = minuteOf(other.start);
-      return Math.min(from + workout.minutes, start + other.minutes) - Math.max(from, start) > workout.minutes / 2;
+      const overlap = Math.min(from + workout.minutes, start + other.minutes) - Math.max(from, start);
+      const otherDevice = deviceOf(other.source);
+      const same = sportName(workout.name) === sportName(other.name) || Boolean(device && otherDevice && device !== otherDevice);
+      return same && overlap >= 0.8 * Math.min(workout.minutes, other.minutes);
     });
     if (!double) kept.push(workout);
   }
