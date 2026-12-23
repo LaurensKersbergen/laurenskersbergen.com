@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     console.error("Health ingest could not save:", error);
     return NextResponse.json({ error: "Could not save" }, { status: 502 });
   }
-  /* The phone's posts double as the clock for the one reading that comes from Google instead. */
+  /* The phone's posts double as the clock for the readings that come from Google instead. */
   const fromGoogle = await syncSoon();
   if (Object.keys(fields).length || fromGoogle) revalidateTag(HEALTH_TAG);
 

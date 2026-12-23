@@ -22,24 +22,29 @@ export interface Day {
  *   last night's sleep score. HRV is compared on a log scale, as it is skewed, and only with
  *   readings of its own kind: Google Health's (RMSSD) and Apple Health's (SDNN) are different sums.
  *
- * Strain (0–100): the day's training load, Banister's TRIMP: for each workout, minutes × how far
- *   the average heart rate sat between resting and maximum (r) × 0.64 e^(1.92 r). Summed for the
- *   day and mapped onto 0–100 as 100 (1 − e^(−load / 150)), so it rises fast, then flattens: an
- *   hour of steady work is about 40, a hard 75-minute race about 70. Maximum heart rate is the highest
- *   any workout recorded, and at least 185.
+ * Strain (0–100): the day's load on the heart, Banister's TRIMP: minutes × how far heart rate sat
+ *   between resting and maximum (r) × 0.64 e^(1.92 r). Counted over every minute of the day, so a
+ *   walk or a bike ride to work adds up too, not only workouts. Minutes count in full from r = 0.3,
+ *   where light exercise starts, and not at all under 0.2, so a day at a desk stays low. A day
+ *   without heart rate by the minute counts its workouts, each at its average. The sum is mapped
+ *   onto 0–100 as 100 (1 − e^(−load / 150)), so it rises fast, then flattens: an hour of steady work
+ *   is about 40, a hard 75-minute race about 70. Maximum heart rate is the highest any workout
+ *   recorded, and at least 185.
  */
 
 export type Point = { date: string; value: number };
 
 export interface HealthDay {
   date: string;
-  /** From Apple Health (SDNN). Left out on a day that has Google Health's. */
+  /** From Apple Health (SDNN). Left out when it's Google Health's own, sent back by the phone. */
   hrv?: number;
   /** From Google Health (RMSSD), see google.ts. */
   rmssd?: number;
   rhr?: number;
   sleep?: Night;
   workouts: Workout[];
+  /** Minutes at each heart rate, from Google Health (google.ts). */
+  heart?: Record<string, number>;
 }
 
 export interface Health {
@@ -83,6 +88,7 @@ export function assemble(fields: Fields): HealthDay[] {
       else if (kind === "hrv-rmssd" && Number(value) > 0) day(date).rmssd = Number(value);
       else if (kind === "rhr" && Number(value) > 0) day(date).rhr = Number(value);
       else if (kind === "sleep") day(date).sleep = JSON.parse(value) as Night;
+      else if (kind === "hr") day(date).heart = JSON.parse(value) as Record<string, number>;
       else if (kind === "w") day(date).workouts.push(JSON.parse(value) as Workout);
     } catch {
       /* A damaged field is one missing reading, not a broken page. */
@@ -126,11 +132,22 @@ export function recoveryScore(days: HealthDay[], index: number) {
   return Math.round(clamp(slept === undefined ? base : 0.75 * base + 0.25 * slept, 0, 100));
 }
 
-/** Banister's TRIMP for one workout. Without a heart rate, a light 0.3 a minute. */
+/** Banister's TRIMP for one minute, at a share of the heart rate reserve. */
+const effort = (reserve: number) => reserve * 0.64 * Math.exp(1.92 * reserve);
+
+/** TRIMP for one workout. Without a heart rate, a light 0.3 a minute. */
 export function trimp(workout: Workout, rest: number, max: number) {
   if (!workout.avgHr || max <= rest) return workout.minutes * 0.3;
-  const reserve = clamp((workout.avgHr - rest) / (max - rest), 0, 1);
-  return workout.minutes * reserve * 0.64 * Math.exp(1.92 * reserve);
+  return workout.minutes * effort(clamp((workout.avgHr - rest) / (max - rest), 0, 1));
+}
+
+/** TRIMP for a whole day of minutes, workouts and all. Rest doesn't count; light effort counts in part. */
+export function dayTrimp(heart: Record<string, number>, rest: number, max: number) {
+  if (max <= rest) return 0;
+  return Object.entries(heart).reduce((sum, [bpm, minutes]) => {
+    const reserve = clamp((Number(bpm) - rest) / (max - rest), 0, 1);
+    return sum + minutes * effort(reserve) * clamp((reserve - 0.2) / 0.1, 0, 1);
+  }, 0);
 }
 
 export const strainScore = (load: number) => Math.round(100 * (1 - Math.exp(-load / 150)));
@@ -201,7 +218,7 @@ const afterSix = (at: string) => {
 
 export function buildHealth(fields: Fields): Health | undefined {
   const days = assemble(fields);
-  const withData = days.filter((day) => day.hrv || day.rmssd || day.rhr || day.sleep || day.workouts.length);
+  const withData = days.filter((day) => day.hrv || day.rmssd || day.rhr || day.sleep || day.workouts.length || day.heart);
   if (!withData.length) return undefined;
   const asOf = withData[withData.length - 1].date;
   const byDate = new Map(days.map((day) => [day.date, day]));
@@ -210,6 +227,8 @@ export function buildHealth(fields: Fields): Health | undefined {
   const usualRest = rests.length ? mean(rests.slice(-30)) : 60;
   const highest = Math.max(185, ...days.flatMap((day) => day.workouts.map((workout) => workout.maxHr ?? 0)));
   const load = (day: HealthDay | undefined) => (day ? day.workouts.reduce((sum, workout) => sum + trimp(workout, day.rhr ?? usualRest, highest), 0) : 0);
+  /* The minutes hold the workouts already. The larger of the two, for a workout the watch missed. */
+  const strain = (day: HealthDay | undefined) => Math.max(load(day), day?.heart ? dayTrimp(day.heart, day.rhr ?? usualRest, highest) : 0);
 
   const recoveries = new Map<string, number>();
   days.forEach((day, i) => {
@@ -220,7 +239,7 @@ export function buildHealth(fields: Fields): Health | undefined {
   /* Today's three scores. Recovery and sleep may be a day behind: the watch reports them in the morning. */
   const latestOf = <T,>(pick: (date: string) => T | undefined) => pick(asOf) ?? pick(shift(asOf, -1));
   const today = [
-    { name: "Strain", value: strainScore(load(byDate.get(asOf))), hue: "orange" },
+    { name: "Strain", value: strainScore(strain(byDate.get(asOf))), hue: "orange" },
     { name: "Recovery", value: latestOf((date) => recoveries.get(date)), hue: "green" },
     { name: "Sleep", value: latestOf((date) => sleepScore(byDate.get(date)?.sleep)), hue: "indigo" },
   ];
