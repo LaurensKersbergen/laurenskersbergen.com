@@ -32,8 +32,9 @@ body:has(.home) > footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  /* Small, as the quiet link brings its own room, so the two still share a row at 320px. */
-  gap: 0.25rem;
+  /* What shows between the two when the quiet one fills in on hover, as between the site's pills.
+     At rest its padding adds to it: 24px to its words, the same as down to the links. */
+  gap: 0.5rem;
   margin-top: 1.5rem;
 }
 
@@ -42,6 +43,11 @@ body:has(.home) > footer {
 .home__more,
 .home__more:hover {
   text-decoration: none;
+}
+
+/* 2px less on the arrow's side: its box has room round the glyph, so equal padding looks uneven. */
+.home__cta {
+  padding-inline-end: 0.875rem;
 }
 
 .home__portrait {
