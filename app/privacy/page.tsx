@@ -7,7 +7,7 @@ export const metadata: Metadata = pageMetadata({
   title: "Privacy",
   description: "What this site keeps about its visitors and newsletter readers, where it goes, and how Laurens Kersbergen uses his own health data here.",
   path: "/privacy",
-  /* Linked from every page's foot, for whoever looks for it; not a page to find him by in search. */
+  /* Not linked from the site: it's here for Google, and for whoever has the address. */
   index: false,
 });
 
