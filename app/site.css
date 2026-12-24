@@ -1435,31 +1435,6 @@
       font-size: 0.875rem;
     }
   }
-
-  /* The privacy link is as quiet as the line it ends. */
-  .footer-legal a {
-    color: inherit;
-    text-decoration: none;
-    transition: color 160ms ease;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .footer-legal a:hover {
-      color: var(--ink);
-    }
-  }
-
-  @media (pointer: coarse) {
-    .footer-legal {
-      align-items: center;
-    }
-
-    .footer-legal a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 2.75rem;
-    }
-  }
 }
 
 /* ------------------------------------------------------------------------------------------ */
