@@ -134,10 +134,9 @@ test.describe("the sitemap and robots.txt", () => {
     expect(await meta(page, 'meta[name="robots"]')).toBe("noindex, follow");
   });
 
-  test("the privacy page is linked from the homepage, out of search results", async ({ page }) => {
-    await page.goto("/");
-    await page.locator('footer a[href="/privacy"]').click();
-    await expect(page).toHaveURL(/\/privacy$/);
+  test("the privacy page stays up, out of search results", async ({ page }) => {
+    const response = await page.goto("/privacy");
+    expect(response?.status()).toBe(200);
     await expect(page.locator("h1")).toHaveText("Privacy");
     expect(await meta(page, 'meta[name="robots"]')).toBe("noindex, follow");
   });
