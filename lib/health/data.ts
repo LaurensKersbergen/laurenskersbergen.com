@@ -1,10 +1,10 @@
-import { buildHealth, type Health } from "@/lib/health/model";
-import { readFields } from "@/lib/health/store";
-import * as sample from "./sample";
+import * as sample from "@/lib/sample";
+import { buildHealth, type Health } from "./model";
+import { readFields } from "./store";
 
 /**
  * The health page's numbers: the real ones once Health Auto Export has sent any (lib/health), and
- * until then the made-up ones in ./sample.ts, so a preview still shows the layout. The live site
+ * until then the made-up ones in lib/sample.ts, so a preview still shows the layout. The live site
  * never shows made-up numbers: there, no data yet means empty charts that say so.
  */
 export async function getHealth(): Promise<Health> {

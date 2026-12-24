@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { aboutMarkdown, homeMarkdown, llmsFullTxt, llmsTxt, markdownPages, pageMarkdown, projectMarkdown, projectsMarkdown, proseOf } from "./markdown";
-import { summary } from "./profile";
+import { aboutMarkdown, healthMarkdown, homeMarkdown, llmsFullTxt, llmsTxt, markdownPages, pageMarkdown, projectMarkdown, projectsMarkdown, proseOf } from "./markdown";
+import { getProducts } from "./products";
+import { homeAside, homeLead, summary } from "./profile";
 import { getProjects } from "./projects";
 import { siteUrl } from "./site";
 
@@ -9,13 +10,13 @@ const projects = getProjects("production");
 /** Words that are only in the project scenes' made-up interfaces (components/scenes): never about Laurens. */
 const sceneText = ["Apple Pay in NL", "3DS2 migration", "Priya", "Kies je snelheid", "Q3 plan", "Invoice export", "Blok 6"];
 
-const every = () => [homeMarkdown(projects), aboutMarkdown(), projectsMarkdown(projects), ...projects.map((project) => projectMarkdown(project.slug)!), llmsTxt(projects), llmsFullTxt(projects)];
+const every = () => [homeMarkdown(projects), aboutMarkdown(), healthMarkdown(), projectsMarkdown(projects), ...projects.map((project) => projectMarkdown(project.slug)!), llmsTxt(projects), llmsFullTxt(projects)];
 
 describe("the markdown twins", () => {
   it("has one for each indexed page", () => {
-    expect(markdownPages(projects)).toEqual(["/", "/about", "/projects", ...projects.map((project) => `/projects/${project.slug}`)]);
+    expect(markdownPages(projects)).toEqual(["/", "/about", "/projects", "/health", ...projects.map((project) => `/projects/${project.slug}`)]);
     for (const path of markdownPages(projects)) expect(pageMarkdown(path), path).toMatch(/^# /);
-    expect(pageMarkdown("/listening")).toBeNull();
+    for (const path of ["/listening", "/privacy", "/tweets"]) expect(pageMarkdown(path)).toBeNull();
     expect(projectMarkdown("no-such-project")).toBeNull();
   });
 
@@ -32,6 +33,12 @@ describe("the markdown twins", () => {
       expect(markdown).not.toContain("\u00A0");
       expect(markdown).not.toMatch(/\]\(\//);
     }
+  });
+
+  it("gives the homepage's words, its work and every product on it", () => {
+    const home = homeMarkdown(projects);
+    for (const words of [homeLead, homeAside, ...projects.map((project) => project.tagline)]) expect(home).toContain(words);
+    for (const product of getProducts(projects)) expect(home).toContain(product.line);
   });
 
   it("gives the about page's words and work", () => {
@@ -66,7 +73,7 @@ describe("llms.txt", () => {
   });
 
   it("links each page's markdown twin", () => {
-    for (const path of ["/index.md", "/about.md", "/projects.md", ...projects.map((project) => `/projects/${project.slug}.md`)]) expect(text).toContain(`(${siteUrl}${path})`);
+    for (const path of ["/index.md", "/about.md", "/projects.md", "/health.md", ...projects.map((project) => `/projects/${project.slug}.md`)]) expect(text).toContain(`(${siteUrl}${path})`);
   });
 
   it("puts every page in the full file", () => {

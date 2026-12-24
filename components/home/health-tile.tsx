@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { ArrowRightIcon, BoltIcon, HeartIcon } from "@kit/ui";
-import { Metric, Ring } from "./health/charts";
-import { getHealth } from "./health-data";
+import { Metric, Ring } from "@/components/health/charts";
+import { getHealth } from "@/lib/health/data";
 
 /**
  * Health on the home page: today as the three rings the health page opens with, and under them
  * resting HRV and resting heart rate, each a card with its latest value and its line. The
  * heading's link goes to the health page, where all of it is. The numbers are the health page's
- * (./health-data.ts); the props replace them, for the stress-test fixtures.
+ * (lib/health/data.ts); the props replace them, for the stress-test fixtures.
  */
 type Series = { date: string; value: number }[];
 
@@ -22,7 +22,7 @@ export async function HealthTile(props: { rings?: readonly { name: string; value
         <h2 id="health-title" className="tile-title">
           Health
         </h2>
-        <Link href="/lab/health" className="tile-link">
+        <Link href="/health" className="tile-link">
           All health data
           <ArrowRightIcon size={14} />
         </Link>

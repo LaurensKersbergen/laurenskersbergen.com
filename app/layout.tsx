@@ -4,10 +4,7 @@ import localFont from "next/font/local";
 import { RevealObserver } from "@/components/reveal-observer";
 import { RevealOnLoad } from "@/components/reveal-on-load";
 import { SiteFooter } from "@/components/site-footer";
-import { SiteIsland } from "@/components/site-island";
 import { KeyboardShortcuts } from "@/components/keyboard-shortcuts";
-import { LiquidGlass } from "@/components/liquid-glass";
-import { HeaderBookCall, SiteName } from "@/components/site-name";
 import { UISounds } from "@/components/ui-sounds";
 import { siteDescription, siteName, siteTitle, siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -32,7 +29,7 @@ export const metadata: Metadata = {
   },
 };
 
-// Lets the floating menu sit above the iPhone home indicator with env(safe-area-inset-bottom).
+// Lets the page run under the notch and the home indicator, and keep clear of them with env(safe-area-inset-*).
 export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
@@ -67,16 +64,10 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: motionFlag }} />
       </head>
       <body className="min-h-svh">
-        {/* The first stop for a keyboard: straight past the header to the page's own content. */}
+        {/* The first stop for a keyboard: straight to the page's own content. */}
         <a href="#main" className="skip-link">
           skip to content
         </a>
-        <header>
-          <SiteName />
-          <HeaderBookCall />
-          <SiteIsland />
-          <LiquidGlass />
-        </header>
         <main id="main" tabIndex={-1}>
           {children}
         </main>

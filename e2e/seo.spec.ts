@@ -1,11 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
+import { principles } from "../lib/approach";
 import { getProjects } from "../lib/projects";
 
 const site = "https://www.laurenskersbergen.com";
 const published = getProjects("production");
 
-/** The pages search engines should index: the menu's pages and every published project. */
-const indexed = ["/", "/projects", "/about", ...published.map((project) => `/projects/${project.slug}`)];
+/** The pages search engines should index: the site's own pages and every published project. */
+const indexed = ["/", "/projects", "/about", "/health", ...published.map((project) => `/projects/${project.slug}`)];
 
 const meta = (page: Page, selector: string) => page.locator(`head ${selector}`).first().getAttribute("content");
 
@@ -117,7 +118,7 @@ test.describe("the sitemap and robots.txt", () => {
     const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
     expect(urls.sort()).toEqual(indexed.map((path) => (path === "/" ? site : `${site}${path}`)).sort());
     expect(xml).not.toContain("/stage");
-    expect(xml).not.toContain("/listening");
+    for (const path of ["/listening", "/tweets", "/privacy"]) expect(xml).not.toContain(path);
   });
 
   test("robots.txt allows the pages, keeps crawlers out of the API and names the sitemap", async ({ request }) => {
@@ -128,14 +129,16 @@ test.describe("the sitemap and robots.txt", () => {
     expect(text).toContain(`Sitemap: ${site}/sitemap.xml`);
   });
 
-  test("the listening page stays up, out of search results", async ({ page }) => {
-    const response = await page.goto("/listening");
-    expect(response?.status()).toBe(200);
-    expect(await meta(page, 'meta[name="robots"]')).toBe("noindex, follow");
-  });
+  for (const path of ["/listening", "/tweets"]) {
+    test(`${path} stays up, out of search results`, async ({ page }) => {
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(200);
+      expect(await meta(page, 'meta[name="robots"]')).toBe("noindex, follow");
+    });
+  }
 
-  test("the privacy page is linked from the homepage, out of search results", async ({ page }) => {
-    await page.goto("/");
+  test("the privacy page is linked from the foot of a page, out of search results", async ({ page }) => {
+    await page.goto("/about");
     await page.locator('footer a[href="/privacy"]').click();
     await expect(page).toHaveURL(/\/privacy$/);
     await expect(page.locator("h1")).toHaveText("Privacy");
@@ -217,22 +220,24 @@ test.describe("addresses the site no longer has", () => {
   });
 
   test("the development-only stage pages are 404 in production", async ({ request }) => {
-    expect((await request.get("/stage/miro-hero")).status()).toBe(404);
+    for (const path of ["/stage/miro-hero", "/stage/home/worst"]) expect((await request.get(path)).status(), path).toBe(404);
   });
 });
 
 test.describe("what a crawler gets without running scripts", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("the homepage's headline, projects, timeline and links are in the HTML", async ({ page }) => {
+  test("the homepage's name, projects, principles and links are in the HTML", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Laurens Kersbergen, product manager in Amsterdam.");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Laurens Kersbergen");
     for (const project of published) {
-      await expect(page.locator(`a.project-card[href="/projects/${project.slug}"]`)).toContainText(project.title);
+      await expect(page.locator(`a.showcase-card[href="/projects/${project.slug}"]`)).toContainText(project.title);
     }
-    await expect(page.getByRole("heading", { level: 2, name: "The last ~10 years" })).toBeVisible();
-    await expect(page.locator('header a[href="/projects"]')).toHaveCount(1);
-    await expect(page.locator('header a[href="/about"]')).toHaveCount(1);
+    for (const principle of principles) {
+      await expect(page.getByRole("heading", { level: 3, name: principle.title })).toHaveCount(1);
+      await expect(page.getByText(principle.text)).toHaveCount(1);
+    }
+    for (const path of ["/projects", "/about", "/health"]) await expect(page.locator(`main a[href="${path}"]`)).toHaveCount(1);
   });
 
   test("a project page's title and intro are in the HTML, and its scenes stay out of the outline", async ({ page }) => {

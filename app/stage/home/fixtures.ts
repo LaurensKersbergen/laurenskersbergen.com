@@ -1,9 +1,9 @@
 import type { Card } from "@/lib/projects";
-import type { Row } from "../rows";
+import type { Row } from "@/components/home/rows";
 import type { Tweet } from "@/lib/tweets";
 
 /*
- * Worst-case data for the lab's components (/lab/break/worst): every value is one a real project,
+ * Worst-case data for the homepage's components (/stage/home/worst): every value is one a real project,
  * post or tracker could produce. Long names, a one-letter name, an address with nowhere to
  * break, counts with thousands, scores at both ends and past them, series with one point or none.
  * Kept as the regression test for the next change to these components. Dev only.

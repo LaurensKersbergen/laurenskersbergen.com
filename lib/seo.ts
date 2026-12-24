@@ -103,7 +103,7 @@ function role(job: Job, property: "worksFor" | "alumniOf") {
 /*
  * Who he is (description, from lib/profile.ts), what he knows about, his occupation, and his work
  * as dated roles: the current job under worksFor, the ones before under alumniOf. All of it is on
- * the about page (its lead, prose and work rows) and the homepage.
+ * the about page (its lead, prose and work rows).
  */
 export const person = {
   "@type": "Person",
@@ -192,6 +192,31 @@ export function aboutGraph(description: string) {
         mainEntity: { "@id": personId },
         dateModified: pageUpdated["/about"],
       },
+      person,
+      website,
+    ],
+  };
+}
+
+/** The health page: what it shows and whose it is. Never the readings themselves, which change by the day. */
+export function healthGraph(description: string) {
+  const url = `${siteUrl}/health`;
+  const crumbs = breadcrumbs([{ name: "Health", path: "/health" }]);
+  return {
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": url,
+        url,
+        name: `Health | ${siteName}`,
+        description,
+        inLanguage: "en",
+        isPartOf: { "@id": websiteId },
+        about: { "@id": personId },
+        dateModified: pageUpdated["/health"],
+        breadcrumb: { "@id": crumbs["@id"] },
+      },
+      crumbs,
       person,
       website,
     ],

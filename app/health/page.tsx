@@ -4,13 +4,17 @@ import { BoltIcon, HeartIcon, MoonIcon } from "@kit/ui";
 import { Heatmap } from "@/components/heatmap";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { SubscribeCard } from "@/components/subscribe";
-import { pageMetadata } from "@/lib/seo";
-import { getHealth } from "../health-data";
-import { DayBars, levelOf, Metric, Nights, recoveryLevels, Ring, Stages } from "./charts";
-import "../lab.css";
+import { DayBars, levelOf, Metric, Nights, recoveryLevels, Ring, Stages } from "@/components/health/charts";
+import { JsonLd } from "@/components/json-ld";
+import { getHealth } from "@/lib/health/data";
+import { healthIntro, healthSource } from "@/lib/profile";
+import { healthGraph, pageMetadata } from "@/lib/seo";
+import "../home.css";
 
-export const metadata: Metadata = pageMetadata({ title: "Health (lab)", path: "/lab/health", index: false });
+/* For search results and link previews. */
+const metaDescription = "The health data of Laurens Kersbergen, kept up to date from Fitbit and Apple Health: recovery, heart rate variability, sleep, CrossFit and HYROX training.";
 
+export const metadata: Metadata = pageMetadata({ title: "Health", description: metaDescription, path: "/health" });
 
 /** A chart's place when it has nothing to draw yet. */
 const Empty = () => <p className="metric__empty">No readings yet</p>;
@@ -31,12 +35,13 @@ export default async function HealthPage() {
   return (
     <div className="page-top">
       <div className="shell">
-        <Breadcrumb home="/lab" trail={[{ label: "Health" }]} />
+        <JsonLd data={healthGraph(metaDescription)} />
+        <Breadcrumb trail={[{ label: "Health" }]} />
         <header className="health-hero" data-reveal>
           <div>
             <h1 className="display-xl">Health</h1>
             <p className="intro-text">
-              CrossFit, HYROX and enough sleep to do both. <span className="health-hero__muted">Tracked with Fitbit and Apple Health.</span>
+              {healthIntro} <span className="health-hero__muted">{healthSource}</span>
             </p>
           </div>
           <div className="health-today">
@@ -183,7 +188,7 @@ export default async function HealthPage() {
           </div>
         </section>
       </div>
-      <div className="lab-page__subscribe">
+      <div className="page-subscribe">
         <SubscribeCard />
       </div>
     </div>

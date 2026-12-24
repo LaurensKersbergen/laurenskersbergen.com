@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { getProjects } from "../lib/projects";
-import { homeHeadline } from "../lib/profile";
+import { homeAside, homeLead } from "../lib/profile";
 
 /*
  * What answer engines and AI agents read (lib/markdown.ts, middleware.ts): /llms.txt and
@@ -10,7 +10,7 @@ import { homeHeadline } from "../lib/profile";
 
 const site = "https://www.laurenskersbergen.com";
 const published = getProjects("production");
-const pages = ["/", "/about", "/projects", ...published.map((project) => `/projects/${project.slug}`)];
+const pages = ["/", "/about", "/projects", "/health", ...published.map((project) => `/projects/${project.slug}`)];
 const twin = (path: string) => (path === "/" ? "/index.md" : `${path}.md`);
 
 /** Words only the project scenes' made-up interfaces say (components/scenes): never about Laurens. */
@@ -20,9 +20,10 @@ const browserAccept = "text/html,application/xhtml+xml,application/xml;q=0.9,ima
 
 /** What each page's twin must say: its title and the words it opens with. */
 function keyFacts(path: string): string[] {
-  if (path === "/") return ["# Laurens Kersbergen", "product manager in Amsterdam", "AI and core product at Miro"];
+  if (path === "/") return ["# Laurens Kersbergen", "Product manager in Amsterdam", "AI and core product at Miro", "## Approach", "Olna"];
   if (path === "/about") return ["# About me", "I'm Laurens Kersbergen, a product manager in Amsterdam.", "core product and AI at Miro", "Vinla", "KPN", "Growth Tribe"];
   if (path === "/projects") return ["# Projects", ...published.map((project) => project.title)];
+  if (path === "/health") return ["# Health", "CrossFit, HYROX and enough sleep to do both."];
   const project = published.find((p) => `/projects/${p.slug}` === path)!;
   return [`# ${project.title}`, project.intro];
 }
@@ -92,7 +93,7 @@ test.describe("the markdown twins", () => {
   }
 
   test("a page without a twin, and the route that builds them, are 404s", async ({ request }) => {
-    for (const path of ["/listening.md", "/projects/no-such-project.md", "/markdown/about", "/markdown/index", "/markdown"]) {
+    for (const path of ["/listening.md", "/tweets.md", "/projects/no-such-project.md", "/markdown/about", "/markdown/index", "/markdown"]) {
       expect((await request.get(path)).status(), path).toBe(404);
     }
     expect((await request.get("/listening", { headers: { Accept: "text/markdown" } })).headers()["content-type"]).toContain("text/html");
@@ -131,9 +132,12 @@ test.describe("the about page, for people and agents", () => {
 test.describe("the homepage's markdown", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("says what the headline says", async ({ page }) => {
+  test("opens with the words the page opens with", async ({ page, request }) => {
     await page.goto("/");
-    const squash = (text: string) => text.replace(/\s+/g, "");
-    expect(squash((await page.locator("h1").textContent()) ?? "")).toBe(squash(homeHeadline));
+    const markdown = await (await request.get("/index.md")).text();
+    for (const words of [homeLead, homeAside]) {
+      await expect(page.getByText(words)).toBeVisible();
+      expect(markdown).toContain(words);
+    }
   });
 });

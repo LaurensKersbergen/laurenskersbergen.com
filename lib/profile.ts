@@ -31,7 +31,7 @@ export const background = [
 
 /**
  * What he knows about, for the structured data's knowsAbout: each one named on the about page or
- * the homepage (the lead, the prose, the timeline and Approach).
+ * the homepage (the lead, the prose, the work and Approach).
  */
 export const knowsAbout = [
   "Product management",
@@ -131,14 +131,17 @@ export const projectsIntro = "Work by Laurens Kersbergen at Miro, Growth Tribe a
  * (Vercel clones the repository shallowly, so git has no history to ask). A project's date is its
  * frontmatter's `updated`.
  */
-export const pageUpdated: Record<"/" | "/about" | "/projects", string> = {
-  "/": "2026-12-21",
+export const pageUpdated: Record<"/" | "/about" | "/projects" | "/health", string> = {
+  "/": "2026-12-24",
   "/about": "2026-12-21",
   "/projects": "2026-12-21",
+  "/health": "2026-12-24",
 };
 
-/**
- * The homepage's headline as it reads (components/home/intro.tsx, which lays it out word by word
- * for its logos), for /index.md. e2e/aeo.spec.ts checks the two still say the same thing.
- */
-export const homeHeadline = "Laurens Kersbergen, product manager in Amsterdam. AI and core product at Miro, after years in growth from my own shop to KPN.";
+/** The homepage's words under his name (app/page.tsx), which /index.md opens with too. */
+export const homeLead = "Product manager in Amsterdam. AI and core product at Miro, after years in growth from my own shop to KPN.";
+export const homeAside = "I also build products on my own, and now and then I write notes on building with AI.";
+
+/** The health page's opening (app/health/page.tsx), and /health.md's. */
+export const healthIntro = "CrossFit, HYROX and enough sleep to do both.";
+export const healthSource = "Tracked with Fitbit and Apple Health.";

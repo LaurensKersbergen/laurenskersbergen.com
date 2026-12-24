@@ -1,4 +1,4 @@
-/* The homepage's Approach (components/home/approach.tsx), here so /index.md can say it too.
+/* The homepage's Approach (components/home/approach-cards.tsx), here so /index.md can say it too.
    Draft copy in the voice of valdivia.works's Approach, in first person like the rest of the site:
    a plain title, then what Laurens does and what it gives the team. Written for the two people
    "work with me" is for: recruiters at AI companies, and teams that want an AI product lead full

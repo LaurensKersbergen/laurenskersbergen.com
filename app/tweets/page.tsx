@@ -4,16 +4,19 @@ import { Breadcrumb } from "@/components/breadcrumb";
 import { SubscribeCard } from "@/components/subscribe";
 import { pageMetadata } from "@/lib/seo";
 import { xProfile, type Tweet } from "@/lib/tweets";
-import { TweetItem } from "../tweets";
-import { getTweets } from "../tweets-data";
-import "../lab.css";
+import { TweetItem } from "@/components/home/tweets";
+import { getTweets } from "@/lib/tweets-data";
+import "../home.css";
 
-export const metadata: Metadata = pageMetadata({ title: "Tweets (lab)", path: "/lab/tweets", index: false });
+/* Out of search, the sitemap and llms.txt while there is little here: only posts of the past year
+   show (lib/tweets.ts). To let it in, drop `index`, and add it where /health is in app/sitemap.ts,
+   lib/markdown.ts, lib/markdown-routes.ts and middleware.ts. */
+export const metadata: Metadata = pageMetadata({ title: "Tweets", description: "Short notes by Laurens Kersbergen on AI, product and building things on his own, from his posts on X.", path: "/tweets", index: false });
 
 const monthOf = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 
 /**
- * A sketch of a page for his posts on X: the latest 25 as text on the site, newest first under the
+ * His posts on X: the latest 25 as text on the site, newest first under the
  * month it was written, so search and answer engines can read them here.
  */
 export default async function TweetsPage() {
@@ -24,7 +27,7 @@ export default async function TweetsPage() {
   return (
     <div className="page-top">
       <div className="shell">
-        <Breadcrumb home="/lab" trail={[{ label: "Tweets" }]} />
+        <Breadcrumb trail={[{ label: "Tweets" }]} />
       </div>
       <div className="shell tweets-layout">
         <h1 className="display-xl tweets-layout__title" data-reveal>
@@ -53,7 +56,7 @@ export default async function TweetsPage() {
           ))}
         </div>
       </div>
-      <div className="lab-page__subscribe">
+      <div className="page-subscribe">
         <SubscribeCard />
       </div>
     </div>

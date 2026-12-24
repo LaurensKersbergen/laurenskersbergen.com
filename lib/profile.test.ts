@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { getProject } from "./projects";
-import { aboutLead, aboutProse, background, knowsAbout, occupation, summary, work } from "./profile";
+import { aboutLead, aboutProse, background, healthIntro, homeAside, homeLead, knowsAbout, occupation, summary, work } from "./profile";
 
-const all = () => [summary, ...background, ...knowsAbout, occupation.name, occupation.description, aboutLead.who, aboutLead.now, ...aboutProse].join("\n");
+const all = () => [summary, ...background, ...knowsAbout, occupation.name, occupation.description, aboutLead.who, aboutLead.now, ...aboutProse, homeLead, homeAside, healthIntro].join("\n");
 
 describe("the profile", () => {
   it("leads with both ways he wants to be found", () => {

@@ -15,8 +15,8 @@ async function asset(...parts: string[]) {
 }
 
 /**
- * A link preview in the site's own look: white, Geist, the avatar and name in the top-left corner
- * as in the header, a title with a quieter line under it, and the address at the foot. Rendered at
+ * A link preview in the site's own look: white, Geist, the avatar and name in the top-left
+ * corner, a title with a quieter line under it, and the address at the foot. Rendered at
  * build time, so it reads its fonts and avatar from disk.
  */
 export async function ogImage({ title, subtitle }: { title: string; subtitle: string }) {

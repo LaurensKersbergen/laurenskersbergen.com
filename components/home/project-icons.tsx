@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
  */
 function Tile({ ground, children }: { ground: string; children: ReactNode }) {
   return (
-    <svg viewBox="0 0 24 24" className="lab__mark lab__mark--icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="home__mark home__mark--icon" aria-hidden="true">
       <rect width="24" height="24" rx="6" fill={ground} />
       <g fill="none" stroke="#fff" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
         {children}

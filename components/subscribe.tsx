@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { MailIcon, SpinnerIcon } from "@kit/ui";
+import { track } from "@/lib/analytics";
 import { email as contact } from "@/lib/site";
 import { subscribeAction, type SubscribeState } from "./subscribe-action";
 
@@ -38,7 +39,10 @@ function SubscribeField({ className, note }: { className?: string; note?: string
   /* The pressed button is gone once it's sent, so the focus moves on with the reader: to the
      message, which a screen reader then reads out, or back to an address that needs fixing. */
   useEffect(() => {
-    if (state.result === "sent") message.current?.focus({ preventScroll: true });
+    if (state.result === "sent") {
+      message.current?.focus({ preventScroll: true });
+      track("newsletter_signup");
+    }
     if (state.result === "invalid") input.current?.focus();
   }, [state]);
   useEffect(() => {
@@ -117,14 +121,6 @@ function SubscribeField({ className, note }: { className?: string; note?: string
       )}
     </div>
   );
-}
-
-/**
- * The field alone, for a narrow column: the homepage sketch's left side, where the sentence
- * before it says what you subscribe to, in the same type as the rest of the words.
- */
-export function SubscribeInline() {
-  return <SubscribeField className="subscribe-inline" />;
 }
 
 /**

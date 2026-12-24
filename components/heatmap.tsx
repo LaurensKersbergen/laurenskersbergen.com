@@ -24,7 +24,8 @@ export function Heatmap({ days, unit, label }: { days: Day[]; unit: string; labe
 
   return (
     <div className="heatmap" style={{ "--weeks": weeks } as CSSProperties}>
-      <div className="heatmap__scroll">
+      {/* It scrolls sideways in a narrow column, so it takes focus for the arrow keys. */}
+      <div className="heatmap__scroll" role="img" aria-label={label} tabIndex={0}>
         <div className="heatmap__months" aria-hidden="true">
           {monthAt.map((month) => (
             <span key={`${month.name}-${month.week}`} style={{ gridColumn: month.week + 2 }}>
@@ -32,7 +33,7 @@ export function Heatmap({ days, unit, label }: { days: Day[]; unit: string; labe
             </span>
           ))}
         </div>
-        <div className="heatmap__grid" role="img" aria-label={label}>
+        <div className="heatmap__grid">
           {["", "Mon", "", "Wed", "", "Fri", ""].map((name, row) => (
             <span key={row} className="heatmap__day" style={{ gridRow: row + 1 }} aria-hidden="true">
               {name}

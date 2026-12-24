@@ -13,7 +13,7 @@ const metaDescription =
 
 export const metadata: Metadata = pageMetadata({ title: "Projects", description: metaDescription, path: "/projects" });
 
-/** Every project as the homepage's cards, in a grid (site.css, .project-grid): three across, two on tablets, one on phones. */
+/** Every project as a card, in a grid (site.css, .project-grid): three across, two on tablets, one on phones. */
 export default function ProjectsPage() {
   const projects = getProjects().map(toCard);
 
@@ -28,7 +28,7 @@ export default function ProjectsPage() {
       <ul className="project-grid">
         {projects.map((project, i) => (
           <li key={project.slug} data-reveal style={{ "--reveal-delay": `${(i % 3) * 90}ms` } as CSSProperties}>
-            <ProjectCard project={project} heading="h2" />
+            <ProjectCard project={project} />
           </li>
         ))}
       </ul>

@@ -49,7 +49,7 @@ export function TweetsTile({ items }: { items: Tweet[] }) {
         <h2 id="tweets-title" className="tile-title">
           Tweets
         </h2>
-        <Link href="/lab/tweets" className="tile-link">
+        <Link href="/tweets" className="tile-link">
           All tweets
           <ArrowRightIcon size={14} />
         </Link>

@@ -24,11 +24,11 @@ export function pageForMarkdownPath(pathname: string): string | null {
 }
 
 /**
- * Whether an address has the shape of a page with a twin: the homepage, /about, /projects or one
- * project. Whether that project exists is the markdown route's to say (it is a 404 if not).
+ * Whether an address has the shape of a page with a twin: the homepage, /about, /projects, /health or
+ * one project. Whether that project exists is the markdown route's to say (it is a 404 if not).
  */
 export function isPagePath(pathname: string) {
-  return pathname === "/" || pathname === "/about" || pathname === "/projects" || /^\/projects\/[a-z0-9-]+$/.test(pathname);
+  return pathname === "/" || pathname === "/about" || pathname === "/projects" || pathname === "/health" || /^\/projects\/[a-z0-9-]+$/.test(pathname);
 }
 
 /** The internal route that builds a page's markdown: "/" is "/markdown/index". */

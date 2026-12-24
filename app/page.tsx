@@ -1,38 +1,103 @@
-import { Approach } from "@/components/home/approach";
-import { Contact } from "@/components/home/contact";
-import { Intro } from "@/components/home/intro";
-import { ProjectCarousel } from "@/components/home/project-carousel";
-import { Timeline } from "@/components/home/timeline";
 import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRightIcon, ArrowUpRightIcon, buttonClass } from "@kit/ui";
+import type { CSSProperties } from "react";
+import { BookCall } from "@/components/book-call";
+import { GithubTile } from "@/components/github-tile";
+import { ApproachCards } from "@/components/home/approach-cards";
+import { HealthTile } from "@/components/home/health-tile";
+import { Rows } from "@/components/home/rows";
+import { TweetsTile } from "@/components/home/tweets";
 import { JsonLd } from "@/components/json-ld";
+import { ShowcaseCard } from "@/components/showcase-card";
+import { getProducts } from "@/lib/products";
+import { homeAside, homeLead } from "@/lib/profile";
 import { getProjects, toCard } from "@/lib/projects";
 import { homeGraph, pageMetadata } from "@/lib/seo";
+import { siteName, socials } from "@/lib/site";
+import { getTweets } from "@/lib/tweets-data";
+import "./home.css";
 
 export const metadata: Metadata = pageMetadata({ path: "/" });
 
-export default function Home() {
-  const projects = getProjects().map(toCard);
+/**
+ * The homepage in two columns. Who Laurens is stays in view on the left while the work scrolls
+ * past on the right: the project scenes first, then a plain list of the products he made himself,
+ * his latest posts, today's health, a year of GitHub, then how he works. On the left, under the
+ * words: "work with me", the about page, and where else to find him. So this page does without
+ * the site's footer, which would only say the same again (home.css hides it here). Its words are
+ * in lib (profile.ts, products.ts, approach.ts, the projects), where /index.md reads them too.
+ */
+export default async function Home() {
+  const tweets = await getTweets();
+  const projects = getProjects();
 
   return (
-    <div className="page-top">
+    <div className="page-top shell home">
       <JsonLd data={homeGraph()} />
-      <Intro />
-      {/* One rhythm, measured on what you see (a line's baseline or a card's or button's edge, to
-          the capitals of what comes next): 144px between sections, 96px on phones, the footer
-          included. The intro sits a step closer to the work it opens (120px, 80px on phones). Each
-          margin is that gap less the room the section above keeps under its last line or box; the
-          footer keeps the same gap itself (site.css). */}
-      <div className="mt-[101px] max-md:mt-[66px]">
-        <ProjectCarousel projects={projects} />
-      </div>
-      <div className="mt-[112px] max-md:mt-[65px]">
-        <Timeline />
-      </div>
-      <div className="mt-[118px] max-md:mt-[75px]">
-        <Approach />
-      </div>
-      <div className="mt-[129px] max-md:mt-[84px]">
-        <Contact />
+      <aside className="home__aside" data-reveal>
+        <Image src="/images/laurens-portrait.webp" alt="An engraved portrait of Laurens Kersbergen, smiling" width={1254} height={1254} priority sizes="96px" className="home__portrait" />
+        <h1 className="home__name">{siteName}</h1>
+        <p className="home__lead">{homeLead}</p>
+        <p className="home__lead home__lead--muted">{homeAside}</p>
+        <div className="home__actions">
+          <BookCall className={`${buttonClass({ variant: "primary" })} home__cta`}>
+            Work with me
+            <ArrowUpRightIcon size={14} />
+          </BookCall>
+          <Link href="/about" className={`${buttonClass({ variant: "ghost" })} home__more`}>
+            More about me
+          </Link>
+        </div>
+        <nav aria-label="Elsewhere" className="home__social">
+          {socials.map((social) => (
+            <a key={social.label} href={social.href} {...(social.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}>
+              {social.label}
+            </a>
+          ))}
+        </nav>
+      </aside>
+
+      <div className="home__main">
+        <section aria-labelledby="selected-work">
+          <div className="tile-head" data-reveal>
+            <h2 id="selected-work" className="tile-title">
+              Selected work
+            </h2>
+            <Link href="/projects" className="tile-link">
+              All projects
+              <ArrowRightIcon size={14} />
+            </Link>
+          </div>
+          <ul className="home__cards showcase-grid">
+            {projects.map(toCard).map((project, i) => (
+              <li key={project.slug} data-reveal style={{ "--reveal-delay": `${(i % 2) * 90}ms` } as CSSProperties}>
+                <ShowcaseCard project={project} />
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="products" className="home__section">
+          <h2 id="products" className="home__title home__head" data-reveal>
+            Projects
+          </h2>
+          <Rows rows={getProducts(projects)} />
+        </section>
+
+        <TweetsTile items={tweets} />
+
+        <HealthTile />
+
+        <GithubTile />
+
+        <section aria-labelledby="approach" className="home__section">
+          <h2 id="approach" className="home__title" data-reveal>
+            Approach
+          </h2>
+          <ApproachCards />
+        </section>
       </div>
     </div>
   );

@@ -16,7 +16,7 @@ const description =
 
 export const metadata: Metadata = pageMetadata({ title: "About", description, path: "/about" });
 
-/* The jobs, newest first, from the homepage's timeline (lib/timeline.ts). The side projects have
+/* The jobs, newest first, from lib/timeline.ts. The side projects have
    their own page. */
 const work = timeline.filter((entry) => entry.name !== "Side projects");
 
@@ -24,7 +24,7 @@ const delay = (ms: number) => ({ "--reveal-delay": `${ms}ms` }) as CSSProperties
 
 /**
  * The title and portrait on the left, the words on the right, starting level with the portrait:
- * the words open a size up with the second sentence quieter, as the homepage's intro does, then
+ * the words open a size up with the second sentence quieter, then
  * the work as rows, then one way in. No section labels:
  * each part reads for what it is. On wide screens the title and portrait stay in view together
  * while the words scroll past them; below 992px it all stacks. The words live in lib/profile.ts,

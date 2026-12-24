@@ -1,8 +1,8 @@
 import type { Day } from "@/lib/github";
 
 /*
- * Made-up numbers and posts for the /lab sketches, so the pages can be judged as layouts before
- * anything real is connected. Nothing here is true: the real figures come from lib/health and the
+ * Made-up numbers and posts for development and previews, so the pages can be judged as layouts
+ * where nothing real is connected. Nothing here is true: the real figures come from lib/health and the
  * real posts from lib/tweets.ts, and the live site never falls back on these. The same seed gives
  * the same numbers on every build.
  */
