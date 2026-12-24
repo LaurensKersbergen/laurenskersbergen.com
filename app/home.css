@@ -127,6 +127,17 @@ body:has(.home) > footer {
   gap: 1.25rem;
 }
 
+/* As the page opens, the cards follow the intro in reading order, each gap a little shorter than
+   the last (--open-delay). Scrolled into view, only the right one of a pair waits. On phones, one
+   card at a time, nothing does. */
+@media (width >= 48rem) {
+  .home__cards > li { --open-delay: 210ms; }
+  .home__cards > li:nth-child(1) { --open-delay: 60ms; }
+  .home__cards > li:nth-child(2) { --open-delay: 120ms; }
+  .home__cards > li:nth-child(3) { --open-delay: 170ms; }
+  .home__cards > li:nth-child(even) { --reveal-delay: 60ms; }
+}
+
 .home__section,
 .home .tile-section {
   margin-top: 7rem;

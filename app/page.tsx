@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { preload } from "react-dom";
 import { ArrowRightIcon, ArrowUpRightIcon, buttonClass } from "@kit/ui";
-import type { CSSProperties } from "react";
 import { BookCall } from "@/components/book-call";
 import { GithubTile } from "@/components/github-tile";
 import { ApproachCards } from "@/components/home/approach-cards";
@@ -11,6 +11,7 @@ import { Rows } from "@/components/home/rows";
 import { TweetsTile } from "@/components/home/tweets";
 import { JsonLd } from "@/components/json-ld";
 import { ShowcaseCard } from "@/components/showcase-card";
+import { HORI_REST_PICTURE } from "@/lib/hori-season";
 import { getProducts } from "@/lib/products";
 import { homeAside, homeLead } from "@/lib/profile";
 import { getProjects, toCard } from "@/lib/projects";
@@ -32,6 +33,10 @@ export const metadata: Metadata = pageMetadata({ path: "/" });
 export default async function Home() {
   const tweets = await getTweets();
   const projects = getProjects();
+
+  // Hori's card comes in with the first paint, so its picture is fetched first. Only on wide
+  // screens: on phones the card is below the fold, and the picture keeps its ordinary priority.
+  preload(HORI_REST_PICTURE, { as: "image", fetchPriority: "high", media: "(width >= 48rem)" });
 
   return (
     <div className="page-top shell home">
@@ -71,8 +76,9 @@ export default async function Home() {
             </Link>
           </div>
           <ul className="home__cards showcase-grid">
-            {projects.map(toCard).map((project, i) => (
-              <li key={project.slug} data-reveal style={{ "--reveal-delay": `${(i % 2) * 90}ms` } as CSSProperties}>
+            {/* A cover scene has its size from CSS alone, so a card needn't wait for the scripts to come in. */}
+            {projects.map(toCard).map((project) => (
+              <li key={project.slug} data-reveal data-reveal-early="">
                 <ShowcaseCard project={project} />
               </li>
             ))}

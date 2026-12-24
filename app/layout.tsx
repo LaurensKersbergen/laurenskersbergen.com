@@ -50,8 +50,10 @@ const GeistMono = localFont({
   preload: false,
 });
 
-/* Set before the first paint: scripts run, so blocks may wait to reveal themselves (site.css). */
-const motionFlag = `document.documentElement.setAttribute('data-motion','');`;
+/* Set before the first paint: scripts run, so blocks may wait to reveal themselves (site.css).
+   Unless the browser's back or forward button loaded this page: someone who has just seen it gets
+   it at once, with nothing hidden and nothing playing (data-reveal-still). */
+const motionFlag = `(function(d){d.setAttribute('data-motion','');var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='back_forward')d.setAttribute('data-reveal-still','')})(document.documentElement);`;
 
 export default function RootLayout({
   children,
