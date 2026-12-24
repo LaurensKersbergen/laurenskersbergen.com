@@ -273,6 +273,170 @@
   width: 0.6875rem;
 }
 
+/* The form and the message that takes its place share one cell, held from the start at about
+   the message's height, so the card keeps its size when they swap. */
+.subscribe {
+  container: subscribe / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  min-height: var(--subscribe-room);
+  --subscribe-room: 6.25rem;
+}
+
+.subscribe > * {
+  grid-area: 1 / 1;
+}
+
+/* Sent: the form steps back quickly. The blur makes the two boxes read as one that changes. */
+.subscribe__form {
+  transition:
+    opacity 200ms var(--ease-out),
+    filter 200ms var(--ease-out),
+    visibility 0s;
+}
+
+.subscribe__form[data-sent] {
+  opacity: 0;
+  filter: blur(2px);
+  visibility: hidden;
+  transition-duration: 140ms, 140ms, 0s;
+  transition-delay: 0s, 0s, 140ms;
+}
+
+/* The message: the field's own box, grown to hold a title and the address, with Change where Subscribe was. */
+.subscribe-sent {
+  text-align: start;
+  outline: none;
+  transition:
+    opacity 260ms var(--ease-out) 60ms,
+    filter 260ms var(--ease-out) 60ms;
+
+  @starting-style {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+.subscribe-sent__box {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  /* The same on both sides: a different start and end compiles to :lang() rules, which would
+     outrank the narrow card's own padding below. */
+  padding: 0.6875rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  background: var(--ui-surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+.subscribe-sent__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--h-green) 18%, transparent);
+  color: light-dark(#15803d, var(--h-green));
+  transition: transform 420ms var(--ease-out) 60ms;
+
+  @starting-style {
+    transform: scale(0.8);
+  }
+}
+
+.subscribe-sent__words {
+  flex: 1;
+  min-width: 0;
+  transition: transform 320ms var(--ease-out) 60ms;
+
+  @starting-style {
+    transform: translateY(6px);
+  }
+}
+
+.subscribe-sent__title {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.subscribe-sent__text {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--muted);
+  /* The whole address, however long: it is there to be checked. */
+  overflow-wrap: anywhere;
+}
+
+.subscribe-sent__change {
+  flex: none;
+  height: 2.25rem;
+  padding-inline: 0.375rem;
+  border-radius: 0.5625rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .subscribe-sent__change:hover {
+    background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.08));
+    color: var(--ink);
+  }
+}
+
+.subscribe-sent__change:active {
+  transform: scale(0.97);
+}
+
+/* A narrow card (phones): no icon, and Change sits beside the title, so the address gets the
+   box's whole width. */
+@container subscribe (width < 22rem) {
+  .subscribe-sent__box {
+    position: relative;
+    padding-inline: 0.9375rem;
+  }
+
+  .subscribe-sent__icon {
+    display: none;
+  }
+
+  .subscribe-sent__title {
+    padding-inline-end: 4rem;
+  }
+
+  .subscribe-sent__change {
+    position: absolute;
+    top: 0.3125rem;
+    inset-inline-end: 0.5625rem;
+  }
+}
+
+/* Less motion: a plain crossfade. */
+@media (prefers-reduced-motion: reduce) {
+  .subscribe__form[data-sent] {
+    filter: none;
+  }
+
+  .subscribe-sent,
+  .subscribe-sent__icon,
+  .subscribe-sent__words {
+    transition-property: opacity;
+  }
+
+  .subscribe-sent__change:active {
+    transform: none;
+  }
+}
+
 /* The subscribe field: the address and its button in one rounded box. */
 .subscribe-field {
   display: flex;
@@ -288,6 +452,10 @@
 
 .subscribe-field:focus-within {
   border-color: color-mix(in oklch, var(--ink) 45%, transparent);
+}
+
+.subscribe-field[data-invalid] {
+  border-color: var(--h-red);
 }
 
 .subscribe-field__input {
@@ -307,7 +475,9 @@
 }
 
 .subscribe-field__button {
+  display: grid;
   flex: none;
+  place-items: center;
   height: 2.25rem;
   padding-inline: 0.875rem;
   border-radius: 0.5625rem;
@@ -328,6 +498,37 @@
 
 .subscribe-field__button:active {
   transform: scale(0.97);
+}
+
+/* On its way: a spinner over the word, which keeps its room so the button holds its width. */
+.subscribe-field__button > * {
+  grid-area: 1 / 1;
+}
+
+.subscribe-field__button[aria-disabled] {
+  cursor: default;
+}
+
+.subscribe-field__button[aria-disabled] .subscribe-field__label {
+  opacity: 0;
+}
+
+/* A narrow card (phones): the button goes under the address, in the same box. Beside it, the
+   address had room for some 15 characters, and its start slid out of view. */
+@container subscribe (width < 22rem) {
+  .subscribe-field {
+    flex-wrap: wrap;
+    gap: 0.3125rem;
+  }
+
+  .subscribe-field__input {
+    flex-basis: 100%;
+  }
+
+  .subscribe-field__button {
+    flex: 1;
+    height: 2.5rem;
+  }
 }
 
 /* Less motion: the press dims the button instead of shrinking it. */
@@ -353,13 +554,18 @@
   color: var(--muted);
 }
 
+.subscribe-note[data-problem] {
+  color: light-dark(#c4123a, #ff8099);
+}
+
 .subscribe-card {
   display: grid;
   /* One column that can shrink below its content's width, or the field pushes the page sideways
      on a 320px phone. */
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
-  padding: 3.5rem 1.5rem 3rem;
+  /* Less at the foot than at the top: the room held for the message (.subscribe) makes it up. */
+  padding: 3.5rem 1.5rem 1.5rem;
   border-radius: 1.5rem;
   /* The same soft block, and the same glass edge, as every other card. */
   background: light-dark(var(--palette-100), #1f1f1f);
@@ -419,10 +625,11 @@
    each other, so the field sits beside the words, not under or over them. */
 @media (width >= 62rem) {
   .subscribe-card {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+    /* The field gives way first, so the title keeps to one line on a small laptop. */
+    grid-template-columns: minmax(0, 1fr) clamp(23rem, 36vw, 26rem);
     align-items: center;
     column-gap: 3rem;
-    padding: 2.5rem 3rem;
+    padding: 3rem;
     text-align: start;
   }
 
@@ -433,7 +640,9 @@
     justify-self: stretch;
   }
 
+  /* One line where it fits. */
   .subscribe-card__text {
+    max-width: none;
     margin-inline: 0;
   }
 
@@ -443,6 +652,17 @@
     /* The small print's line sits under the field; shift the pair down by half of it, so the
        field itself, not field-plus-line, is what centres on the words. */
     transform: translateY(calc((0.625rem + 1.25rem) / 2));
+    /* The card's own padding has room for the taller message, half above and half below. */
+    --subscribe-room: 4.75rem;
+  }
+
+  .subscribe-card .subscribe-sent {
+    margin-block: -0.6875rem;
+  }
+
+  /* A problem that takes two lines runs into the card's padding too. */
+  .subscribe-card .subscribe__form {
+    margin-bottom: -1.25rem;
   }
 }
 
