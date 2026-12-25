@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { projectIcons } from "./project-icons";
 
-const logos: Record<string, string> = { Miro: "/logos/miro.png", KPN: "/logos/kpn.png" };
+const logos: Record<string, string> = { Miro: "/logos/miro.png", KPN: "/logos/kpn.png", Olna: "/logos/olna.svg" };
 
 export type Row = { name: string; line: string; when?: string; href?: string; color: string };
 

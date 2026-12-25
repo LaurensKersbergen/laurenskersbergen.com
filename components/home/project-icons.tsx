@@ -25,12 +25,6 @@ export const projectIcons: Record<string, ReactNode> = {
       <path d="M12 13.5c0-2.4-1.6-3.5-4-3.5 0 2.4 1.6 3.5 4 3.5Z" fill="#fff" />
     </Tile>
   ),
-  /* A ring, as the health rings close. */
-  Olna: (
-    <Tile ground="#5e5ce6">
-      <circle cx="12" cy="12" r="5.25" strokeWidth="2.75" />
-    </Tile>
-  ),
   /* A sound wave. */
   Soundbite: (
     <Tile ground="#ff7a00">
