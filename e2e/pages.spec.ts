@@ -45,6 +45,19 @@ test("the foot of a page links to X, LinkedIn, GitHub and email", async ({ page 
   for (const social of socials) await expect(footer.getByRole("link", { name: social.label })).toHaveAttribute("href", social.href);
 });
 
+test("the foot of a page leads to About, except on About itself", async ({ page }) => {
+  await page.goto("/about");
+  const about = page.getByRole("contentinfo").getByRole("link", { name: "About", exact: true });
+  await expect(about).toBeHidden();
+  for (const path of ["/projects", "/projects/miro", "/health"]) {
+    await page.goto(path);
+    await expect(about).toBeVisible();
+  }
+  await about.click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(page.getByRole("heading", { level: 1, name: "About me" })).toBeVisible();
+});
+
 test("the first Tab stop skips to the content", async ({ page, isMobile }) => {
   test.skip(isMobile, "keyboard paths are checked on the desktop profile");
   await page.goto("/about");

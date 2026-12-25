@@ -20,14 +20,14 @@ export const siteUrl = "https://www.laurenskersbergen.com";
 export const siteName = "Laurens Kersbergen";
 
 /** The homepage's title, and the default for anything without one of its own. */
-export const siteTitle = "Laurens Kersbergen, product manager in Amsterdam";
+export const siteTitle = "Laurens Kersbergen, AI product manager in Amsterdam";
 
 /**
  * Under 160 characters, so search results and link previews show all of it (lib/seo.ts, clip). Both
- * of the ways he wants to be found: the product manager on AI at Miro, and the entrepreneur who
+ * of the ways he wants to be found: the AI product manager, at Miro, and the entrepreneur who
  * builds his own products (lib/profile.ts).
  */
 export const siteDescription =
-  "Laurens Kersbergen, product manager in Amsterdam: AI and core product at Miro. And an internet entrepreneur who builds his own products, prototyping with AI.";
+  "Laurens Kersbergen, AI product manager in Amsterdam: core product and AI at Miro. And an internet entrepreneur who builds his own products, prototyping with AI.";
 
 export const xHandle = "@lvkersbergen";

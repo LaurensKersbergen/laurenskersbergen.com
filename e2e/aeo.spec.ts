@@ -20,8 +20,8 @@ const browserAccept = "text/html,application/xhtml+xml,application/xml;q=0.9,ima
 
 /** What each page's twin must say: its title and the words it opens with. */
 function keyFacts(path: string): string[] {
-  if (path === "/") return ["# Laurens Kersbergen", "Product manager in Amsterdam", "AI and core product at Miro", "## Approach", "Olna"];
-  if (path === "/about") return ["# About me", "I'm Laurens Kersbergen, a product manager in Amsterdam.", "core product and AI at Miro", "Vinla", "KPN", "Growth Tribe"];
+  if (path === "/") return ["# Laurens Kersbergen", "AI product manager in Amsterdam", "Core product and AI at Miro", "## Approach", "Olna"];
+  if (path === "/about") return ["# About me", "I'm Laurens Kersbergen, an AI product manager in Amsterdam.", "core product and AI at Miro", "Vinla", "KPN", "Growth Tribe"];
   if (path === "/projects") return ["# Projects", ...published.map((project) => project.title)];
   if (path === "/health") return ["# Health", "CrossFit, HYROX and enough sleep to do both."];
   const project = published.find((p) => `/projects/${p.slug}` === path)!;
@@ -35,7 +35,7 @@ test.describe("llms.txt", () => {
     expect(response.headers()["content-type"]).toBe("text/plain; charset=utf-8");
     expect(response.headers()["x-robots-tag"]).toBe("noindex");
     const text = await response.text();
-    expect(text).toMatch(/^# Laurens Kersbergen\n\n> Laurens Kersbergen is a product manager/);
+    expect(text).toMatch(/^# Laurens Kersbergen\n\n> Laurens Kersbergen is an AI product manager/);
     expect(text).toContain("core product and AI at Miro");
     expect(text).toContain("internet entrepreneur");
     for (const section of ["## Pages", "## Work", "## Side projects", "## Contact"]) expect(text).toContain(section);

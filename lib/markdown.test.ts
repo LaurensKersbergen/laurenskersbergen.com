@@ -43,7 +43,7 @@ describe("the markdown twins", () => {
 
   it("gives the about page's words and work", () => {
     const about = aboutMarkdown();
-    expect(about).toContain("I'm Laurens Kersbergen, a product manager in Amsterdam.");
+    expect(about).toContain("I'm Laurens Kersbergen, an AI product manager in Amsterdam.");
     expect(about).toContain("Vinla made me an entrepreneur");
     expect(about).not.toContain("## Questions");
     for (const name of ["Miro", "Growth Tribe", "KPN", "Vinla"]) expect(about).toContain(name);

@@ -24,10 +24,10 @@ describe("the site's own words", () => {
     expect(clip(siteDescription)).toBe(siteDescription);
   });
 
-  it("says product manager, not lead, and names the work as AI and core product", () => {
+  it("says AI product manager, not lead, and names the work as core product and AI", () => {
     for (const text of [siteTitle, siteDescription]) expect(text).not.toMatch(/lead/i);
-    expect(siteDescription).toContain("product manager in Amsterdam");
-    expect(siteDescription).toContain("AI and core product at Miro");
+    expect(siteDescription).toContain("AI product manager in Amsterdam");
+    expect(siteDescription).toContain("core product and AI at Miro");
   });
 
   it("names both ways he wants to be found: AI product work and building his own products", () => {

@@ -6,14 +6,14 @@ const all = () => [summary, ...background, ...knowsAbout, occupation.name, occup
 
 describe("the profile", () => {
   it("leads with both ways he wants to be found", () => {
-    expect(summary).toMatch(/^Laurens Kersbergen is a product manager/);
+    expect(summary).toMatch(/^Laurens Kersbergen is an AI product manager/);
     expect(summary).toContain("core product and AI at Miro");
     expect(summary).toContain("internet entrepreneur");
   });
 
-  it("calls him a product manager, never a lead, senior or head, and doesn't say he's looking", () => {
+  it("calls him an AI product manager with the job title Product Manager, never a lead, senior or head, and doesn't say he's looking", () => {
     expect(occupation.name).toBe("Product Manager");
-    expect(all()).not.toMatch(/lead product manager|senior|head of|AI product manager|open to work|available for hire|looking for a/i);
+    expect(all()).not.toMatch(/lead product manager|senior|head of|open to work|available for hire|looking for a/i);
   });
 
   it("uses no dashes, as the rest of the site's copy", () => {

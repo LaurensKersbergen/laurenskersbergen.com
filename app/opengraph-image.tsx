@@ -1,6 +1,6 @@
 import { ogContentType, ogImage, ogSize } from "@/lib/og";
 
-export const alt = "Laurens Kersbergen, product manager in Amsterdam";
+export const alt = "Laurens Kersbergen, AI product manager in Amsterdam";
 export const size = ogSize;
 export const contentType = ogContentType;
 
@@ -8,6 +8,6 @@ export const contentType = ogContentType;
 export default function Image() {
   return ogImage({
     title: "Laurens Kersbergen",
-    subtitle: "Product manager in Amsterdam. AI and core product at Miro, after years in growth from my own shop to KPN.",
+    subtitle: "AI product manager in Amsterdam. Core product and AI at Miro, after years in growth from my own shop to KPN.",
   });
 }

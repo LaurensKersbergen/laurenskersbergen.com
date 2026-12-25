@@ -732,6 +732,15 @@
     }
   }
 
+  /* On a phone the five links are a touch smaller and closer, so they keep to one line and none is
+     left alone under the rest. */
+  @media (width < 30rem) {
+    .site-footer {
+      column-gap: 3.2vw;
+      font-size: 0.875rem;
+    }
+  }
+
   .ends-on-text {
     margin-bottom: -10px;
   }
@@ -756,6 +765,11 @@
 
   .site-footer a:active {
     color: var(--ink);
+  }
+
+  /* No link to the page you're on. */
+  body:has(.about) .site-footer a[href="/about"] {
+    display: none;
   }
 
   .site-footer a:focus-visible {

@@ -8,9 +8,9 @@ import { timeline, type TimelineEntry } from "@/lib/timeline";
  * place, so the page a person reads and the summary an agent reads cannot drift apart.
  *
  * Every line here is a fact the site already shows: the about page, the timeline (lib/timeline.ts)
- * or a project's frontmatter (content/projects). Two identities lead, in this order: the product
- * manager working on AI at Miro, and the entrepreneur who builds products on his own. His title is
- * Product Manager, never "lead" or "senior" (lib/seo.test.ts and e2e/seo.spec.ts check). What he
+ * or a project's frontmatter (content/projects). Two identities lead, in this order: the AI product
+ * manager, at Miro, and the entrepreneur who builds products on his own. He calls himself an AI
+ * product manager; the job title he holds is Product Manager, never "lead" or "senior" (lib/seo.test.ts and e2e/seo.spec.ts check). What he
  * offers a team is said in the homepage's own words (lib/approach.ts, "Full time or fractional"):
  * he joins teams as their AI product lead, full time or a few days a week. That is the line a
  * recruiter's agent looks for, so the summary and the background carry it.
@@ -18,7 +18,7 @@ import { timeline, type TimelineEntry } from "@/lib/timeline";
 
 /** One sentence, for the top of /llms.txt and the person's description in the structured data. */
 export const summary =
-  "Laurens Kersbergen is a product manager in Amsterdam, working on core product and AI at Miro, and an internet entrepreneur who builds products on his own with AI. He joins teams as their AI product lead, full time or a few days a week.";
+  "Laurens Kersbergen is an AI product manager in Amsterdam, working on core product and AI at Miro, and an internet entrepreneur who builds products on his own with AI. He joins teams as their AI product lead, full time or a few days a week.";
 
 /** The longer version: what he does now, what he builds on his own, and how he got here. */
 export const background = [
@@ -109,7 +109,7 @@ export const work: Job[] = timeline
  * into spaces.
  */
 export const aboutLead = {
-  who: "I'm Laurens Kersbergen, a\u00A0product manager in\u00A0Amsterdam.",
+  who: "I'm Laurens Kersbergen, an\u00A0AI product manager in\u00A0Amsterdam.",
   now: "I\u00A0work on core product and AI at Miro: the tables teams plan in, and how AI agents read and edit them.",
 };
 
@@ -132,14 +132,14 @@ export const projectsIntro = "Work by Laurens Kersbergen at Miro, Growth Tribe a
  * frontmatter's `updated`.
  */
 export const pageUpdated: Record<"/" | "/about" | "/projects" | "/health", string> = {
-  "/": "2026-12-24",
-  "/about": "2026-12-21",
+  "/": "2026-12-25",
+  "/about": "2026-12-25",
   "/projects": "2026-12-21",
   "/health": "2026-12-24",
 };
 
 /** The homepage's words under his name (app/page.tsx), which /index.md opens with too. */
-export const homeLead = "Product manager in Amsterdam. AI and core product at Miro, after years in growth from my own shop to KPN.";
+export const homeLead = "AI product manager in Amsterdam. Core product and AI at Miro, after years in growth from my own shop to KPN.";
 export const homeAside = "I also build products on my own, and now and then I write notes on building with AI.";
 
 /** The health page's opening (app/health/page.tsx), and /health.md's. */
