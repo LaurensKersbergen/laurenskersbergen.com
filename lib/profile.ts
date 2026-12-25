@@ -139,7 +139,7 @@ export const pageUpdated: Record<"/" | "/about" | "/projects" | "/health", strin
 };
 
 /** The homepage's words under his name (app/page.tsx), which /index.md opens with too. */
-export const homeLead = "AI product manager in Amsterdam. Core product and AI at Miro, after years in growth from my own shop to KPN.";
+export const homeLead = "Product manager in Amsterdam. Core product and AI at Miro, after years in growth from my own shop to KPN.";
 export const homeAside = "I also build products on my own, and now and then I write notes on building with AI.";
 
 /** The health page's opening (app/health/page.tsx), and /health.md's. */

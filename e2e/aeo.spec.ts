@@ -20,7 +20,7 @@ const browserAccept = "text/html,application/xhtml+xml,application/xml;q=0.9,ima
 
 /** What each page's twin must say: its title and the words it opens with. */
 function keyFacts(path: string): string[] {
-  if (path === "/") return ["# Laurens Kersbergen", "AI product manager in Amsterdam", "Core product and AI at Miro", "## Approach", "Olna"];
+  if (path === "/") return ["# Laurens Kersbergen", "Product manager in Amsterdam", "Core product and AI at Miro", "## Approach", "Olna"];
   if (path === "/about") return ["# About me", "I'm Laurens Kersbergen, an AI product manager in Amsterdam.", "core product and AI at Miro", "Vinla", "KPN", "Growth Tribe"];
   if (path === "/projects") return ["# Projects", ...published.map((project) => project.title)];
   if (path === "/health") return ["# Health", "CrossFit, HYROX and enough sleep to do both."];
