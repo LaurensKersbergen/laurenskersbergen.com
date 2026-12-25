@@ -17,14 +17,6 @@ function Tile({ ground, children }: { ground: string; children: ReactNode }) {
 }
 
 export const projectIcons: Record<string, ReactNode> = {
-  /* A seedling: two leaves on a stem. */
-  Hori: (
-    <Tile ground="#2f9e44">
-      <path d="M12 18.5v-6.5" />
-      <path d="M12 12c0-3 2-4.5 5-4.5 0 3-2 4.5-5 4.5Z" fill="#fff" />
-      <path d="M12 13.5c0-2.4-1.6-3.5-4-3.5 0 2.4 1.6 3.5 4 3.5Z" fill="#fff" />
-    </Tile>
-  ),
   /* A sound wave. */
   Soundbite: (
     <Tile ground="#ff7a00">
