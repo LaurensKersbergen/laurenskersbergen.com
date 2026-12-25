@@ -15,7 +15,7 @@ const pitch: Record<string, string> = { hori: "Plan your vegetable garden in 3D"
 
 /* Products he made that have no page here yet, so their rows don't link anywhere. */
 const more = [
-  { name: "Olna", line: "Your lifelong health memory, on a server you choose" },
+  { name: "Olna", line: "A lifelong health memory you own, for any wearable or AI agent" },
   { name: "Soundbite", line: "A memory of the podcasts you heard, for your AI agents" },
   { name: "Workmates", line: "Share your workouts and see each other show up" },
   { name: "Fitical", line: "Healthy snacks, delivered to your door" },
