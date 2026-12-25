@@ -19,8 +19,8 @@ describe("markdown addresses", () => {
   });
 
   it("knows the pages with a twin by their shape", () => {
-    for (const path of ["/", "/about", "/projects", "/projects/growth-tribe"]) expect(isPagePath(path)).toBe(true);
-    for (const path of ["/listening", "/projects/miro/opengraph-image", "/api/spotify", "/about/"]) expect(isPagePath(path)).toBe(false);
+    for (const path of ["/", "/about", "/projects", "/health", "/projects/growth-tribe"]) expect(isPagePath(path)).toBe(true);
+    for (const path of ["/listening", "/tweets", "/projects/miro/opengraph-image", "/api/spotify", "/about/"]) expect(isPagePath(path)).toBe(false);
   });
 
   it("builds each twin at its route under /markdown", () => {

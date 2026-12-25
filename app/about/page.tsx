@@ -4,17 +4,19 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { BookCall } from "@/components/book-call";
 import { CopyEmail } from "@/components/copy-email";
+import { SubscribeCard } from "@/components/subscribe";
 import { JsonLd } from "@/components/json-ld";
 import { aboutContact, aboutLead, aboutProse } from "@/lib/profile";
 import { aboutGraph, pageMetadata } from "@/lib/seo";
 import { timeline } from "@/lib/timeline";
+import { Breadcrumb } from "@/components/breadcrumb";
 
 const description =
   "About Laurens Kersbergen: product manager on AI and core product at Miro, and an internet entrepreneur who founded a web agency and builds products on his own.";
 
 export const metadata: Metadata = pageMetadata({ title: "About", description, path: "/about" });
 
-/* The jobs, newest first, from the homepage's timeline (lib/timeline.ts). The side projects have
+/* The jobs, newest first, from lib/timeline.ts. The side projects have
    their own page. */
 const work = timeline.filter((entry) => entry.name !== "Side projects");
 
@@ -22,7 +24,7 @@ const delay = (ms: number) => ({ "--reveal-delay": `${ms}ms` }) as CSSProperties
 
 /**
  * The title and portrait on the left, the words on the right, starting level with the portrait:
- * the words open a size up with the second sentence quieter, as the homepage's intro does, then
+ * the words open a size up with the second sentence quieter, then
  * the work as rows, then one way in. No section labels:
  * each part reads for what it is. On wide screens the title and portrait stay in view together
  * while the words scroll past them; below 992px it all stacks. The words live in lib/profile.ts,
@@ -32,6 +34,9 @@ export default function AboutPage() {
   return (
     <article className="page-top">
       <JsonLd data={aboutGraph(description)} />
+      <div className="shell">
+        <Breadcrumb trail={[{ label: "About" }]} />
+      </div>
       <div className="shell about">
         <div className="about__aside" data-reveal>
           <h1 className="display-xl about__title">About me</h1>
@@ -87,6 +92,9 @@ export default function AboutPage() {
             </div>
           </section>
         </div>
+      </div>
+      <div className="about__subscribe">
+        <SubscribeCard />
       </div>
     </article>
   );

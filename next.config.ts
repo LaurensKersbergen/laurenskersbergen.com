@@ -57,6 +57,15 @@ const nextConfig: NextConfig = {
         source: "/:dir(images|logos)/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
+      {
+        /* The newsletter's fonts (emails/newsletter.html). A mail app loads them from outside the
+           site, which a font only allows with this header. */
+        source: "/fonts/:path*",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
     ];
   },
   images: {

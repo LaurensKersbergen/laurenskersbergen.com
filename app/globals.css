@@ -1,7 +1,7 @@
 @import "tailwindcss";
 /* The starter kit's theme (kit/README.md). Its font-sans is brand.css's Geist Sans. */
 @import "../kit/ui/theme.css";
-/* The site's own parts: header clock, reveal motion, homepage, project template, footer. */
+/* The site's own parts: frame, reveal motion, project template, reading pages, footer. */
 @import "./site.css";
 /* The vendored Stageshow skill carries its own examples; they are not this site's source. */
 @source not "../.claude";
@@ -33,9 +33,6 @@
   /* The solid ink button's hover: a step toward the page, in either mode (dark grey on white,
      light grey on black), so its words keep their contrast. */
   --ink-hover: color-mix(in oklab, var(--ink) 84%, var(--bg));
-  /* The header pills' hover and the open menu: in dark mode a lighter surface (elevation shows as
-     lightness on black), where the kit's dark value is barely different from the resting pill. */
-  --ui-island-open: light-dark(rgb(246 246 246 / 0.82), rgb(44 44 44 / 0.8));
   /* Corners of images and videos in write-ups and galleries (kit Media). */
   --media-radius: 1rem;
   --link-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='7'%3E%3Cpath d='M0 3.5C3 1.5 6 1.8 9 3.5S15 5.6 18 3.5S24 1.2 27 3.4S33 5.3 36 3.5' fill='none' stroke='%23000' stroke-width='1.75'/%3E%3C/svg%3E");
@@ -70,6 +67,30 @@
 
 /* Element defaults sit in the base layer, so a utility class on an element (text-(--fg) on a link) wins. */
 @layer base {
+  /* On a phone: no grey flash over a tapped link (each one shows its own press), and no text
+     blown up when the phone turns on its side. */
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* Nothing here zooms on a double tap, so a tap need not wait to see if a second one follows. */
+  a,
+  button,
+  summary,
+  label,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  /* A held finger doesn't select a button's label. Words to read stay selectable. */
+  button,
+  [role="button"] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
   body {
     background: var(--bg);
     color: var(--fg);
@@ -90,7 +111,7 @@
     transition: text-decoration-color 0.15s;
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     a:hover {
       text-decoration-color: currentColor;
     }
@@ -141,7 +162,7 @@
   opacity: 0.7;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .logo-link:hover > span::after {
     opacity: 0.7;
   }
@@ -209,17 +230,22 @@
   }
 }
 
-/* The 680px reading column inner pages sit in, with the page's own gutters on phones (20px, as
-   every other page has). It starts where every
-   page does, 96px under the header pills (48px on phones; .page-top in site.css), and leaves the
-   space before the footer to the footer, as the homepage does. */
+/* The 680px reading column inner pages sit in. It sits in the same frame as every other page
+   (.shell: 1440px at most, with the page's gutters), starting on its left content edge, so the
+   breadcrumb and the title never move between pages; only the column's text is held to 680px. It
+   starts where every page does (.page-top in site.css), and leaves the space before the footer to
+   the footer. */
 @utility page-column {
   box-sizing: content-box;
-  max-width: 42.5rem;
+  max-width: calc(var(--page-max) - 2 * var(--page-gutter));
   margin-inline: auto;
-  padding: calc(20px + var(--pill-h) + env(safe-area-inset-top) + 3rem) var(--page-gutter) 0;
+  & > * {
+    max-width: 42.5rem;
+  }
+  padding: calc(2.5rem + env(safe-area-inset-top, 0px)) calc(var(--page-gutter) + env(safe-area-inset-right, 0px)) 0
+    calc(var(--page-gutter) + env(safe-area-inset-left, 0px));
   @media (width >= 48rem) {
-    padding-top: calc(32px + var(--pill-h) + 6rem);
+    padding-top: 4.5rem;
   }
   /* The first block's top margin and the last's bottom one (a title's my-6.5, a list's mb-9, a
      post's last paragraph) would add to those spaces; the column's edges are the page's. */
@@ -315,7 +341,7 @@
     text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .prose p a:hover,
     .prose li a:hover {
       text-decoration-color: currentColor;

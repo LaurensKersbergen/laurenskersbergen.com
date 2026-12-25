@@ -24,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { Button, Check, Collapse, Popover, Roll, Stage, States, Toast, Window, type Act } from "@/components/stageshow/kit";
+import { HORI_REST_WEEK, horiSeasonPicture } from "@/lib/hori-season";
 import type { SceneProps } from "./index";
 import "./hori.css";
 
@@ -176,7 +177,7 @@ const SEASON: { week: number; label: string }[] = [
   { week: 19, label: "24 – 31 mei" },
   { week: 22, label: "16 – 23 jun" },
   { week: 25, label: "8 – 15 jul" },
-  { week: 28, label: "1 – 7 aug" },
+  { week: HORI_REST_WEEK, label: "1 – 7 aug" },
 ];
 const TODAY = { week: 40, label: "1 – 7 nov" };
 
@@ -490,7 +491,7 @@ function Cover({ still }: SceneProps) {
                     key={step.week}
                     className="hr-frame"
                     data-on={i <= s.frame || undefined}
-                    src={`${SRC}/season-${String(step.week).padStart(2, "0")}.webp`}
+                    src={horiSeasonPicture(step.week)}
                     alt=""
                     width={600}
                     height={484}

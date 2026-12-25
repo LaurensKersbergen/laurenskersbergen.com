@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectAccessible } from "./helpers";
+import { expectAccessible, waitForEntrance } from "./helpers";
 import { getProject, getProjects } from "../lib/projects";
 
 const published = getProjects("production");
@@ -49,6 +49,17 @@ test.describe("the projects overview", () => {
     for (const [i, project] of published.entries()) {
       await expect(cards.nth(i)).toHaveAttribute("href", `/projects/${project.slug}`);
     }
+  });
+
+  test("a card leans toward the mouse and comes to rest when it leaves", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === "iphone", "Only a mouse leans a card");
+    await page.goto("/projects");
+    const card = page.locator(".project-card").first();
+    await waitForEntrance(page);
+    await card.hover({ position: { x: 20, y: 40 } });
+    await expect(card).toHaveAttribute("style", /rotateY\(-/);
+    await page.mouse.move(0, 0);
+    await expect(card).not.toHaveAttribute("style", /rotateY/);
   });
 
   test("passes an accessibility check", async ({ page }) => {

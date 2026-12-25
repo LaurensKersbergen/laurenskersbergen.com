@@ -4,13 +4,11 @@ import localFont from "next/font/local";
 import { RevealObserver } from "@/components/reveal-observer";
 import { RevealOnLoad } from "@/components/reveal-on-load";
 import { SiteFooter } from "@/components/site-footer";
-import { SiteIsland } from "@/components/site-island";
 import { KeyboardShortcuts } from "@/components/keyboard-shortcuts";
-import { LiquidGlass } from "@/components/liquid-glass";
-import { HeaderBookCall, SiteName } from "@/components/site-name";
 import { UISounds } from "@/components/ui-sounds";
 import { siteDescription, siteName, siteTitle, siteUrl } from "@/lib/site";
 import "./globals.css";
+import "@/components/tiles.css";
 
 /* The site-wide defaults; each page adds its own title, description and canonical URL through
    pageMetadata (lib/seo.ts). Relative URLs in any page's metadata resolve against siteUrl. */
@@ -31,7 +29,7 @@ export const metadata: Metadata = {
   },
 };
 
-// Lets the floating menu sit above the iPhone home indicator with env(safe-area-inset-bottom).
+// Lets the page run under the notch and the home indicator, and keep clear of them with env(safe-area-inset-*).
 export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
@@ -52,8 +50,10 @@ const GeistMono = localFont({
   preload: false,
 });
 
-/* Set before the first paint: scripts run, so blocks may wait to reveal themselves (site.css). */
-const motionFlag = `document.documentElement.setAttribute('data-motion','');`;
+/* Set before the first paint: scripts run, so blocks may wait to reveal themselves (site.css).
+   Unless the browser's back or forward button loaded this page: someone who has just seen it gets
+   it at once, with nothing hidden and nothing playing (data-reveal-still). */
+const motionFlag = `(function(d){d.setAttribute('data-motion','');var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='back_forward')d.setAttribute('data-reveal-still','')})(document.documentElement);`;
 
 export default function RootLayout({
   children,
@@ -65,17 +65,11 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionFlag }} />
       </head>
-      <body className="min-h-screen">
-        {/* The first stop for a keyboard: straight past the header to the page's own content. */}
+      <body className="min-h-svh">
+        {/* The first stop for a keyboard: straight to the page's own content. */}
         <a href="#main" className="skip-link">
           skip to content
         </a>
-        <header>
-          <SiteName />
-          <HeaderBookCall />
-          <SiteIsland />
-          <LiquidGlass />
-        </header>
         <main id="main" tabIndex={-1}>
           {children}
         </main>

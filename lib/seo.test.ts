@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getProjects } from "./projects";
 import { pageUpdated, summary } from "./profile";
-import { aboutGraph, clip, homeGraph, pageMetadata, person, projectGraph, projectsGraph } from "./seo";
+import { aboutGraph, clip, healthGraph, homeGraph, pageMetadata, person, projectGraph, projectsGraph } from "./seo";
 import { siteDescription, siteTitle, siteUrl } from "./site";
 
 type Node = Record<string, unknown>;
@@ -24,10 +24,10 @@ describe("the site's own words", () => {
     expect(clip(siteDescription)).toBe(siteDescription);
   });
 
-  it("says product manager, not lead, and names the work as AI and core product", () => {
+  it("says AI product manager, not lead, and names the work as core product and AI", () => {
     for (const text of [siteTitle, siteDescription]) expect(text).not.toMatch(/lead/i);
-    expect(siteDescription).toContain("product manager in Amsterdam");
-    expect(siteDescription).toContain("AI and core product at Miro");
+    expect(siteDescription).toContain("AI product manager in Amsterdam");
+    expect(siteDescription).toContain("core product and AI at Miro");
   });
 
   it("names both ways he wants to be found: AI product work and building his own products", () => {
@@ -125,6 +125,10 @@ describe("structured data", () => {
     expect(byType(aboutGraph("About."), "ProfilePage")).toMatchObject({ url: `${siteUrl}/about`, mainEntity: { "@id": person["@id"] }, dateModified: pageUpdated["/about"] });
   });
 
+  it("makes the health page a page about him, one step from the homepage", () => {
+    const page = byType(healthGraph("Health."), "WebPage");
+    expect(page).toMatchObject({ url: `${siteUrl}/health`, about: { "@id": person["@id"] }, dateModified: pageUpdated["/health"] });
+  });
 
   it("lists every project on the overview, in order", () => {
     const list = byType(projectsGraph(projects, "Projects."), "CollectionPage")?.mainEntity as { itemListElement: Node[] };
@@ -163,7 +167,7 @@ describe("structured data", () => {
   });
 
   it("defines every node a page points at, on that page", () => {
-    for (const graph of [homeGraph(), aboutGraph("About."), projectsGraph(projects, "Projects."), projectGraph(projects[0])]) {
+    for (const graph of [homeGraph(), aboutGraph("About."), healthGraph("Health."), projectsGraph(projects, "Projects."), projectGraph(projects[0])]) {
       const defined = graph["@graph"].map((node: Node) => node["@id"]);
       for (const id of references(graph)) expect(defined).toContain(id);
     }

@@ -1,11 +1,16 @@
 import type { PostHog } from "posthog-js";
 import { bookingUrl, siteUrl } from "@/lib/site";
 
-/** What the site counts by name, on top of the page views and clicks PostHog records by itself. */
+/**
+ * What the site counts by name, on top of the page views and clicks PostHog records by itself.
+ * newsletter_signup is an address sent, from any page's form, before it is confirmed in the inbox
+ * (Kit counts those); the address itself is never passed on.
+ */
 export type AnalyticsEvent =
   | "call_booking_opened"
   | "email_clicked"
   | "email_copied"
+  | "newsletter_signup"
   | "outbound_link_clicked"
   | "project_opened";
 
@@ -59,7 +64,8 @@ export function startAnalytics() {
     const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
     const found = link && linkEvent(link.getAttribute("href") ?? "");
     if (!found) return;
-    const placement = link.closest("header") ? "header" : link.closest("footer") ? "footer" : "page";
+    // Where on the page: the homepage's left column, the foot of the other pages, or the page itself.
+    const placement = link.closest("aside") ? "sidebar" : link.closest("footer") ? "footer" : "page";
     track(found[0], { ...found[1], placement });
   };
   document.addEventListener("click", onClick, true);

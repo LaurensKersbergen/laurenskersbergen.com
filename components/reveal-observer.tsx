@@ -1,9 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
-
-let firstRoute = true;
+import { useEffect, useRef } from "react";
 
 /** When site.css shows every block anyway, in case this never runs. */
 const REVEAL_FALLBACK_MS = 1500;
@@ -11,15 +9,8 @@ const REVEAL_FALLBACK_MS = 1500;
 /** Blocks that reveal, leaving out the kit's own data-reveal inside Stageshow scenes. */
 const REVEALS = "[data-reveal]:not(.ss-stage [data-reveal])";
 
-/**
- * What the observer watches for a block. A carousel card (data-reveal="x") is watched through its
- * row: it waits 40px to the side, so the next card, which only peeks in at the edge, would be
- * almost all past the track's clipped edge and never 8% in view. Its peek stayed empty until
- * someone swiped. The whole row comes in together instead, each card after its own delay.
- */
-function watched(element: Element) {
-  return element.getAttribute("data-reveal") === "x" && element.parentElement ? element.parentElement : element;
-}
+/** On <html> while someone goes back to a page: nothing is hidden and nothing plays (site.css). */
+const STILL = "data-reveal-still";
 
 /**
  * Marks a block as in. One that was in view when the page opened is already playing its entrance
@@ -38,33 +29,46 @@ function markIn(element: Element) {
 
 /**
  * Marks every [data-reveal] element with data-in once a little of it is in view, so its entrance
- * in site.css plays as it scrolls in (the timeline's bars grow the same way). Mounted once in the
- * layout; it looks again after every route change. Elements already in view on load come in at
- * once, staggered by their own --reveal-delay, and have settled by the time the intro's logos
- * arrive (1.4s in).
+ * in site.css plays as it scrolls in. Mounted once in the layout; it looks again after every route
+ * change. Elements already in view as a page opens come in at once, staggered by their own
+ * --open-delay if they have one, else by --reveal-delay.
  *
- * After the first route change it also marks <html data-intro-seen>: the intro's logos fly in on
- * a full load, not again each time someone comes back to the homepage.
+ * Going back or forward shows the page at once, as it was left: every block is marked in while
+ * <html data-reveal-still> holds the entrances off, and only then is that taken away. The layout
+ * sets it when the browser loads the whole page again, this component when Next draws the page.
  *
  * It also marks <html data-reveal-ready>, which stands down site.css's fallback: without it, every
  * block comes in by itself 1.5s after load, so content never depends on this script.
  */
 export function RevealObserver() {
   const pathname = usePathname();
+  /** The page on screen, which the address bar has already left when popstate fires. */
+  const shown = useRef(pathname);
 
   useEffect(() => {
-    if (!firstRoute) document.documentElement.setAttribute("data-intro-seen", "");
-    firstRoute = false;
+    // Captured, so it runs before Next's own listener: after that one React can draw the page
+    // straight away. Going back to a hash on the same page draws nothing new, so it isn't marked.
+    const onPopState = () => document.documentElement.toggleAttribute(STILL, window.location.pathname !== shown.current);
+    window.addEventListener("popstate", onPopState, { capture: true });
+    return () => window.removeEventListener("popstate", onPopState, { capture: true });
+  }, []);
 
-    const waiting = new Map<Element, Element[]>();
+  useEffect(() => {
+    shown.current = pathname;
+
+    // The first callback holds every block it was given, so those in view then are the page's
+    // opening and come in in its order (--open-delay). Later ones are scrolling.
+    let opening = true;
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          waiting.get(entry.target)?.forEach(markIn);
-          waiting.delete(entry.target);
+          const openDelay = opening && getComputedStyle(entry.target).getPropertyValue("--open-delay");
+          if (openDelay) (entry.target as HTMLElement).style.setProperty("--reveal-delay", openDelay);
+          markIn(entry.target);
           observer.unobserve(entry.target);
         }
+        opening = false;
       },
       { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
     );
@@ -75,15 +79,14 @@ export function RevealObserver() {
       if (!document.documentElement.hasAttribute("data-reveal-ready") && performance.now() > REVEAL_FALLBACK_MS) {
         document.querySelectorAll(REVEALS).forEach(markIn);
       }
+      // Gone back to: mark everything in before the attribute goes, in this one frame, so nothing
+      // hides or moves in between.
+      if (document.documentElement.hasAttribute(STILL)) {
+        document.querySelectorAll(REVEALS).forEach(markIn);
+        document.documentElement.removeAttribute(STILL);
+      }
       document.documentElement.setAttribute("data-reveal-ready", "");
-      document.querySelectorAll(`${REVEALS}:not([data-in])`).forEach((element) => {
-        const target = watched(element);
-        if (!waiting.has(target)) {
-          waiting.set(target, []);
-          observer.observe(target);
-        }
-        waiting.get(target)!.push(element);
-      });
+      document.querySelectorAll(`${REVEALS}:not([data-in])`).forEach((element) => observer.observe(element));
     });
 
     return () => {

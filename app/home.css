@@ -1,0 +1,1238 @@
+/*
+ * The homepage in two columns, and the two pages its tiles open: /tweets and /health. On the
+ * site's own tokens (app/site.css, kit/ui).
+ */
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 9fr);
+  column-gap: 5rem;
+  align-items: start;
+}
+
+/* This page carries its own name, call and links in the left column, so the site's footer is left
+   out here. The content starts 72px from the top (40px on phones) and ends the same distance from
+   the bottom. */
+body:has(.home) > footer {
+  display: none;
+}
+
+.home.page-top {
+  padding-block: 4.5rem;
+}
+
+/* Who he is, in view while the work scrolls: it rests where the page content starts. */
+.home__aside {
+  position: sticky;
+  top: 4.5rem;
+}
+
+/* The one solid thing in the column: the call. It opens the booking page in a new tab, hence
+   the arrow. Beside it, quieter, the way to the about page. */
+.home__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  /* What shows between the two when the quiet one fills in on hover, as between the site's pills.
+     At rest its padding adds to it: 24px to its words, the same as down to the links. */
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.home__cta,
+.home__cta:hover,
+.home__more,
+.home__more:hover {
+  text-decoration: none;
+}
+
+/* 2px less on the arrow's side: its box has room round the glyph, so equal padding looks uneven. */
+.home__cta {
+  padding-inline-end: 0.875rem;
+}
+
+.home__portrait {
+  width: 6rem;
+  height: 6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+
+.home__name {
+  margin-top: 1.5rem;
+  font-size: 2rem;
+  line-height: 2.5rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.home__lead {
+  margin-top: 0.75rem;
+  max-width: 24rem;
+  font-size: 1.0625rem;
+  line-height: 1.625rem;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.home__lead--muted {
+  color: var(--muted);
+}
+
+/* Where else to find him, quiet: a group of its own, so as far from the buttons as they are from
+   the words (24px). */
+.home__social {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+}
+
+.home__social a {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home__social a:hover {
+    color: var(--ink);
+  }
+}
+
+/* Pressed, on any input: the answer a finger gets where there is no hover. */
+.home__social a:active {
+  color: var(--ink);
+}
+
+/* No rules between or inside sections: a title sits close over what it names (20px), and
+   sections stand apart by whitespace alone (112px), so nearness does the grouping. */
+.home__head {
+  margin-bottom: 1.25rem;
+}
+
+.home__title {
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* The showcase cards, two across, with room for their shadows. */
+.home__cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+/* As the page opens, the cards follow the intro in reading order, each gap a little shorter than
+   the last (--open-delay). Scrolled into view, only the right one of a pair waits. On phones, one
+   card at a time, nothing does. */
+@media (width >= 48rem) {
+  .home__cards > li { --open-delay: 210ms; }
+  .home__cards > li:nth-child(1) { --open-delay: 60ms; }
+  .home__cards > li:nth-child(2) { --open-delay: 120ms; }
+  .home__cards > li:nth-child(3) { --open-delay: 170ms; }
+  .home__cards > li:nth-child(even) { --reveal-delay: 60ms; }
+}
+
+.home__section,
+.home .tile-section {
+  margin-top: 7rem;
+}
+
+.home__rows {
+  margin-top: -0.5rem;
+  margin-inline: -0.625rem;
+  container-type: inline-size;
+}
+
+.home__row {
+  display: grid;
+  /* The name takes what it needs up to half the row, then wraps; the line gets the rest. */
+  grid-template-columns: 1.5rem fit-content(50%) minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 0.75rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.625rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.home__row:hover {
+    background: var(--ghost);
+    text-decoration: none;
+  }
+}
+
+a.home__row:active {
+  background: var(--ghost);
+  text-decoration: none;
+  transition-duration: 0ms;
+}
+
+.home__mark {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.375rem;
+}
+
+.home__mark--letter {
+  display: grid;
+  place-items: center;
+  background: color-mix(in oklch, var(--hue) 22%, var(--bg));
+  color: color-mix(in oklch, var(--hue) 70%, var(--ink));
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.home__mark--icon {
+  display: block;
+  /* A hairline, as an app icon has against the page. */
+  outline: 1px solid light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
+  outline-offset: -1px;
+}
+
+.home__row-name {
+  min-width: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.home__row-line {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home__row-when {
+  /* Never squeezes the name off the row: at most 45% of it, wrapping to the right. */
+  max-width: 45cqi;
+  text-align: right;
+  font-size: 0.875rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The Approach as cards (approach-cards.tsx). Each is a soft grey block showing its title; its
+   other side is tinted in its own colour, so colour arrives with the text; it turns over to its text. Both sides share one grid cell, so the card is as tall as the
+   longer of the two and never changes size as it turns. */
+.approach {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.approach__card {
+  min-width: 0;
+  /* A long lens: the turning card keeps close to its own size, with only a hint of depth. */
+  position: relative;
+  perspective: 160rem;
+  cursor: pointer;
+  border-radius: 1.5rem;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* A tap answers at once, before the card turns. Only where a tap does something: under a pointer
+   the card is not a button, so it doesn't press like one. */
+@media not ((hover: hover) and (pointer: fine)) {
+  .approach__card {
+    transition: scale 160ms var(--ease-out);
+  }
+
+  .approach__card:active {
+    scale: 0.985;
+    transition-duration: 90ms;
+  }
+}
+
+.approach__card:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+.approach__turn {
+  display: grid;
+  height: 100%;
+  min-height: 15rem;
+  transform-style: preserve-3d;
+  /* Turned by a spring in approach-cards.tsx, a frame at a time: no transition here. */
+  will-change: transform;
+}
+
+.approach__face {
+  min-width: 0;
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  padding: var(--card-pad);
+  border-radius: 1.5rem;
+  background: light-dark(var(--palette-100), #1f1f1f);
+  backface-visibility: hidden;
+}
+
+.approach__front {
+  justify-content: space-between;
+  box-shadow: var(--glass-edge);
+}
+
+/* The back is a block of its own vivid colour, in both themes, with the text in its deep ink and
+   the Selected work cards' glass edge: the light in the fill, a soft rim inside, a ring in a
+   deeper shade of its colour outside. */
+.approach__back {
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: linear-gradient(color-mix(in oklab, var(--ground), white 12%), var(--ground));
+  box-shadow:
+    inset 0 0 1px 1px rgb(255 255 255 / 0.35),
+    0 0 0 1px color-mix(in oklab, var(--ground), var(--deep) 16%),
+    0 2px 2px rgb(0 0 0 / 0.04);
+  transform: rotateY(180deg);
+}
+
+@media (prefers-contrast: more) {
+  .approach__back {
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--deep) 45%, transparent);
+  }
+}
+
+/* The title again on the back, a clear step above the text under it (20px over 16px), tightened
+   as larger type wants, and darker than the text so the two read as heading and body. */
+.approach__label {
+  font-size: 1.25rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--deep);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.approach__title {
+  max-width: 12ch;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  font-size: 2rem;
+  line-height: 2.125rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.approach__more {
+  align-self: flex-end;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--ghost);
+  color: var(--muted);
+}
+
+.approach__text {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  color: color-mix(in oklab, var(--deep) 80%, var(--ground));
+  text-wrap: pretty;
+}
+
+/* Under a pointer the card turns on its own, so it is not a button: no plus, no hand. */
+@media (hover: hover) and (pointer: fine) {
+  .approach__card {
+    cursor: default;
+  }
+
+  .approach__more {
+    display: none;
+  }
+}
+
+/* No turning for people who asked for less motion: the text fades in over the title instead. */
+@media (prefers-reduced-motion: reduce) {
+  .approach__card:active {
+    scale: none;
+  }
+
+  .approach__turn {
+    transform: none !important;
+    transition: none;
+  }
+
+  .approach__face {
+    backface-visibility: visible;
+    transition: opacity 200ms ease;
+  }
+
+  .approach__back {
+    transform: none;
+    opacity: 0;
+  }
+
+  .approach__card[data-flipped] .approach__back {
+    opacity: 1;
+  }
+
+  .approach__card[data-flipped] .approach__front {
+    opacity: 0;
+  }
+}
+
+/* Below 62rem the columns stack: who he is first, then the work. */
+@media (width < 62rem) {
+  .home {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 3.5rem;
+  }
+
+  .home__aside {
+    position: static;
+  }
+}
+
+@media (width < 48rem) {
+  .home.page-top {
+    padding-block: calc(2.5rem + env(safe-area-inset-top)) calc(2.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (width < 48rem) {
+  .home__cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .approach__turn {
+    min-height: 13rem;
+  }
+
+  .approach__title {
+    font-size: 1.5rem;
+    line-height: 1.625rem;
+  }
+
+  .approach__text {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .home__section,
+  .home .tile-section {
+    margin-top: 4.5rem;
+  }
+
+  /* The line drops under the name, so neither is cut short. */
+  .home__row {
+    grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+    row-gap: 0;
+  }
+
+  .home__row-line {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    white-space: normal;
+    font-size: 0.9375rem;
+  }
+}
+
+/* Tweets: each post a soft block of its own, a small gap apart; no borders, no rules. */
+.tweets {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.tweets > li {
+  display: grid;
+  min-width: 0;
+}
+
+/* On the homepage: the newest across the column, the two before it side by side. */
+.tweets--lead {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* With only two posts, the second takes the whole row as well. */
+.tweets--lead > li:first-child,
+.tweets--lead > li:nth-child(2):last-child {
+  grid-column: 1 / -1;
+}
+
+.tweet {
+  --pad: var(--card-pad);
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 1.5rem;
+  padding: var(--pad);
+  border-radius: 1.25rem;
+  background: light-dark(var(--palette-100), rgb(255 255 255 / 0.06));
+  box-shadow: var(--glass-edge);
+  color: var(--ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 200ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.tweet__text {
+  /* Room for the arrow at the corner, so the first line never runs under it. */
+  padding-right: 1.75rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  color: var(--ink);
+  text-wrap: pretty;
+  /* A post's own line breaks. */
+  white-space: pre-line;
+  /* A link or a very long word breaks rather than pushing the block wider than its column. */
+  overflow-wrap: anywhere;
+}
+
+/* On the homepage a long post stops after eight lines; the whole of it is on the tweets page. */
+.tweets--lead .tweet__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 8;
+  overflow: hidden;
+  align-self: start;
+}
+
+.tweets--lead > li:first-child .tweet__text {
+  max-width: 34rem;
+  font-size: 1.375rem;
+  line-height: 1.875rem;
+  letter-spacing: -0.015em;
+}
+
+.tweet__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tweet__face {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  background: var(--bg);
+}
+
+.tweet__meta time::before {
+  content: "·";
+  margin-right: 0.5rem;
+}
+
+.tweet__meta time,
+.tweet__likes {
+  white-space: nowrap;
+  flex: none;
+}
+
+/* Narrow phones: a card a row, so a long principle has the width to stay a sensible height. */
+@media (width < 30rem) {
+  .approach {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* One reading has one date: under its dot, at the right. */
+.chart__x:has(> :only-child) {
+  justify-content: flex-end;
+}
+
+.tweet__likes {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+/* The arrow: out of sight until the pointer is over the block, then in from below-left, the way
+   it points. */
+.tweet__go {
+  position: absolute;
+  top: calc(var(--pad) - 0.25rem);
+  right: calc(var(--pad) - 0.25rem);
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  opacity: 0;
+  transform: translate(-4px, 4px) scale(0.9);
+  transition:
+    opacity 180ms ease,
+    transform 200ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tweet:hover {
+    background: light-dark(var(--palette-200), rgb(255 255 255 / 0.1));
+    text-decoration: none;
+  }
+
+  .tweet:hover .tweet__go {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tweet:focus-visible .tweet__go {
+  opacity: 1;
+  transform: none;
+}
+
+.tweet:active {
+  transform: scale(0.985);
+  transition-duration: 200ms, 90ms;
+}
+
+/* Less motion: the block still darkens and the arrow still fades in; nothing moves. */
+
+@media (width < 48rem) {
+  .tweets--lead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tweets--lead > li:first-child .tweet__text {
+    font-size: 1.1875rem;
+    line-height: 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tweet {
+    transition: background-color 200ms ease;
+  }
+
+  .tweet:active {
+    transform: none;
+  }
+
+  .tweet__go {
+    transform: none;
+    transition: opacity 180ms ease;
+  }
+}
+
+/* The tweets page in the two columns About and Projects use: the title on the left, holding still
+   while the posts scroll by, and the intro and the posts in the 646px column on the right, its
+   first line level with the title. Below 992px it all stacks. */
+.tweets-layout {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6rem;
+}
+
+.tweets-layout__title {
+  position: sticky;
+  top: 4.5rem;
+  flex: 0 1 24rem;
+  min-width: 0;
+}
+
+.tweets-layout__body {
+  flex: none;
+  width: 40.375rem;
+  max-width: 100%;
+}
+
+/* The intro takes the column's width, whatever the column's width is. */
+.tweets-layout .intro-text {
+  width: 100%;
+}
+
+.tweets-layout__intro {
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+}
+
+/* Between 992 and 1280px the title takes 20rem and the posts the rest, as on Projects. */
+@media (62rem <= width < 80rem) {
+  .tweets-layout {
+    gap: 4rem;
+  }
+
+  .tweets-layout__title {
+    flex: none;
+    width: 20rem;
+  }
+
+  .tweets-layout__body {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (width < 62rem) {
+  .tweets-layout {
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .tweets-layout__title {
+    position: static;
+    flex: none;
+  }
+
+  .tweets-layout__body {
+    width: 100%;
+  }
+}
+
+@media (width < 48rem) {
+  .tweets-layout {
+    gap: 1.5rem;
+  }
+}
+
+
+/* The same clearance above the newsletter card as on About and the project pages: 120px, 80px
+   on phones. */
+.page-subscribe {
+  margin-top: 7.5rem;
+}
+
+.tweet-month {
+  margin-top: 3.5rem;
+}
+
+.tweet-month__title {
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.tweets--page {
+  margin-top: 0.75rem;
+}
+
+/* Health. Today on the right of the title: the date over three rings. */
+.health-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 3rem;
+  /* The title starts where every page's does, under the breadcrumb, with the rings level with it. */
+  align-items: start;
+}
+
+.health-hero .intro-text {
+  margin-top: 1.5rem;
+}
+
+.health-hero__muted {
+  color: var(--muted);
+}
+
+/* The rings panel's header, the way an app titles a card: what it covers on the left, and the day
+   it covers on the right as a chip, raised in the same material as the dials under it. */
+.health-today__head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-inline: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.health-today__title {
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 1.5rem;
+  padding-inline: 0.625rem;
+  border-radius: 999px;
+  background: light-dark(#fff, #2a2a2a);
+  box-shadow:
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.08)),
+    0 0 0 1px light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.04)),
+    0 1px 2px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.4));
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.health-today__rings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+/* The rings share one soft panel, the same ground as the other tiles; the colour lives in the
+   rings alone. Each ring sits on a raised disc, like a dial set into the panel. */
+.health-today__rings {
+  padding: var(--card-pad);
+  border-radius: 1.25rem;
+  background: light-dark(var(--palette-100), #1f1f1f);
+  box-shadow: var(--glass-edge);
+}
+
+.hring {
+  min-width: 0;
+  /* Its type follows its own width, so three across a 320px phone still fit whole words. */
+  container-type: inline-size;
+  text-align: center;
+}
+
+/* The disc: white on the grey panel, lit from above (a bright top edge, a soft shadow under it). */
+.hring__dial {
+  position: relative;
+  max-width: 7.5rem;
+  margin-inline: auto;
+  padding: 4.5%;
+  border-radius: 50%;
+  background: light-dark(#fff, #2a2a2a);
+  box-shadow:
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.08)),
+    0 1px 2px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.4)),
+    0 0.5rem 1rem -0.375rem light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.5));
+}
+
+.hring__dial svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.hring__track {
+  stroke: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
+}
+
+/* A soft glow of the arc's own colour under it, so it reads as lit rather than printed. */
+.hring__glow {
+  opacity: 0.35;
+}
+
+.hring__from {
+  stop-color: var(--c2);
+}
+
+.hring__to {
+  stop-color: var(--c);
+}
+
+.hring__value {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(1.25rem, 21cqi, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.hring__name {
+  margin-top: 0.875rem;
+  /* A name is one word: it shrinks a little on a narrow card rather than break inside itself. */
+  font-size: clamp(0.8125rem, 14cqi, 0.9375rem);
+  white-space: nowrap;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* The home page's health tile: the ring cards, then two measures, a hair apart like the tweets. */
+.health-tile {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.health-tile .health-today__rings {
+  margin-top: 0;
+}
+
+.health-tile .tile-pair {
+  gap: 0.5rem;
+}
+
+/* One measure as a card: its name, the figure large under it, then its line. */
+.metric__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.metric__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.metric__icon {
+  display: inline-flex;
+}
+
+.metric__icon svg {
+  fill: currentColor;
+}
+
+.metric__figure {
+  margin-top: 0.25rem;
+  margin-bottom: 1.25rem;
+  font-size: 1.125rem;
+  line-height: 2.25rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.metric__empty {
+  display: grid;
+  place-items: center;
+  min-height: 9.5rem;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+.metric__figure b {
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.health-section {
+  margin-top: 7rem;
+}
+
+.health-section > .tile + .tile-pair,
+.health-section > .tile + .tile {
+  margin-top: 1rem;
+}
+
+.tile-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.tile__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.tile__name {
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.tile__figure {
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tile__figure b {
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.5rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.legend li,
+.stages__legend dt {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.legend i,
+.stages__legend i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+}
+
+.legend b {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* A chart: ticks down the left, the plot, the dates under it. */
+.chart {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart__y {
+  position: relative;
+}
+
+.chart__y span {
+  position: absolute;
+  left: 0;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+.chart__plot {
+  position: relative;
+  height: var(--h);
+}
+
+.chart__plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.chart__grid {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px dashed var(--border);
+}
+
+.chart__band {
+  fill: color-mix(in oklab, var(--c) 13%, transparent);
+}
+
+.chart__average {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  opacity: 0.7;
+}
+
+.chart__line {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* The latest value: a dot at the line's end, ringed in the card's ground. */
+.chart__dot {
+  position: absolute;
+  right: 0;
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 2px solid var(--tile-ground);
+  border-radius: 50%;
+  background: var(--c);
+  translate: 50% -50%;
+  box-sizing: content-box;
+}
+
+.chart__x {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.625rem;
+}
+
+.stages__bar {
+  display: flex;
+  gap: 3px;
+  height: 2rem;
+}
+
+.stages__bar span {
+  border-radius: 0.5rem;
+}
+
+.stages__legend {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.stages__legend div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.stages__legend dt {
+  color: var(--ink);
+}
+
+.stages__legend dd {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.stages__legend dd span {
+  display: inline-block;
+  min-width: 2.25rem;
+  color: var(--muted);
+  text-align: right;
+}
+
+.sports li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 3rem;
+  column-gap: 1rem;
+  align-items: baseline;
+  padding-block: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sports__name {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.sports__meta {
+  color: var(--muted);
+}
+
+.sports__hours {
+  color: var(--ink);
+  text-align: right;
+}
+
+.sports__bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  margin-top: 0.375rem;
+  border-radius: 999px;
+  background: var(--ghost);
+}
+
+.sports__bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--h-orange-2), var(--h-orange));
+}
+
+.activities li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1rem;
+  padding-block: 0.625rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.activities li:last-child {
+  border-bottom: 0;
+}
+
+.activities__day {
+  grid-column: 1 / -1;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.activities__sport {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.activities__detail {
+  grid-column: 1;
+  color: var(--muted);
+}
+
+.activities__load {
+  grid-column: 2;
+  grid-row: 2 / 4;
+  align-self: center;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.activities__load b {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+@media (width < 62rem) {
+  .health-hero {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+@media (width < 48rem) {
+  .tile-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+
+  .health-section {
+    margin-top: 3.5rem;
+  }
+
+  .page-subscribe {
+    margin-top: 5rem;
+  }
+}
+
+/* Half a year of daily bars is too fine for a phone: there the last two months stand in. */
+.only-narrow {
+  display: none;
+}
+
+@media (width < 48rem) {
+  .only-wide {
+    display: none;
+  }
+
+  .only-narrow {
+    display: block;
+  }
+}

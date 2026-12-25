@@ -47,5 +47,5 @@ export function middleware(request: NextRequest) {
 /* Only the pages with a twin, their .md addresses and the markdown route: every other request
    (scripts, images, the API) never runs this. */
 export const config = {
-  matcher: ["/", "/about", "/projects", "/projects/:slug", "/:path*.md", "/markdown/:path*", "/markdown"],
+  matcher: ["/", "/about", "/projects", "/projects/:slug", "/health", "/:path*.md", "/markdown/:path*", "/markdown"],
 };

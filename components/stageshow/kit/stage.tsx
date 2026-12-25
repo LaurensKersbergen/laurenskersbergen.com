@@ -132,7 +132,10 @@ export function Stage<S extends object>({
     const at = cursor!.at
     return typeof at === 'object' && 'wide' in at ? at[layoutRef.current] : at
   }
-  const [grows, setGrows] = useState(false)
+  const [grows, setGrows] = useState(fillProp)
+  // Until the box is measured (the server's markup, and the page before its scripts run), CSS
+  // sizes the stage from its design ratio, so it holds the room it ends up with.
+  const [fitted, setFitted] = useState(false)
   const designW = layout === 'compact' && compact ? compact.width : width
   const designH = layout === 'compact' && compact ? compact.height : height
 
@@ -201,6 +204,7 @@ export function Stage<S extends object>({
       // A design narrower than its box (a compact layout, or a stage that has
       // stopped at its design size) sits in the middle of it, not at its left
       setInset(Math.max(0, (w - dw * s) / 2))
+      setFitted(true)
     }
     measure()
     const ro = new ResizeObserver(measure)
@@ -580,7 +584,21 @@ export function Stage<S extends object>({
   const showCursor = cursor && (!script || !still || cursor.still)
 
   return (
-    <div ref={fitRef} className={`ss-fit${className ? ` ${className}` : ''}`} style={{ maxWidth: grows ? undefined : width, height: designH * scale }}>
+    <div
+      ref={fitRef}
+      className={`ss-fit${className ? ` ${className}` : ''}`}
+      data-unfitted={fitted ? undefined : ''}
+      style={
+        fitted
+          ? { maxWidth: grows ? undefined : width, height: designH * scale }
+          : ({
+              maxWidth: grows ? undefined : width,
+              ['--ss-w' as string]: `${width}px`,
+              ['--ss-ratio' as string]: height / width,
+              ...(compact ? { ['--ss-below' as string]: `${compact.below}px`, ['--ss-ratio-compact' as string]: compact.height / compact.width } : null),
+            } as CSSProperties)
+      }
+    >
       {label && <div role="img" aria-label={label} className="ss-label" />}
       <div
         ref={rootRef}

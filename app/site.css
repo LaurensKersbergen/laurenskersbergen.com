@@ -1,9 +1,10 @@
 /*
- * The site's own parts: the header, the reveal motion, the homepage (intro, project
- * carousel, timeline), the project page template and the footer. The frame and the project page
- * share one set of measurements (a 56px gutter, a 64px title, 24px media corners, 8px between
- * media); the motion has two ideas (the headline's logos open slots in the words and bloom
- * into them; blocks rise into place on a long soft stop, a step apart). Colours come from the kit's tokens and its vivid hues.
+ * The site's own parts: the frame, the reveal motion, the projects grid, the project page
+ * template, the reading pages and the footer. The homepage and the pages its tiles open have
+ * their own file (app/home.css). The frame and the project page share one set of measurements (a
+ * 56px gutter, a 64px title, 24px media corners, 8px between media); the motion has one idea:
+ * blocks rise into place on a long soft stop, a step apart. Colours come from the kit's tokens
+ * and its vivid hues.
  */
 
 /* ------------------------------------------------------------------------------------------ */
@@ -16,17 +17,18 @@
     max-width: calc(var(--page-max) - 2 * var(--page-gutter));
     margin-inline: auto;
     padding-inline: var(--page-gutter);
+    /* A phone on its side: the gutter starts past the notch and the rounded corners. */
+    padding-inline: calc(var(--page-gutter) + env(safe-area-inset-left, 0px)) calc(var(--page-gutter) + env(safe-area-inset-right, 0px));
   }
 
-  /* Where the page content starts: 96px under the header pills (36px tall, 32px from
-     the top; 20px from the top and 48px under them on phones). */
+  /* Where a page starts, with its breadcrumb: 72px from the top, 40px on phones. */
   .page-top {
-    padding-top: calc(32px + var(--pill-h) + 6rem);
+    padding-top: 4.5rem;
   }
 
   @media (width < 48rem) {
     .page-top {
-      padding-top: calc(20px + var(--pill-h) + env(safe-area-inset-top) + 3rem);
+      padding-top: calc(2.5rem + env(safe-area-inset-top, 0px));
     }
   }
 
@@ -50,37 +52,35 @@
  * reveal-observer.tsx sets data-in), then rises into place over 1000ms on --ease-out, after its
  * own --reveal-delay. Its opacity
  * arrives in half that, so a card or a frame is solid while it is still moving: solid things
- * arrive by moving, they don't fade through (Stageshow). No blur here: blur is the logos',
- * and on a block the size of a card it costs every frame. Only when scripts run (the layout marks
+ * arrive by moving, they don't fade through (Stageshow). No blur here: on a block the size of a
+ * card it costs every frame. Only when scripts run (the layout marks
  * <html data-motion>) and the visitor hasn't asked for less motion, so the content is never
  * hidden from anyone else. Inside a Stageshow scene data-reveal is the kit's own (Collapse), so
  * these rules stay out of .ss-stage.
  *
  * A block of text already in view when the page opens doesn't wait for the observer: the same
  * motion starts with the first paint (components/reveal-on-load.tsx).
+ *
+ * Going back or forward to a page shows it at once: while <html data-reveal-still> is there (set
+ * by app/layout.tsx or the observer, which also takes it off) nothing hides and nothing plays.
  */
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-motion] [data-reveal]:not(:where(.ss-stage *)) {
+  :root[data-motion]:not([data-reveal-still]) [data-reveal]:not(:where(.ss-stage *)) {
     transition:
       opacity 500ms ease-out,
       transform 1000ms var(--ease-out);
     transition-delay: var(--reveal-delay, 0ms);
   }
 
-  :root[data-motion] [data-reveal]:not([data-in]):not(:where(.ss-stage *)) {
+  :root[data-motion]:not([data-reveal-still]) [data-reveal]:not([data-in]):not(:where(.ss-stage *)) {
     opacity: 0;
     transform: translateY(16px);
-  }
-
-  /* Sideways, for cards coming in along the carousel. */
-  :root[data-motion] [data-reveal="x"]:not([data-in]) {
-    transform: translateX(40px);
   }
 
   /* A safety net: if the script that reveals blocks hasn't run 1.5s in (a slow network, a failed
      load), everything comes in anyway, so content never waits on JavaScript. The observer marks
      <html data-reveal-ready> when it starts (components/reveal-observer.tsx). */
-  :root[data-motion]:not([data-reveal-ready]) [data-reveal]:not([data-in]):not(:where(.ss-stage *)) {
+  :root[data-motion]:not([data-reveal-still]):not([data-reveal-ready]) [data-reveal]:not([data-in]):not(:where(.ss-stage *)) {
     animation: reveal-fallback 600ms var(--ease-out) 1.5s forwards;
   }
 
@@ -93,201 +93,11 @@
 }
 
 /* ------------------------------------------------------------------------------------------ */
-/* Homepage intro                                                                              */
-/* ------------------------------------------------------------------------------------------ */
-
-@layer components {
-  /* The measure is set in em, so it is the same number of characters at every size: 25em holds
-     the first sentence on one line (it is 23.6em long) wherever the page is wide enough. */
-  .intro {
-    max-width: 25em;
-    font-size: clamp(1.75rem, 1.2rem + 1.7vw, 2.75rem);
-    line-height: 1.16;
-    font-weight: 500;
-    letter-spacing: -0.028em;
-    color: var(--ink);
-  }
-
-  /* Phones: sized to the screen, so the lines reach across the column instead of stopping a
-     word short of it (28px left 70px of a 375px phone empty): 32px at 375, 34px at 402, never
-     under the 28px it had. */
-  @media (width < 48rem) {
-    .intro {
-      font-size: clamp(1.75rem, 8.5vw, 2.25rem);
-    }
-  }
-
-  /* Each sentence on its own line, the second quieter. Each is balanced by itself: its lines come
-     out near the same length, so a sentence never ends on a word or two under a full line. */
-  .intro__line {
-    display: block;
-    text-wrap: balance;
-  }
-
-  /* Words that stay on one line together: "product manager", "in Amsterdam.", and a company with
-     the word that leads to it, so its logo never starts a line. */
-  .intro__keep {
-    white-space: nowrap;
-  }
-
-  .intro__muted {
-    color: var(--muted);
-  }
-
-  /* A company named in the intro: its logo in a slot that opens in the line, then its name. */
-  .intro__company {
-    color: var(--ink);
-    text-decoration: none;
-    white-space: nowrap;
-  }
-
-  @media (hover: hover) {
-    .intro__company:hover {
-      text-decoration: none;
-    }
-  }
-
-  /*
-   * The logo's place in the line: a zero-height inline box, so
-   * the logo never makes its line taller, closed to a word space (0.194em) until it opens to the
-   * logo (0.85em) with 0.2em either side. The logo hangs centred in it, 0.075em below the baseline.
-   */
-  .intro__slot {
-    --logo: 0.85em;
-    --logo-gap: 0.2em;
-    --slot-closed: 0.194em;
-    --slot-open: calc(var(--logo) + 2 * var(--logo-gap));
-    position: relative;
-    display: inline-block;
-    height: 0;
-    width: var(--slot-open);
-  }
-
-  .intro__slot-inner {
-    position: absolute;
-    left: 50%;
-    bottom: -0.075em;
-    width: var(--logo);
-    height: var(--logo);
-    transform: translateX(-50%);
-  }
-
-  .intro__logo {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: 30%;
-    outline: 1px solid var(--image-outline);
-    outline-offset: -1px;
-  }
-
-  /* The name keeps the site's hand-drawn wave under it, faint until hovered. */
-  .intro__name {
-    position: relative;
-  }
-
-  .intro__name::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 -0.12em;
-    height: 0.14em;
-    background-color: currentColor;
-    mask: var(--link-wave) 0 0 / 0.72em 0.14em repeat-x;
-    opacity: 0.22;
-    transition: opacity 200ms ease;
-  }
-
-  .intro__company:focus-visible .intro__name::after {
-    opacity: 0.7;
-  }
-
-  @media (hover: hover) {
-    .intro__company:hover .intro__name::after {
-      opacity: 0.7;
-    }
-  }
-
-  /*
-   * The entrance, timed to the millisecond: the words are there from the first frame and
-   * hold still. 1400ms in, each slot opens from a word space in 260ms on --ease-out, 60ms after the
-   * one before; 90ms behind its slot each logo blooms in 440ms, out of a 7px blur from 72%, sharp
-   * at 45% and settling 1.02, 0.995, 1.001, 1. It plays on a full load; after a route change back
-   * home (data-intro-seen) the logos are just there.
-   *
-   * Where opening a slot would push a word onto another line at this width (the check in
-   * components/home/intro.tsx sets data-intro-held), the slots start open and only the logos bloom.
-   */
-  @media (prefers-reduced-motion: no-preference) {
-    :root:not([data-intro-seen]) .intro__slot {
-      animation: intro-slot-open 260ms var(--ease-out) both;
-      animation-delay: calc(1400ms + var(--j, 0) * 60ms);
-    }
-
-    :root:not([data-intro-seen]) .intro__slot-inner {
-      animation: intro-slot-in 440ms ease-out both;
-      animation-delay: calc(1490ms + var(--j, 0) * 60ms);
-    }
-
-    :root[data-intro-held] .intro__slot {
-      animation: none;
-    }
-  }
-
-  /* The check measures both states with nothing animating. */
-  .intro[data-measure] .intro__slot {
-    animation: none !important;
-  }
-
-  .intro[data-measure="closed"] .intro__slot {
-    width: var(--slot-closed);
-  }
-
-  @keyframes intro-slot-open {
-    from {
-      width: var(--slot-closed);
-    }
-    to {
-      width: var(--slot-open);
-    }
-  }
-
-  @keyframes intro-slot-in {
-    0% {
-      opacity: 0;
-      transform: translateX(-50%) scale(0.72);
-      filter: blur(7px);
-    }
-    45% {
-      opacity: 1;
-      transform: translateX(-50%) scale(1.02);
-      filter: blur(0);
-    }
-    68% {
-      transform: translateX(-50%) scale(0.995);
-    }
-    85% {
-      transform: translateX(-50%) scale(1.001);
-    }
-    100% {
-      opacity: 1;
-      transform: translateX(-50%) scale(1);
-      filter: blur(0);
-    }
-  }
-
-  .intro-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-}
-
-/* ------------------------------------------------------------------------------------------ */
 /* Pill buttons: a see-through ghost pill, and a solid ink one                                 */
 /* ------------------------------------------------------------------------------------------ */
 
 @layer components {
-  /* The header pills' size (--pill-h, --pill-text below): 36px tall with 14px words at 500 for a
+  /* One size (--pill-h, --pill-text below): 36px tall with 14px words at 500 for a
      mouse, 44px with 17px words on touch screens; 12px either side. */
   .pill {
     display: inline-flex;
@@ -314,7 +124,7 @@
     color: var(--bg);
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .pill:hover {
       background: var(--ghost-hover);
       text-decoration: none;
@@ -334,140 +144,9 @@
     transition: transform 260ms var(--ease-out);
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .pill:hover .pill__icon {
       transform: translateX(2px);
-    }
-  }
-
-  /* A round icon button: the carousel's arrows. */
-  .round-button {
-    display: inline-grid;
-    place-items: center;
-    width: var(--pill-h);
-    height: var(--pill-h);
-    border: 0;
-    border-radius: 999px;
-    background: var(--ghost);
-    color: var(--ink);
-    cursor: pointer;
-    transition:
-      background-color 160ms ease,
-      opacity 200ms ease,
-      transform 160ms var(--ease-out);
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  @media (hover: hover) {
-    .round-button:hover:not(:disabled) {
-      background: var(--ghost-hover);
-    }
-  }
-
-  .round-button:active:not(:disabled) {
-    transform: scale(0.94);
-  }
-
-  .round-button:disabled {
-    opacity: 0.35;
-    cursor: default;
-  }
-}
-
-/* ------------------------------------------------------------------------------------------ */
-/* Project carousel                                                                            */
-/* ------------------------------------------------------------------------------------------ */
-
-@layer components {
-  .section-head {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1.5rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .section-title {
-    font-size: 1.75rem;
-    line-height: 2.25rem;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-  }
-
-  /* Phones: 24px, still a step over the cards' 20px titles under it. */
-  @media (width < 48rem) {
-    .section-title {
-      font-size: 1.5rem;
-      line-height: 2rem;
-    }
-  }
-
-  .carousel {
-    /* The track runs edge to edge, but its first card lines up with the page column. */
-    --edge: max(var(--page-gutter), calc((100vw - var(--page-max)) / 2 + var(--page-gutter)));
-    position: relative;
-  }
-
-  /* One row of cards, as a grid: each card lays its art, title, line and tags on the track's four
-     rows (Project card, below), so those line up across the cards whatever each one says. */
-  .carousel__track {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: max-content;
-    justify-content: start;
-    column-gap: 1rem;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--edge);
-    padding: 0.75rem var(--edge) 1.5rem;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    cursor: grab;
-  }
-
-  .carousel__track::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* While a drag or an arrow press moves the track, snapping waits until it settles. */
-  .carousel__track[data-dragging],
-  .carousel__track[data-gliding] {
-    scroll-snap-type: none;
-  }
-
-  .carousel__track[data-dragging] {
-    cursor: grabbing;
-    user-select: none;
-  }
-
-  .carousel__track[data-dragging] a {
-    pointer-events: none;
-  }
-
-  .carousel__item {
-    display: grid;
-    width: clamp(17.5rem, 29vw, 27.5rem);
-    scroll-snap-align: start;
-  }
-
-  /* Phones: the column less 32px, so the next card peeks the same 32px past the gutter on every
-     phone (80vw gave 39px on a 375 and 45px on a 430). */
-  @media (width < 48rem) {
-    .carousel__item {
-      width: min(100vw - var(--page-gutter) - 1rem - 2rem, 22rem);
-    }
-  }
-
-  .carousel__controls {
-    display: flex;
-    gap: 0.5rem;
-  }
-
-  @media (width < 48rem) {
-    .carousel__controls {
-      display: none;
     }
   }
 }
@@ -487,6 +166,9 @@
   }
 
   .project-grid > li {
+    --card-radius: 1.75rem;
+    position: relative;
+    isolation: isolate;
     display: grid;
     padding-bottom: 1rem;
   }
@@ -515,15 +197,18 @@
     position: relative;
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto auto auto;
-    border-radius: 1.75rem;
+    border-radius: var(--card-radius);
     overflow: hidden;
     isolation: isolate;
     background: var(--ground);
+    box-shadow: var(--glass-ring);
     color: var(--ink);
     text-decoration: none;
     -webkit-tap-highlight-color: transparent;
-    transition: transform 600ms var(--ease-out);
-    /* On a layer for good: the hover's scale settles without the scene inside it snapping a
+    /* The press, on its own property so it never fights the lean (components/use-tilt.ts), which
+       writes the transform: down in 90ms, back in 160. */
+    transition: scale 160ms var(--ease-out);
+    /* On a layer for good: the lean settles without the scene inside it snapping a
        pixel as the card leaves its layer. */
     will-change: transform;
   }
@@ -555,26 +240,52 @@
     grid-area: 4 / 1;
   }
 
-  /* A hairline inside the edge, so a pale ground keeps its shape on white. */
+  /* The site's glass edge (components/tiles.css): its rim of light on a layer over the scene, so
+     the art never covers it, and its ring and lift on the card itself (.project-card), which
+     also keeps a pale ground's shape on white. */
   .project-card::after {
     content: "";
     position: absolute;
     inset: 0;
     z-index: 2;
     border-radius: inherit;
-    box-shadow: inset 0 0 0 1px light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.05));
+    box-shadow: var(--glass-rim);
     pointer-events: none;
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .project-card:hover {
-      transform: scale(1.015);
       text-decoration: none;
     }
   }
 
   .project-card:active {
-    transform: scale(0.99);
+    scale: 0.975;
+    transition-duration: 90ms;
+  }
+
+  /* Lifted: the homepage cards' deeper shadow, on a layer the lift fades in. It lies beside the
+     card, not in it, as the card clips its content. */
+  .project-card__shadow {
+    position: absolute;
+    inset: 0 0 1rem;
+    z-index: -1;
+    border-radius: var(--card-radius);
+    box-shadow: 0 1.5rem 3rem -0.75rem light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.5));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Less motion: a press dims the card instead of sinking it. */
+  @media (prefers-reduced-motion: reduce) {
+    .project-card {
+      transition: opacity 160ms ease;
+    }
+
+    .project-card:active {
+      scale: none;
+      opacity: 0.85;
+    }
   }
 
   .project-card:focus-visible {
@@ -582,14 +293,10 @@
     outline-offset: 3px;
   }
 
-  /* Where the browser has subgrid, the four rows are the row of cards' own (the carousel's track,
-     the projects grid), handed down through each item to its card: a title or a line that wraps
+  /* Where the browser has subgrid, the four rows are the row of cards' own (the projects
+     grid), handed down through each item to its card: a title or a line that wraps
      in one card then makes room in all of them, and the parts still start together. */
   @supports (grid-template-rows: subgrid) {
-    .carousel__track {
-      grid-template-rows: minmax(0, 1fr) repeat(3, auto);
-    }
-
     /* Rows of cards, each to its own height: no fr here, which every row of the grid would
        share. The copy's rows are their content and may not grow past it (a maximum of 0), so
        the height the card's shape asks for beyond the copy can only go to the art's row. */
@@ -597,9 +304,8 @@
       grid-auto-rows: auto minmax(min-content, 0px) minmax(min-content, 0px) minmax(min-content, 0px);
     }
 
-    .carousel__item,
     .project-grid > li,
-    :is(.carousel__item, .project-grid > li) > .project-card {
+    .project-grid > li > .project-card {
       grid-row: span 4;
       grid-template-rows: subgrid;
     }
@@ -674,296 +380,6 @@
     .project-card__title {
       font-size: 1.25rem;
       line-height: 1.625rem;
-    }
-  }
-}
-
-/* ------------------------------------------------------------------------------------------ */
-/* Timeline                                                                                    */
-/* ------------------------------------------------------------------------------------------ */
-
-@layer components {
-  .timeline {
-    --label-w: minmax(13rem, 1fr);
-    --year-lines: repeating-linear-gradient(to right, var(--ui-line) 0 1px, transparent 1px calc(100% / var(--years)));
-    display: grid;
-    grid-template-columns: var(--label-w) minmax(0, 2.4fr);
-    column-gap: 2rem;
-  }
-
-  /* One set of year lines from the header down through every lane, unbroken between rows; the
-     bars paint over them. On phones the lanes sit under the names, so each lane draws its own. */
-  .timeline::before {
-    content: "";
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    background-image: var(--year-lines);
-    pointer-events: none;
-  }
-
-  @media (width < 48rem) {
-    .timeline::before {
-      content: none;
-    }
-  }
-
-  @media (width < 48rem) {
-    .timeline {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  /* The years along the top, over the lanes; their lines run down through every row. */
-  .timeline__years {
-    grid-column: 2;
-    grid-row: 1;
-    display: grid;
-    grid-template-columns: repeat(var(--years), minmax(0, 1fr));
-    padding-bottom: 0.75rem;
-    font-size: 0.8125rem;
-    line-height: 1.25rem;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .timeline__year {
-    padding-left: 0.5rem;
-  }
-
-  .timeline__year[data-now] {
-    color: var(--ink);
-    font-weight: 500;
-  }
-
-  @media (width < 48rem) {
-    .timeline__years {
-      grid-column: 1;
-    }
-
-    /* Ten years are too many labels for a phone: every other one, counted back from this year,
-       each with its line, so a label can run over the hidden year beside it. */
-    .timeline__year {
-      border-left: 1px solid var(--ui-line);
-    }
-
-    .timeline__year:nth-last-child(even) {
-      border-left-color: transparent;
-      color: transparent;
-    }
-  }
-
-  .timeline__rows {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    display: grid;
-    grid-template-columns: subgrid;
-  }
-
-  @media (width < 48rem) {
-    .timeline__rows {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  .timeline__row {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: subgrid;
-    align-items: center;
-    padding-block: 0.75rem;
-    color: inherit;
-    text-decoration: none;
-    transition: opacity 200ms ease;
-  }
-
-  @media (width < 48rem) {
-    .timeline__row {
-      grid-template-columns: minmax(0, 1fr);
-      row-gap: 0.625rem;
-      padding-block: 0.875rem;
-    }
-  }
-
-  /* Hovering one row quiets the others, so the one under the pointer stands out. */
-  @media (hover: hover) {
-    .timeline__rows:has(.timeline__row:hover) .timeline__row:not(:hover) {
-      opacity: 0.45;
-    }
-
-    a.timeline__row:hover {
-      text-decoration: none;
-    }
-  }
-
-  .timeline__who {
-    display: grid;
-    gap: 0.125rem;
-    min-width: 0;
-  }
-
-  .timeline__name {
-    font-size: 1.125rem;
-    line-height: 1.5rem;
-    font-weight: 500;
-    color: var(--ink);
-  }
-
-  .timeline__role {
-    font-size: 0.9375rem;
-    line-height: 1.375rem;
-    color: var(--muted);
-  }
-
-  /* On phones the bars are too short for words: the period goes under the role instead. */
-  .timeline__period {
-    display: none;
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    font-weight: 500;
-    color: var(--fg);
-  }
-
-  @media (width < 48rem) {
-    .timeline__period {
-      display: block;
-      margin-top: 0.25rem;
-    }
-
-    .timeline__bar-label {
-      display: none;
-    }
-
-    .timeline__lane {
-      height: 1.25rem;
-    }
-
-    .timeline__bar {
-      --bar-r: 0.375rem;
-    }
-  }
-
-  /* The lane a bar sits in; the year lines behind it come from .timeline::before. */
-  .timeline__lane {
-    position: relative;
-    height: 2.25rem;
-  }
-
-  @media (width < 48rem) {
-    .timeline__lane {
-      background-image: var(--year-lines);
-    }
-  }
-
-  .timeline__bar {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(var(--from) * 100%);
-    width: calc((var(--to) - var(--from)) * 100%);
-    display: flex;
-    align-items: center;
-    padding-inline: 0.625rem;
-    border-radius: var(--bar-r, 0.5rem);
-    background: var(--bar);
-    color: var(--bar-ink);
-    font-size: 0.8125rem;
-    line-height: 1rem;
-    font-weight: 500;
-    white-space: nowrap;
-    overflow: hidden;
-    transition: filter 200ms ease;
-  }
-
-  .timeline__bar-label--outside {
-    position: absolute;
-    top: 50%;
-    left: calc(var(--to) * 100% + 0.625rem);
-    transform: translateY(-50%);
-    font-size: 0.8125rem;
-    line-height: 1rem;
-    font-weight: 500;
-    color: var(--fg);
-    white-space: nowrap;
-  }
-
-  /* A bar that began before the window fades in from its left edge. */
-  .timeline__bar[data-clipped] {
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
-    mask-image: linear-gradient(to right, transparent, #000 2.5rem);
-    padding-left: 2.5rem;
-  }
-
-  @media (hover: hover) {
-    .timeline__row:hover .timeline__bar {
-      filter: saturate(1.15) brightness(0.97);
-    }
-
-    /* On dark, a hovered bar lifts by lightening, not darkening. */
-    @media (prefers-color-scheme: dark) {
-      .timeline__row:hover .timeline__bar {
-        filter: saturate(1.1) brightness(1.18);
-      }
-    }
-  }
-
-  /* Still going: a dot at the bar's end that breathes. */
-  .timeline__live {
-    position: absolute;
-    right: 0.625rem;
-    top: 50%;
-    width: 0.5rem;
-    height: 0.5rem;
-    margin-top: -0.25rem;
-    border-radius: 50%;
-    background: var(--bar-ink);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .timeline__live::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: inherit;
-      animation: live 2.4s var(--ease-out) infinite;
-    }
-
-    /* The bars grow from their start, one after another, once the timeline is in view. They're
-       uncovered rather than stretched (a clip, not scaleX), so their corners, words and the live
-       dot never distort on the way. */
-    :root[data-motion] .timeline:not([data-in]) .timeline__bar {
-      clip-path: inset(0 100% 0 0 round var(--bar-r, 0.5rem));
-    }
-
-    :root[data-motion] .timeline .timeline__bar {
-      clip-path: inset(0 0 0 0 round var(--bar-r, 0.5rem));
-      transition:
-        clip-path 1100ms var(--ease-out),
-        filter 200ms ease;
-      transition-delay: calc(200ms + var(--i, 0) * 110ms), 0ms;
-    }
-
-    :root[data-motion] .timeline:not([data-in]) .timeline__bar-label,
-    :root[data-motion] .timeline:not([data-in]) .timeline__live {
-      opacity: 0;
-    }
-
-    :root[data-motion] .timeline .timeline__bar-label,
-    :root[data-motion] .timeline .timeline__live {
-      transition: opacity 500ms ease calc(450ms + var(--i, 0) * 110ms);
-    }
-  }
-
-  @keyframes live {
-    0% {
-      transform: scale(1);
-      opacity: 0.5;
-    }
-    70%,
-    100% {
-      transform: scale(2.6);
-      opacity: 0;
     }
   }
 }
@@ -1216,7 +632,7 @@
     }
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .pn-side:hover {
       text-decoration: none;
     }
@@ -1224,10 +640,10 @@
 
   .pn-arrow {
     flex: none;
-    transition: transform 360ms var(--ease-out);
+    transition: transform 240ms var(--ease-out);
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .pn-side:hover .pn-arrow {
       transform: translateX(-4px);
     }
@@ -1245,7 +661,7 @@
     border-radius: 1.5rem;
     overflow: hidden;
     background: var(--ground);
-    transition: transform 500ms var(--ease-out);
+    transition: transform 240ms var(--ease-out);
   }
 
   @media (width < 62rem) {
@@ -1267,7 +683,7 @@
     }
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .pn-side:hover .pn-thumb {
       transform: scale(1.04);
     }
@@ -1298,19 +714,30 @@
 /* ------------------------------------------------------------------------------------------ */
 
 @layer components {
-  /* The footer sits a section's gap under the page: 144px (96px on phones) from the last box a
-     page ends on to the footer's capitals. A page that ends on a line of text takes back the room
-     its line keeps under the baseline (.ends-on-text). */
+  /* One quiet line of links a section's gap under the page: 144px (96px on phones) from the last
+     box a page ends on. A page that ends on a line of text takes back the room its line keeps
+     under the baseline (.ends-on-text). */
   .site-footer {
-    display: grid;
-    gap: 3rem;
-    padding-block: 138px 3rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    padding-block: 144px 3rem;
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
   }
 
   @media (width < 48rem) {
     .site-footer {
-      gap: 2rem;
-      padding-block: 91px 2rem;
+      padding-block: 96px calc(2.5rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
+  /* On a phone the five links are a touch smaller and closer, so they keep to one line and none is
+     left alone under the rest. */
+  @media (width < 30rem) {
+    .site-footer {
+      column-gap: 3.2vw;
+      font-size: 0.875rem;
     }
   }
 
@@ -1324,115 +751,41 @@
     }
   }
 
-  .footer-links {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1.5rem;
-    font-size: 1.5rem;
-    line-height: 1.25;
-    letter-spacing: -0.015em;
-  }
-
-  /* A step under the section titles (28px), as the page's quietest part, and still well over the
-     body text: 24px, 22px below 62rem, 18px on phones. */
-  @media (width < 62rem) {
-    .footer-links {
-      font-size: 1.375rem;
-    }
-  }
-
-  @media (width < 48rem) {
-    .footer-links {
-      flex-direction: column;
-      font-size: 1.125rem;
-    }
-  }
-
-  .footer-social {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 3rem;
-  }
-
-  /* Four links: below 48rem a narrower gap keeps them on one line; on phones, where they no longer
-     fit, they sit two by two in columns that line up, so none is left alone on a row. */
-  @media (width < 48rem) {
-    .footer-social {
-      column-gap: 2rem;
-    }
-  }
-
-  @media (width < 30rem) {
-    .footer-social {
-      display: grid;
-      grid-template-columns: repeat(2, max-content);
-      column-gap: 2.5rem;
-    }
-  }
-
-  .footer-social a,
-  .footer-place a {
-    color: var(--ink);
+  .site-footer a {
+    color: var(--muted);
     text-decoration: none;
-    transition:
-      opacity 160ms ease,
-      color 160ms ease;
+    transition: color 160ms ease;
   }
 
-  /* Hovering one link quiets its neighbours. */
-  @media (hover: hover) {
-    .footer-social:has(a:hover) a:not(:hover) {
-      opacity: 0.4;
+  @media (hover: hover) and (pointer: fine) {
+    .site-footer a:hover {
+      color: var(--ink);
     }
   }
 
-  .footer-social a:focus-visible,
-  .footer-place a:focus-visible {
+  .site-footer a:active {
+    color: var(--ink);
+  }
+
+  /* No link to the page you're on. */
+  body:has(.about) .site-footer a[href="/about"] {
+    display: none;
+  }
+
+  .site-footer a:focus-visible {
     border-radius: 0.25rem;
   }
 
-  /* On touch screens every footer link is at least 44px tall, Apple's minimum touch target; the
-     rows close up the gaps they had between them, so the footer keeps its rhythm. */
+  /* On touch screens every link is at least 44px tall, Apple's minimum touch target. */
   @media (pointer: coarse) {
-    .footer-social a,
-    .footer-place a {
+    .site-footer {
+      row-gap: 0;
+    }
+
+    .site-footer a {
       display: inline-flex;
       align-items: center;
       min-height: 2.75rem;
-    }
-
-    .footer-social {
-      row-gap: 0;
-    }
-  }
-
-  .footer-place {
-    display: grid;
-    justify-items: end;
-    text-align: right;
-  }
-
-  @media (width < 48rem) {
-    .footer-place {
-      justify-items: start;
-      text-align: left;
-    }
-  }
-
-  .footer-legal {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.5rem 1.5rem;
-    font-size: 0.9375rem;
-    line-height: 1.5rem;
-    color: var(--muted);
-  }
-
-  @media (width < 48rem) {
-    .footer-legal {
-      font-size: 0.875rem;
     }
   }
 }
@@ -1442,7 +795,7 @@
 /* ------------------------------------------------------------------------------------------ */
 
 @layer components {
-  /* Focused, it lands over the name pill in the same spot and shape, in solid ink so it can't be
+  /* Focused, it lands in the top-left corner as a pill in solid ink, so it can't be
      missed; one more Tab and it is gone again. */
   .skip-link {
     position: fixed;
@@ -1484,221 +837,10 @@
 }
 
 /* ------------------------------------------------------------------------------------------ */
-/* The name in the top-left corner, fixed like the menu                                        */
-/* ------------------------------------------------------------------------------------------ */
-
-@layer components {
-  .site-name {
-    display: flex;
-    position: fixed;
-    top: calc(20px + env(safe-area-inset-top));
-    /* The pill's outer edge sits on the page's left content edge (--header-edge, below), the line
-       the headline, section headings and cards start on. */
-    left: calc(var(--header-edge) + env(safe-area-inset-left));
-    z-index: 30;
-    transition:
-      opacity 216ms ease,
-      transform 160ms var(--ease-out);
-  }
-
-  /* Pressing the name gives the same 97% press as "work with me" and the pills, on the same clock.
-     The whole corner presses, not just its link, so the loupe (drawn beside the pill, not in it)
-     presses with what it magnifies. */
-  .site-name:has(> .ui-island-pill:active) {
-    transform: scale(0.97);
-  }
-
-  @media (width > 45rem) {
-    .site-name {
-      top: 32px;
-    }
-  }
-
-  /* On phones scrolling down hides the menu and scrolling up brings it back (kit/ui/island.tsx);
-     the name goes and comes with it, on the menu's own fade, so the corners stay a pair. */
-  @media (width <= 45rem) {
-    body:has(.ui-island[data-scroll-hidden]:not(:focus-within)) .site-name:not(:focus-within) {
-      opacity: 0;
-      pointer-events: none;
-    }
-  }
-}
-
-/* ------------------------------------------------------------------------------------------ */
-/* "work with me": a pill in the header above 45rem, the menu's last row below it              */
-/* ------------------------------------------------------------------------------------------ */
-
-@layer components {
-  /* Fixed like the menu, level with it (top 32px) and 8px left of its collapsed pill: the island's
-     collapsed pill ends on the page's right content edge (--header-edge) and is --menu-w wide
-     (both below). */
-  .header-book {
-    display: flex;
-    position: fixed;
-    top: 32px;
-    right: calc(var(--header-edge) + env(safe-area-inset-right, 0px) + var(--menu-w) + 8px);
-    z-index: 30;
-    transform-origin: 100% 50%;
-    /* Coming back, as the menu closes: it waits until the shrinking panel has passed it (its edge
-       clears the pill about 170ms in), then eases out of the panel's side, 8px in from the right,
-       a touch small and soft, so it reads as released by the panel rather than switched on
-       underneath it. */
-    transition:
-      opacity 320ms var(--ease-out) 150ms,
-      transform 560ms var(--ease-out) 150ms,
-      filter 320ms var(--ease-out) 150ms;
-  }
-
-  /* The menu opens wider, over the pill: the pill folds toward it at once and quickly, gone
-     before the panel's edge reaches it. */
-  body:has(.ui-island[data-open]) .header-book {
-    opacity: 0;
-    transform: translateX(8px) scale(0.96);
-    filter: blur(2px);
-    pointer-events: none;
-    transition:
-      opacity 140ms ease-out,
-      transform 220ms ease-out,
-      filter 140ms ease-out;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .header-book,
-    body:has(.ui-island[data-open]) .header-book {
-      transform: none;
-      filter: none;
-      transition: opacity 160ms ease;
-    }
-  }
-
-  .header-book__pill {
-    display: inline-flex;
-    align-items: center;
-    height: var(--pill-h);
-    padding: 0 0.75rem;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    background: var(--ink);
-    color: var(--bg);
-    font-size: var(--pill-text);
-    line-height: var(--pill-line);
-    font-weight: 500;
-    white-space: nowrap;
-    text-decoration: none;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      background-color 160ms ease,
-      transform 160ms var(--ease-out);
-  }
-
-  @media (hover: hover) {
-    .header-book__pill:hover {
-      background: var(--ink-hover);
-      text-decoration: none;
-    }
-  }
-
-  .header-book__pill:active {
-    transform: scale(0.97);
-  }
-
-  .header-book__pill:focus-visible {
-    outline: 2px solid var(--ui-accent);
-    outline-offset: 2px;
-  }
-
-  @media (width <= 45rem) {
-    .header-book {
-      display: none;
-    }
-  }
-
-  /* In the menu it's a phone-only row, under a hairline, in ink so it reads as the one action. */
-  .ui-island-link.island-book {
-    color: var(--ink);
-  }
-
-  @media (width > 45rem) {
-    .ui-island-item:has(> .island-book),
-    .ui-island-divider:has(+ .ui-island-item > .island-book) {
-      display: none;
-    }
-  }
-}
-
-/* ------------------------------------------------------------------------------------------ */
-/* Approach: four short principles, two across                                                 */
-/* ------------------------------------------------------------------------------------------ */
-
-@layer components {
-  .approach {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2.5rem 4rem;
-  }
-
-  @media (width < 48rem) {
-    .approach {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 1.75rem;
-    }
-  }
-
-  .approach__item {
-    display: grid;
-    gap: 0.375rem;
-    align-content: start;
-  }
-
-  /* The timeline's name and role, so the two sections read as one page. */
-  .approach__title {
-    font-size: 1.125rem;
-    line-height: 1.5rem;
-    font-weight: 500;
-    color: var(--ink);
-  }
-
-  .approach__text {
-    max-width: 30rem;
-    font-size: 0.9375rem;
-    line-height: 1.375rem;
-    color: var(--muted);
-    text-wrap: pretty;
-  }
-
-  /* One column on phones: the words take its whole width, like the timeline's beside them. */
-  @media (width < 48rem) {
-    .approach__text {
-      max-width: none;
-    }
-  }
-}
-
-/* ------------------------------------------------------------------------------------------ */
 /* The closing line and the two ways to reach Laurens                                          */
 /* ------------------------------------------------------------------------------------------ */
 
 @layer components {
-  .contact__title {
-    max-width: 52rem;
-    font-size: clamp(1.75rem, 1.2rem + 1.7vw, 2.75rem);
-    line-height: 1.16;
-    font-weight: 500;
-    letter-spacing: -0.028em;
-    color: var(--ink);
-    text-wrap: balance;
-  }
-
-  @media (width < 48rem) {
-    .contact__title {
-      font-size: clamp(1.75rem, 8.5vw, 2.25rem);
-    }
-  }
-
-  .contact__muted {
-    color: var(--muted);
-  }
-
   .contact__actions {
     display: flex;
     flex-wrap: wrap;
@@ -1792,7 +934,7 @@
     color: var(--ink);
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .copy-email:has(.copy-email__address:hover) {
       background: var(--ghost-hover);
     }
@@ -1826,259 +968,6 @@
 }
 
 /* ------------------------------------------------------------------------------------------ */
-/* Header pill size                                                                            */
-/* ------------------------------------------------------------------------------------------ */
-
-/*
- * The name, "work with me" and the menu are all one size, small enough to stay out of the page's
- * way and big enough to hit: 36px tall, 14px words at weight 500, 12px either side, 8px apart. They keep the kit's frosted look.
- */
-@layer components {
-  .site-name .ui-island-pill {
-    height: var(--pill-h);
-    gap: 0.5rem;
-    /* The avatar sits an even inset from the top, bottom and left, plus the 1px edge. */
-    padding: 0 0.75rem 0 calc((var(--pill-h) - 1.5rem) / 2 - 1px);
-    font-size: var(--pill-text);
-    line-height: var(--pill-line);
-    font-weight: 500;
-  }
-
-  /* The avatar: 24px in a 36px pill, an even 5px inset plus the 1px edge all round. The hairline
-     is an outline, which draws over the photo. */
-  .site-avatar {
-    flex-shrink: 0;
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: 50%;
-    overflow: hidden;
-    outline: 1px solid light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.12));
-    outline-offset: -1px;
-  }
-  .site-avatar img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /* Touch screens: the contact pill from iOS WhatsApp's chat header. The photo nearly fills the
-     44px pill, 36px with an even 4px inset (3px plus the 1px edge), and the name sits beside it
-     in semibold, close to the photo and with more room after it. */
-  @media (pointer: coarse) {
-    .site-name .ui-island-pill {
-      gap: 0.375rem;
-      padding: 0 1rem 0 calc(4px - 1px);
-      font-weight: 600;
-    }
-    .site-name .site-avatar {
-      width: calc(var(--pill-h) - 8px);
-      height: calc(var(--pill-h) - 8px);
-    }
-  }
-
-  /* "laurens kersbergen" needs about 340px of window beside the menu; on narrower phones (the
-     first iPhone SE is 320px) the surname goes, so the name stays clear of the menu. */
-  @media (width < 22rem) {
-    .site-name__surname {
-      display: none;
-    }
-  }
-
-  /*
-   * The loupe (components/site-name.tsx sets its size, place and --t, 0 to 1, every frame). A copy
-   * of the pill sits inside, magnified around the lens's centre, over the page's own colour; the
-   * copy shows the pill's hovered look, as the real one has it while the lens is out. The glass
-   * comes up with --t: it lifts off the page on a shadow that grows and drops as it widens, a thin
-   * metal bezel lit from the top left (::before), and the glass itself (::after). While it is out
-   * the lens is the pointer.
-   */
-  .loupe {
-    --t: 0;
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 1;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    overflow: hidden;
-    visibility: hidden;
-    pointer-events: none;
-    background: var(--bg);
-    box-shadow:
-      0 0 0 1px light-dark(rgb(0 0 0 / calc(0.1 * var(--t))), rgb(0 0 0 / calc(0.6 * var(--t)))),
-      0 calc(2px * var(--t)) calc(4px * var(--t)) light-dark(rgb(0 0 0 / calc(0.1 * var(--t))), rgb(0 0 0 / calc(0.4 * var(--t)))),
-      0 calc(10px * var(--t)) calc(24px * var(--t)) light-dark(rgb(0 0 0 / calc(0.16 * var(--t))), rgb(0 0 0 / calc(0.5 * var(--t))));
-  }
-  .site-name[data-loupe] .loupe {
-    visibility: visible;
-  }
-  /* While the lens is out the pill reaches past its edges to the lens's size, so the hand can
-     drift without dropping it (components/site-name.tsx); in that reach the lens is the pointer. */
-  .site-name > .ui-island-pill {
-    position: relative;
-  }
-  .site-name[data-loupe-held] > .ui-island-pill {
-    cursor: none;
-  }
-  .site-name[data-loupe-held] > .ui-island-pill::after {
-    content: "";
-    position: absolute;
-    inset: -20px -16px;
-    border-radius: 999px;
-  }
-  .loupe__view {
-    position: absolute;
-    top: 0;
-    left: 0;
-    transform-origin: 0 0;
-  }
-  .loupe__view .ui-island-pill {
-    background: var(--ui-island-open);
-    box-shadow: var(--ui-shadow-island-open);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  /* Magnified, the avatar's hairline would be a 3px ring; inside the glass it stays as faint as
-     the hairline it is. (Browsers round outlines to half pixels, so it fades rather than thins.) */
-  .loupe__view .site-avatar {
-    outline-color: light-dark(rgb(0 0 0 / 0.025), rgb(255 255 255 / 0.04));
-  }
-  .loupe::before,
-  .loupe::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    border-radius: inherit;
-    opacity: var(--t);
-  }
-  /* The bezel: 1.5px of polished metal, bright where the light comes from, darker opposite. */
-  .loupe::before {
-    background: conic-gradient(
-      from 315deg,
-      rgb(255 255 255),
-      light-dark(rgb(206 206 206), rgb(120 120 120)) 25%,
-      light-dark(rgb(160 160 160), rgb(70 70 70)) 50%,
-      light-dark(rgb(206 206 206), rgb(120 120 120)) 75%,
-      rgb(255 255 255)
-    );
-    mask: radial-gradient(closest-side, transparent calc(100% - 1.75px), #000 calc(100% - 1.25px));
-  }
-  /* The glass: a soft sheen across the lit side and a faint darkening toward the rim, where a
-     lens bends the light away. */
-  .loupe::after {
-    background:
-      radial-gradient(110% 70% at 30% 0%, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 60%),
-      radial-gradient(closest-side, transparent 78%, light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.22)));
-  }
-
-  /*
-   * The menu at the same size. Collapsed it is 63px wide: "menu" (37px) with 12px either side and
-   * the 1px edge. The toggle's row is 28px (4px above and below 20px of words); 3px above it centres
-   * it in the 36px pill, and it stays put as the panel opens (the panel's top moves 8px up and its
-   * contents 8px down, kit/ui/theme.css). The panel's right side is 16px on desktop, where the
-   * collapsed contents sit 4px right, and 12px on phones, where they don't; the links follow the
-   * toggle down to 14px, so the open panel narrows to fit its longest row.
-   */
-  nav.ui-island {
-    --island-collapsed-w: var(--menu-w);
-    --island-collapsed-h: var(--pill-h);
-    --island-open-w: 8.25rem;
-    /* The collapsed pill's right edge sits on the page's right content edge (--header-edge,
-       below). The kit holds the collapsed island 4px left of where it is placed and lets the open
-       panel grow those 4px outward (kit/ui/theme.css), so it is placed 4px past the edge. */
-    right: calc(var(--header-edge) - 4px + env(safe-area-inset-right, 0px));
-  }
-
-  /* The toggle's row (its words and 4px above and below) centred in the pill, less the 1px edge. */
-  nav.ui-island .ui-island-inner {
-    padding: calc((var(--pill-h) - var(--pill-line) - 8px) / 2 - 1px) 16px 6px 36px;
-  }
-
-  /* With the key hint showing, the toggle's right side is the hint's 10px inset (see the hints
-     below): 13px here, less the 4px the collapsed contents sit right, plus the 1px edge. */
-  @media (pointer: fine) {
-    :root nav.ui-island .ui-island-inner {
-      padding-right: 13px;
-    }
-  }
-
-  /* The toggle centres its words and hint on one line, like the pills beside it. It is as wide as
-     they are, at the panel's right, so it sits inside the collapsed pill however wide the open
-     panel is (its ::after makes the whole pill the button). */
-  nav.ui-island .ui-island-trigger {
-    display: flex;
-    align-self: flex-end;
-    align-items: center;
-    justify-content: flex-end;
-  }
-
-  nav.ui-island .ui-island-trigger,
-  nav.ui-island .ui-island-link {
-    font-size: var(--pill-text);
-    line-height: var(--pill-line);
-  }
-
-  /* On touch screens each link is a 44px row, Apple's minimum touch target, and the panel opens
-     wide enough for the longest one at 17px. */
-  @media (pointer: coarse) {
-    :root nav.ui-island {
-      --island-open-w: 10.25rem;
-    }
-
-    nav.ui-island .ui-island-link {
-      padding-block: calc((2.75rem - var(--pill-line)) / 2);
-    }
-
-    /* Open, "close" is a 32px row; its press area reaches up over the panel's top edge (but not
-       down into "home") to make the 44px. */
-    nav.ui-island[data-open] .ui-island-trigger::after {
-      content: "";
-      position: absolute;
-      inset: -13px -12px 0 -36px;
-    }
-  }
-
-  nav.ui-island .ui-island-trigger {
-    font-weight: 500;
-  }
-
-  @media (width <= 45rem) {
-    /* Phones: the "work with me" row is the longest (88px), so the panel opens to fit it. */
-    nav.ui-island {
-      --island-open-w: 8.75rem;
-      /* No sideways nudge on phones (kit/ui/theme.css), so it is placed on the edge itself. */
-      right: calc(var(--header-edge) + env(safe-area-inset-right, 0px));
-    }
-
-    nav.ui-island .ui-island-inner {
-      padding-right: 12px;
-    }
-
-    nav.ui-island:not([data-open]) {
-      width: var(--island-collapsed-w);
-    }
-  }
-
-  /* A narrow window with a mouse: no sideways nudge here, so 9px and the edge make the 10px. */
-  @media (width <= 45rem) and (pointer: fine) {
-    :root nav.ui-island .ui-island-inner {
-      padding-right: 9px;
-    }
-  }
-}
-
-/* The carousel's track keeps 12px above the cards for their hover; its heading gives that back, so
-   the cards sit 24px under it like every other section's content. */
-@layer components {
-  .carousel .section-head {
-    margin-bottom: calc(1.5rem - 0.75rem);
-  }
-}
-
-/* ------------------------------------------------------------------------------------------ */
 /* Key hints, after interfere.com's                                                            */
 /* ------------------------------------------------------------------------------------------ */
 
@@ -2088,29 +977,19 @@
  * white. As on interfere.com, the hint sits as far from the control's end as from its top and
  * bottom (10px in a 36px pill), tucked into the corner like an icon, so a control with a hint
  * takes less padding after it than before its label. Touch screens have no keys to press, so there
- * the hints go, and the padding and the menu's width go back to the words alone.
+ * the hints go, and the padding goes back to the words alone.
  */
 :root {
-  /* The collapsed menu: 12px and the edge, "menu" (37px), its hint (6px + 16px) and the hint's
-     10px inset (see the hints below). In rem, like the pills, so it grows with the words when
-     someone asks their browser for larger text. */
-  --menu-w: 5.125rem;
-  /* How far the header's pills sit in from the window's sides: the page's own content edge
-     (.shell: the gutter, and past 1440px the centred frame's side plus the gutter), so the name
-     starts and the menu ends on the lines the content does, at every width. The 50% is of the
-     window, since the pills are fixed; use it only in `left` and `right`. */
-  --header-edge: max(var(--page-gutter), calc(50% - var(--page-max) / 2 + var(--page-gutter)));
-  /* The header pills: 36px tall, 14px words on a 20px line. */
+  /* A pill: 36px tall, 14px words on a 20px line. */
   --pill-h: 2.25rem;
   --pill-text: 0.875rem;
   --pill-line: 1.25rem;
 }
 
 /* Touch screens: 44px pills, Apple's minimum touch target, with 17px words, the size of iOS's own
-   bar buttons. The menu's hint goes, so it is "menu" (45px) with 12px either side and the edge. */
+   bar buttons. */
 @media (pointer: coarse) {
   :root {
-    --menu-w: 4.4375rem;
     --pill-h: 2.75rem;
     --pill-text: 1.0625rem;
     --pill-line: 1.5rem;
@@ -2150,14 +1029,8 @@
     :root .copy-email__button {
       padding-right: 10px;
     }
-
-    /* This one has a 1px edge. */
-    :root .header-book__pill:has(> .kbd) {
-      padding-right: 9px;
-    }
   }
 
-  .header-book__pill .kbd,
   .pill--strong .kbd {
     border-color: light-dark(rgb(255 255 255 / 0.12), rgb(0 0 0 / 0.08));
     background: light-dark(rgb(255 255 255 / 0.12), rgb(0 0 0 / 0.08));
@@ -2176,7 +1049,7 @@
 /* ------------------------------------------------------------------------------------------ */
 
 /* The project header's two columns (.project-header): the title and portrait on the left, holding
-   still together under the header while the words on the right scroll by, and the words in the
+   still together while the words on the right scroll by, and the words in the
    intro column's width, which stays their measure when everything stacks below 992px. The words
    start level with the portrait, so the portrait's top and the first line's capitals share one
    line: they sit the title's one line (its 1.1 line height at 64px) and the 64px under it down. */
@@ -2258,7 +1131,7 @@
   }
 
   /* Ink on paper stays a print in dark mode, a step dimmer so the paper isn't the brightest thing
-     on the page. The header avatar is the same engraving and dims with it. */
+     on the page. The breadcrumb's face is the same engraving and dims with it. */
   @media (prefers-color-scheme: dark) {
     .about-portrait,
     .site-name img {
@@ -2269,7 +1142,7 @@
   /* The opening, in the projects' intro size: who, in ink, then what now, quieter. */
   /* A clear step over the 21px body: 28px here, where the project intro's 24px sits too close.
      Trimmed to its capitals and baseline, so its top is the portrait's top and the space under it
-     is the space we set. Balanced, as the homepage's intro is: its lines come out near the same
+     is the space we set. Balanced: its lines come out near the same
      length, so it never ends on "collaboration." alone under a full line. */
   .about__lead {
     width: 100%;
@@ -2359,7 +1232,7 @@
     white-space: nowrap;
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .about-work:has(.about-work__row:hover) .about-work__row:not(:hover) {
       opacity: 0.45;
     }
@@ -2461,5 +1334,66 @@
       gap: 0.75rem;
       padding-block: 2rem;
     }
+  }
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Breadcrumb (components/breadcrumb.tsx): the top of every page but the home page              */
+/* ------------------------------------------------------------------------------------------ */
+
+.crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  margin-bottom: 4rem;
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+}
+
+@media (width < 48rem) {
+  .crumb {
+    margin-bottom: 3rem;
+  }
+}
+
+.crumb__home {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.crumb__link {
+  text-decoration: none;
+}
+
+.crumb__avatar {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.crumb__slash,
+.crumb__step {
+  color: var(--muted);
+}
+
+a.crumb__step {
+  transition: color 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .crumb__home:hover {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent);
+    text-underline-offset: 0.2em;
+  }
+
+  a.crumb__step:hover {
+    color: var(--ink);
   }
 }

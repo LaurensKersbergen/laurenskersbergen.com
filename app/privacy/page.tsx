@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Breadcrumb } from "@/components/breadcrumb";
 import { pageMetadata } from "@/lib/seo";
 import { email } from "@/lib/site";
 
@@ -19,6 +20,7 @@ export const metadata: Metadata = pageMetadata({
 export default function PrivacyPage() {
   return (
     <article className="page-top shell ends-on-text">
+      <Breadcrumb trail={[{ label: "Privacy" }]} />
       <div className="project-header" data-reveal>
         <h1 className="display-xl">Privacy</h1>
         <p className="intro-text">

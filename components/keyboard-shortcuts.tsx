@@ -10,10 +10,9 @@ function isTyping(target: EventTarget | null) {
 
 /**
  * The site's keyboard shortcuts, one letter each, after interfere.com: pressing a key presses the
- * control marked data-shortcut with it (the menu's M, "work with me"'s W, "copy"'s C). The first
- * one that's laid out wins (not display: none, like the phone-only menu row), so a key works
- * wherever its control is, even one still waiting below the fold to fade in. Focus moves to the control
- * first, as if it had been tabbed to, so after M opens the menu Tab carries on into its links.
+ * control marked data-shortcut with it ("copy"'s C on the about page). The first one that's laid
+ * out wins, so a key works wherever its control is, even one still waiting below the fold to fade
+ * in. Focus moves to the control first, as if it had been tabbed to.
  * Keys held with ⌘, Ctrl or Alt, held-down repeats and keys typed into a field are left alone.
  * Mounted once in the layout.
  */
